@@ -17,7 +17,12 @@
         mina:  [197, 365],
         rik:   [199, 365],
         sora:  [199, 365],
-        vex:   [199, 365]
+        vex:   [199, 365],
+        lyra:  [199, 365],
+        bram:  [199, 365],
+        nox:   [199, 365],
+        zeph:  [199, 365],
+        kor:   [199, 365]
     };
 
     const CHAR_IMAGES = {
@@ -60,6 +65,46 @@
             ult:  "img/Lua_Vex/Vex_ult.gif",
             atkSheet: "img/Lua_Vex/Vex_attack_spritesheet_560x400.png",
             sheet:    "img/Lua_Vex/Vex_ult_spritesheet_560x400.png"
+        },
+        lyra: {
+            A: document.getElementById("lyraImageA"), B: document.getElementById("lyraImageB"),
+            idle: "img/Nuoc_Lyra/Lyra_idle.gif",
+            atk:  "img/Nuoc_Lyra/Lyra_attack.gif",
+            ult:  "img/Nuoc_Lyra/Lyra_ult.gif",
+            atkSheet: "img/Nuoc_Lyra/Lyra_attack_spritesheet_560x400.png",
+            sheet:    "img/Nuoc_Lyra/Lyra_ult_spritesheet_560x400.png"
+        },
+        bram: {
+            A: document.getElementById("bramImageA"), B: document.getElementById("bramImageB"),
+            idle: "img/La_Bram/Bram_idle.gif",
+            atk:  "img/La_Bram/Bram_attack.gif",
+            ult:  "img/La_Bram/Bram_ult.gif",
+            atkSheet: "img/La_Bram/Bram_attack_spritesheet_560x400.png",
+            sheet:    "img/La_Bram/Bram_ult_spritesheet_560x400.png"
+        },
+        nox: {
+            A: document.getElementById("noxImageA"), B: document.getElementById("noxImageB"),
+            idle: "img/Dat_Nox/Nox_idle.gif",
+            atk:  "img/Dat_Nox/Nox_attack.gif",
+            ult:  "img/Dat_Nox/Nox_ult.gif",
+            atkSheet: "img/Dat_Nox/Nox_attack_spritesheet_560x400.png",
+            sheet:    "img/Dat_Nox/Nox_ult_spritesheet_560x400.png"
+        },
+        zeph: {
+            A: document.getElementById("zephImageA"), B: document.getElementById("zephImageB"),
+            idle: "img/Lua_Zeph/Zeph_idle.gif",
+            atk:  "img/Lua_Zeph/Zeph_attack.gif",
+            ult:  "img/Lua_Zeph/Zeph_ult.gif",
+            atkSheet: "img/Lua_Zeph/Zeph_attack_spritesheet_560x400.png",
+            sheet:    "img/Lua_Zeph/Zeph_ult_spritesheet_560x400.png"
+        },
+        kor: {
+            A: document.getElementById("korImageA"), B: document.getElementById("korImageB"),
+            idle: "img/Nuoc_Kor/Kor_idle.gif",
+            atk:  "img/Nuoc_Kor/Kor_attack.gif",
+            ult:  "img/Nuoc_Kor/Kor_ult.gif",
+            atkSheet: "img/Nuoc_Kor/Kor_attack_spritesheet_560x400.png",
+            sheet:    "img/Nuoc_Kor/Kor_ult_spritesheet_560x400.png"
         }
     };
 
@@ -73,7 +118,12 @@
         mina:  { outer: "#14501e", mid: "#5ad23c", core: "#f0ffc8" },
         rik:   { outer: "#78350f", mid: "#d4a359", core: "#fef08a" },
         sora:  { outer: "#1e3a8a", mid: "#4da6ff", core: "#c084fc" },
-        vex:   { outer: "#7f1d1d", mid: "#ff5a4f", core: "#fde047" }
+        vex:   { outer: "#7f1d1d", mid: "#ff5a4f", core: "#fde047" },
+        lyra:  { outer: "#1e3a8a", mid: "#4da6ff", core: "#e0f2fe" },
+        bram:  { outer: "#14501e", mid: "#4cd97b", core: "#fef08a" },
+        nox:   { outer: "#78350f", mid: "#d4a359", core: "#c084fc" },
+        zeph:  { outer: "#991b1b", mid: "#ff5a4f", core: "#fde047" },
+        kor:   { outer: "#1e3a8a", mid: "#2563eb", core: "#e0f2fe" }
     };
 
     const allCharIds = Object.keys(CHAR_IMAGES);
@@ -905,6 +955,246 @@
                 square(to.x + Math.cos(a) * r, to.y + Math.sin(a) * r, p < 0.6 ? 6 : 3, i % 2 ? "#ff5a4f" : "#fde047");
             }
         });
+    };
+
+    // ===== 6. LYRA (Nước • Học viện • Healer): Đánh thường xa + ULT HỒI MÁU CẢ ĐỘI =====
+    window.playLyraAttack = async (unit, target) => {
+        const run = generation;
+        await playSpritesheetAttack("lyra", unit, 280);
+        if (!target || run !== generation) return;
+        const from = center(unit), to = center(target);
+        from.x += unit.side === "A" ? 20 : -20;
+        addEffect(250, p => {
+            for (let i = 4; i >= 0; i--) {
+                const q = Math.max(0, p - i * 0.06);
+                const x = from.x + (to.x - from.x) * q;
+                const y = from.y + (to.y - from.y) * q + Math.sin(q * 14 + i) * 3;
+                square(x, y, 10 - i, "#1e3a8a");
+                square(x, y, Math.max(3, 7 - i), i ? "#4da6ff" : "#e0f2fe");
+            }
+        });
+        await wait(250);
+    };
+
+    window.playLyraUlt = async (unit, allies) => {
+        const CAST_END = ULT_CAST_END, BLOOM_END = CAST_END + 760;
+        triggerUnitAura("lyra", unit, BLOOM_END);
+        await runUltTimeline(BLOOM_END, t => {
+            const W = ultStage.width, H = ultStage.height;
+            big.clearRect(0, 0, W, H);
+            big.imageSmoothingEnabled = false;
+            const alpha = t < CAST_END ? 0.52 : 0.52 * Math.max(0, 1 - (t - CAST_END) / 400);
+            big.fillStyle = `rgba(6, 18, 34, ${alpha})`;
+            big.fillRect(0, 0, W, H);
+            if (t < CAST_END) {
+                drawCastFrame("lyra", unit.side, frameAtTime(t, ULT_FRAME_MS), t / CAST_END);
+            } else {
+                const p = (t - CAST_END) / (BLOOM_END - CAST_END);
+                big.globalAlpha = Math.max(0, 1 - p * p);
+                allies.forEach(a => {
+                    const c = center(a);
+                    disc(c.x, c.y, Math.round(14 + p * 36), "#4da6ff");
+                    for (let i = 0; i < 6; i++) {
+                        const q = (p * 1.4 + i / 6) % 1;
+                        pixel(c.x + ((i * 29) % 48) - 24, c.y + 26 - q * 70, 6, i % 2 ? "#e0f2fe" : "#4cd97b");
+                    }
+                });
+                big.globalAlpha = 1;
+            }
+        });
+    };
+
+    // ===== 7. BRAM (Lá • Dị thể • Tank cận chiến): Nhào vào đánh + ULT KHIÊN HÀNG TRƯỚC =====
+    window.playBramAttack = async (unit, target) => {
+        if (!target) return;
+        await dashMeleeAttack("bram", unit, target, 720, () => {
+            const tc = center(target);
+            addEffect(260, p => {
+                for (let i = 0; i < 12; i++) {
+                    const a = i * (Math.PI * 2 / 12), r = 8 + p * 34;
+                    square(tc.x + Math.cos(a) * r, tc.y + Math.sin(a) * r, p < 0.6 ? 7 : 4, i % 2 ? "#4cd97b" : "#fef08a");
+                }
+            });
+        });
+    };
+
+    window.playBramUlt = async (unit, target, frontAllies) => {
+        const CAST_END = ULT_CAST_END;
+        triggerUnitAura("bram", unit, CAST_END + 850);
+        const completed = await runUltTimeline(CAST_END, t => {
+            const W = ultStage.width, H = ultStage.height;
+            const p = t / CAST_END;
+            big.clearRect(0, 0, W, H);
+            big.imageSmoothingEnabled = false;
+            big.fillStyle = "rgba(8, 22, 12, 0.56)";
+            big.fillRect(0, 0, W, H);
+            drawCastFrame("bram", unit.side, frameAtTime(t, ULT_FRAME_MS), p);
+            for (let i = 0; i < 10; i++) {
+                const a = i * (Math.PI * 2 / 10) + p * 4;
+                pixel(W / 2 + Math.cos(a) * 145, H / 2 + Math.sin(a) * 65, 16, i % 2 ? "#4cd97b" : "#fef08a");
+            }
+        });
+        if (!completed) return;
+
+        await dashMeleeAttack("bram", unit, target, 740, () => {
+            (frontAllies || [unit]).forEach(a => {
+                addEffect(850, p => {
+                    for (let i = 0; i < 10; i++) {
+                        const ang = i * (Math.PI * 2 / 10) + p * 2;
+                        const r = 32 + Math.sin(p * Math.PI) * 6;
+                        square(unitX(a) + 28 + Math.cos(ang) * r, unitY(a) + 28 + Math.sin(ang) * r, 6, i % 2 ? "#4cd97b" : "#fef08a");
+                    }
+                });
+            });
+            const tc = center(target);
+            addEffect(320, p => {
+                for (let i = 0; i < 16; i++) {
+                    const ang = i * (Math.PI * 2 / 16), d = 10 + p * 48;
+                    square(tc.x + Math.cos(ang) * d, tc.y + Math.sin(ang) * d, p < 0.6 ? 8 : 4, i % 2 ? "#4cd97b" : "#d4a359");
+                }
+            });
+        });
+    };
+
+    // ===== 8. NOX (Đất • Hội ngầm • Carry cận chiến): Nhào vào chém + ULT KHÓA MÁU THẤP =====
+    window.playNoxAttack = async (unit, target) => {
+        if (!target) return;
+        await dashMeleeAttack("nox", unit, target, 660, () => {
+            const tc = center(target);
+            addEffect(240, p => {
+                for (let i = -4; i <= 4; i++) {
+                    const s = i * 6 * Math.min(1, p * 2.2);
+                    square(tc.x + s, tc.y - s, Math.abs(i) < 2 ? 9 : 6, Math.abs(i) < 2 ? "#fef08a" : "#c084fc");
+                }
+            });
+        });
+    };
+
+    window.playNoxUlt = async (unit, target, onImpact) => {
+        const CAST_END = ULT_CAST_END;
+        triggerUnitAura("nox", unit, CAST_END + 850);
+        const completed = await runUltTimeline(CAST_END, t => {
+            const W = ultStage.width, H = ultStage.height;
+            const p = t / CAST_END;
+            big.clearRect(0, 0, W, H);
+            big.imageSmoothingEnabled = false;
+            big.fillStyle = "rgba(18, 12, 24, 0.62)";
+            big.fillRect(0, 0, W, H);
+            drawCastFrame("nox", unit.side, frameAtTime(t, ULT_FRAME_MS), p);
+            for (let i = 0; i < 14; i++) {
+                const a = i * (Math.PI * 2 / 14) - p * 6;
+                pixel(W / 2 + Math.cos(a) * 140, H / 2 + Math.sin(a) * 70, 12, i % 2 ? "#c084fc" : "#d4a359");
+            }
+        });
+        if (!completed) return;
+        let impacted = false;
+        await dashMeleeAttack("nox", unit, target, 700, () => {
+            if (!impacted) { impacted = true; if (onImpact) onImpact(); }
+            const tc = center(target);
+            addEffect(340, p => {
+                for (let i = -6; i <= 6; i++) {
+                    const s = i * 8 * Math.min(1, p * 2.4);
+                    square(tc.x + s, tc.y + s, Math.abs(i) < 2 ? 12 : 7, i % 2 ? "#c084fc" : "#fef08a");
+                    square(tc.x + s, tc.y - s, Math.abs(i) < 2 ? 12 : 7, i % 2 ? "#d4a359" : "#fef08a");
+                }
+            });
+        });
+        if (!impacted && onImpact) onImpact();
+    };
+
+    // ===== 9. ZEPH (Lửa • Học viện • Controller): Đánh thường xa + ULT BÃO LỬA HÀNG SAU =====
+    window.playZephAttack = async (unit, target) => {
+        const run = generation;
+        await playSpritesheetAttack("zeph", unit, 280);
+        if (!target || run !== generation) return;
+        const from = center(unit), to = center(target);
+        from.x += unit.side === "A" ? 20 : -20;
+        addEffect(250, p => {
+            for (let i = 5; i >= 0; i--) {
+                const q = Math.max(0, p - i * 0.05);
+                const x = from.x + (to.x - from.x) * q;
+                const y = from.y + (to.y - from.y) * q + Math.sin(q * 18 + i) * 3;
+                square(x, y, 14 - i * 2, "#991b1b");
+                square(x, y, Math.max(3, 10 - i * 2), i ? "#ff5a4f" : "#fde047");
+            }
+        });
+        await wait(250);
+    };
+
+    window.playZephUlt = async (unit, targets) => {
+        const CAST_END = ULT_CAST_END, HIT_END = CAST_END + 760;
+        triggerUnitAura("zeph", unit, HIT_END);
+        await runUltTimeline(HIT_END, t => {
+            const W = ultStage.width, H = ultStage.height;
+            big.clearRect(0, 0, W, H);
+            big.imageSmoothingEnabled = false;
+            const alpha = t < CAST_END ? 0.58 : 0.58 * Math.max(0, 1 - (t - CAST_END) / 380);
+            big.fillStyle = `rgba(30, 8, 6, ${alpha})`;
+            big.fillRect(0, 0, W, H);
+            if (t < CAST_END) {
+                drawCastFrame("zeph", unit.side, frameAtTime(t, ULT_FRAME_MS), t / CAST_END);
+            } else {
+                const p = (t - CAST_END) / (HIT_END - CAST_END);
+                big.globalAlpha = Math.max(0, 1 - p * p);
+                targets.forEach(tgt => {
+                    const c = center(tgt);
+                    disc(c.x, c.y, Math.round(18 + p * 54), "#dc280a");
+                    disc(c.x, c.y, Math.round(10 + p * 30), "#ffa01e");
+                    for (let i = 0; i < 8; i++) {
+                        const a = i * (Math.PI / 4) + p * 2;
+                        const d = 14 + p * 44;
+                        pixel(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d - p * 16, 10, i % 2 ? "#fde047" : "#ff5a4f");
+                    }
+                });
+                big.globalAlpha = 1;
+            }
+        });
+    };
+
+    // ===== 10. KOR (Nước • Dị thể • Bruiser cận chiến): Nhào vào chém + ULT 2 NHỊP XUYÊN GIÁP =====
+    window.playKorAttack = async (unit, target) => {
+        if (!target) return;
+        await dashMeleeAttack("kor", unit, target, 680, () => {
+            const tc = center(target);
+            addEffect(240, p => {
+                for (let i = -4; i <= 4; i++) {
+                    const s = i * 6 * Math.min(1, p * 2.2);
+                    square(tc.x + s, tc.y + s, Math.abs(i) < 2 ? 9 : 6, Math.abs(i) < 2 ? "#e0f2fe" : "#2563eb");
+                }
+            });
+        });
+    };
+
+    window.playKorUlt = async (unit, target, onStrike) => {
+        const CAST_END = ULT_CAST_END;
+        triggerUnitAura("kor", unit, CAST_END + 850);
+        const completed = await runUltTimeline(CAST_END, t => {
+            const W = ultStage.width, H = ultStage.height;
+            const p = t / CAST_END;
+            big.clearRect(0, 0, W, H);
+            big.imageSmoothingEnabled = false;
+            big.fillStyle = "rgba(6, 14, 34, 0.60)";
+            big.fillRect(0, 0, W, H);
+            drawCastFrame("kor", unit.side, frameAtTime(t, ULT_FRAME_MS), p);
+            for (let i = 0; i < 14; i++) {
+                const a = i * (Math.PI * 2 / 14) + p * 5;
+                pixel(W / 2 + Math.cos(a) * 145, H / 2 + Math.sin(a) * 70, 12, i % 2 ? "#4da6ff" : "#e0f2fe");
+            }
+        });
+        if (!completed) return;
+        let impacted = false;
+        await dashMeleeAttack("kor", unit, target, 720, () => {
+            if (!impacted) { impacted = true; if (onStrike) onStrike(); }
+            const tc = center(target);
+            addEffect(340, p => {
+                for (let i = -6; i <= 6; i++) {
+                    const s = i * 8 * Math.min(1, p * 2.4);
+                    square(tc.x + s, tc.y + s, Math.abs(i) < 2 ? 11 : 7, i % 2 ? "#4da6ff" : "#e0f2fe");
+                    square(tc.x + s, tc.y - s, Math.abs(i) < 2 ? 11 : 7, i % 2 ? "#2563eb" : "#fde047");
+                }
+            });
+        });
+        if (!impacted && onStrike) onStrike();
     };
 
     // ===== Reset toàn bộ hoạt ảnh & lớp vẽ =====
