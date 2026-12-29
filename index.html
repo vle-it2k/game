@@ -153,6 +153,117 @@
         font-size: 12px;
       }
 
+      .turn-order {
+        position: absolute;
+        z-index: 15;
+        left: 50%;
+        bottom: 8px;
+        transform: translateX(-50%);
+        display: grid;
+        grid-template-columns: 28px auto 34px;
+        align-items: center;
+        gap: 5px;
+        min-height: 0;
+        max-width: calc(100% - 16px);
+        padding: 4px 6px;
+        border: 1px solid #33405d;
+        border-radius: 8px;
+        background: rgba(13, 16, 23, 0.88);
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .turn-order-next {
+        color: #ffc56a;
+        font-size: 9px;
+        font-weight: 900;
+        letter-spacing: 0;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .turn-order-list {
+        width: 182px;
+        height: 34px;
+        overflow: hidden;
+      }
+
+      .turn-order-track {
+        display: flex;
+        width: max-content;
+        gap: 3px;
+        transition: transform 320ms cubic-bezier(0.22, 0.7, 0.2, 1);
+        will-change: transform;
+      }
+
+      .turn-order-card {
+        flex: 0 0 34px;
+        min-width: 0;
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px;
+        border: 1px solid #38445f;
+        border-radius: 6px;
+        background: #1b2231;
+        overflow: hidden;
+      }
+
+      .turn-order-card.team-a {
+        border-color: #4da6ff;
+        box-shadow: inset 0 0 8px rgba(77, 166, 255, 0.16);
+      }
+
+      .turn-order-card.team-b {
+        border-color: #ff5a4f;
+        box-shadow: inset 0 0 8px rgba(255, 90, 79, 0.16);
+      }
+
+      .turn-order-card.is-next {
+        background: #1b2231;
+      }
+
+      .turn-order-card.team-a.is-next {
+        box-shadow: 0 0 12px rgba(77, 166, 255, 0.34),
+          inset 0 0 8px rgba(77, 166, 255, 0.16);
+      }
+
+      .turn-order-card.team-b.is-next {
+        box-shadow: 0 0 12px rgba(255, 90, 79, 0.34),
+          inset 0 0 8px rgba(255, 90, 79, 0.16);
+      }
+
+      .turn-order-card.is-dead {
+        filter: grayscale(0.85);
+        opacity: 0.5;
+      }
+
+      .turn-order-portrait {
+        width: 28px;
+        height: 28px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: #0d1017;
+        border: 0;
+      }
+
+      .turn-order-portrait img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 32%;
+        image-rendering: auto;
+      }
+
+      .turn-order-phase {
+        min-width: 34px;
+        color: #8f9bb3;
+        font-size: 8px;
+        text-align: center;
+      }
+
       .speed-toggle {
         min-height: 30px;
         padding: 4px 12px;
@@ -450,11 +561,14 @@
       }
 
       .hero-portrait {
-        width: 36px;
-        height: 44px;
+        width: 42px;
+        height: 48px;
         flex: 0 0 auto;
-        object-fit: contain;
+        object-fit: cover;
+        object-position: 50% 18%;
         image-rendering: pixelated;
+        border-radius: 6px;
+        background: #0d1017;
       }
 
       .hero-chip-info {
@@ -814,6 +928,13 @@
                 >
               </div>
               <div id="unitTooltip" class="unit-tooltip" hidden></div>
+              <div id="turnOrder" class="turn-order" aria-label="Thứ tự ra trận">
+                <span class="turn-order-next">Next</span>
+                <div id="turnOrderList" class="turn-order-list">
+                  <div class="turn-order-track"></div>
+                </div>
+                <span class="turn-order-phase">Turn 1</span>
+              </div>
             </div>
           </div>
           <div id="teamAPicker" class="team-picker"></div>
@@ -1269,6 +1390,19 @@
         kor: "img/Nuoc_Kor/Kor_idle.gif",
         sylva: "img/La_Sylva/nv.png",
       };
+      const HERO_FACES = {
+        kairo: "img/Lua_Kairo/Kairo_face.png",
+        mina: "img/La_Mina/Mina_face.png",
+        rik: "img/Dat_Rik/Rik_face.png",
+        sora: "img/Nuoc_Sora/Sora_face.png",
+        vex: "img/Lua_Vex/Vex_face.png",
+        lyra: "img/Nuoc_Lyra/Lyra_face.png",
+        bram: "img/La_Bram/Bram_face.png",
+        nox: "img/Dat_Nox/Nox_face.png",
+        zeph: "img/Lua_Zeph/Zeph_face.png",
+        kor: "img/Nuoc_Kor/Kor_face.png",
+        sylva: "img/La_Sylva/Sylva_face.png",
+      };
 
       function makeTeam(side, ids = null) {
         const list =
@@ -1463,6 +1597,10 @@
             right.spd - left.spd ||
             (left.side === right.side ? 0 : left.side === firstSide ? -1 : 1),
         );
+        battleTurnOrder = order;
+        battleTurnNumber = 0;
+        currentTurnUnit = null;
+        renderTurnOrder();
         const maxTurns = 60; // Giữ nguyên 60 lượt để so sánh mức giảm thực tế
         let turn = 0;
 
@@ -1473,9 +1611,13 @@
           turn < maxTurns
         ) {
           turn++;
+          battleTurnNumber = turn;
           for (const u of order) {
             if (runId !== battleRunId) return;
             if (!u.alive) continue;
+            currentTurnUnit = u;
+            renderTurnOrder();
+            draw();
             if (u.burnTurns > 0) {
               u.burnTurns--;
               const burnDmg = dealDmg(u, u, 0.35, "damage", {
@@ -1870,6 +2012,10 @@
         log(`<b>Kết quả: ${resultText}</b>`);
         document.getElementById("battleStatus").textContent = resultText;
         running = false;
+        battleTurnOrder = [];
+        battleTurnNumber = 0;
+        currentTurnUnit = null;
+        renderTurnOrder();
         document.getElementById("btnImport").disabled = false;
       }
 
@@ -2293,6 +2439,116 @@
       }
 
       let lastTeamAPickerKey = "";
+      let battleTurnOrder = [];
+      let battleTurnNumber = 0;
+      let currentTurnUnit = null;
+      let renderedTurnOrderKey = "";
+      let previousTurnOrderIndex = 0;
+      let turnOrderAdvancePosition = 0;
+
+      function renderTurnOrder(queue = battleTurnOrder) {
+        const list = document.getElementById("turnOrderList");
+        const track = list?.querySelector(".turn-order-track");
+        const phase = document.querySelector(".turn-order-phase");
+        if (!list || !track) return;
+
+        const orderedUnits =
+          queue.length > 0
+            ? queue
+            : [...teamA].sort((left, right) => left.position - right.position);
+        const orderKey = orderedUnits
+          .map((unit) => `${unit.side}:${unit.id}`)
+          .join("|");
+        const activeIndex = Math.max(0, orderedUnits.indexOf(currentTurnUnit));
+        const orderChanged = orderKey !== renderedTurnOrderKey;
+
+        if (orderChanged) {
+          track.style.transition = "none";
+          track.replaceChildren();
+          orderedUnits.forEach((unit, index) => {
+            track.appendChild(createTurnOrderCard(unit, index, index));
+          });
+          renderedTurnOrderKey = orderKey;
+          previousTurnOrderIndex = activeIndex;
+          turnOrderAdvancePosition = 0;
+          while (track.children.length < 5) {
+            const index = track.children.length % orderedUnits.length;
+            track.appendChild(
+              createTurnOrderCard(
+                orderedUnits[index],
+                index,
+                track.children.length,
+              ),
+            );
+          }
+        } else if (
+          orderedUnits.length > 0
+        ) {
+          const steps =
+            (activeIndex - previousTurnOrderIndex + orderedUnits.length) %
+            orderedUnits.length;
+          turnOrderAdvancePosition += steps;
+          previousTurnOrderIndex = activeIndex;
+          while (track.children.length < turnOrderAdvancePosition + 5) {
+            const index = track.children.length % orderedUnits.length;
+            track.appendChild(
+              createTurnOrderCard(
+                orderedUnits[index],
+                index,
+                track.children.length,
+              ),
+            );
+          }
+        }
+
+        const unitByKey = new Map(
+          orderedUnits.map((unit) => [`${unit.side}:${unit.id}`, unit]),
+        );
+        track
+          .querySelectorAll(".turn-order-card[data-unit-key]")
+          .forEach((card) => {
+            const unit = unitByKey.get(card.dataset.unitKey);
+            card.classList.toggle("is-dead", !unit?.alive);
+            card.classList.toggle(
+              "is-next",
+              Number(card.dataset.trackIndex) === turnOrderAdvancePosition,
+            );
+          });
+
+        if (orderChanged) {
+          requestAnimationFrame(() => {
+            track.style.transition = "";
+          });
+        }
+        track.style.transform = `translateX(-${turnOrderAdvancePosition * 37}px)`;
+
+        if (phase) {
+          phase.textContent =
+            battleTurnNumber > 0 ? `Turn ${battleTurnNumber}` : "Turn 1";
+        }
+      }
+
+      function createTurnOrderCard(unit, index, trackIndex) {
+        const card = document.createElement("div");
+        card.className =
+          "turn-order-card" +
+          (unit.side === "A" ? " team-a" : " team-b") +
+          (trackIndex === 0 ? " is-next" : "");
+        card.dataset.unitKey = `${unit.side}:${unit.id}`;
+        card.dataset.orderIndex = String(index);
+        card.dataset.trackIndex = String(trackIndex);
+
+        const portraitSlot = document.createElement("div");
+        portraitSlot.className = "turn-order-portrait";
+        const face = document.createElement("img");
+        face.src = HERO_FACES[unit.id] || HERO_PORTRAITS[unit.id];
+        face.alt = "";
+        face.draggable = false;
+        portraitSlot.append(face);
+        card.append(portraitSlot);
+        return card;
+      }
+
       function createHeroPortrait(hero) {
         const portrait = document.createElement("img");
         portrait.className = "hero-portrait";
@@ -2342,6 +2598,7 @@
         if (!el) return;
         const selectedIds = teamA.map((u) => u.id);
         const key = selectedIds.join(",");
+        renderTurnOrder();
         if (key === lastTeamAPickerKey) return;
         lastTeamAPickerKey = key;
 

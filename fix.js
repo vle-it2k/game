@@ -12,6 +12,7 @@
     document.head.appendChild(style);
 
     const SCALE = 1 / 6;
+    const FOOT_Y_OFFSET = 55;
     const PIVOT = {
         kairo: [199, 365],
         mina:  [197, 365],
@@ -187,7 +188,7 @@
                 const dx = unit._dashX || 0;
                 const dy = unit._dashY || 0;
                 img.style.left = `${(unitX(unit) + dx + 28 - px * SCALE) * kx}px`;
-                img.style.top = `${(unitY(unit) + dy + 50 - py * SCALE) * ky}px`;
+                img.style.top = `${(unitY(unit) + dy + FOOT_Y_OFFSET - py * SCALE) * ky}px`;
                 img.style.width = `${img.naturalWidth * SCALE * kx}px`;
                 img.style.height = `${img.naturalHeight * SCALE * ky}px`;
                 img.style.transformOrigin = `${px * SCALE * kx}px 50%`;
@@ -336,7 +337,7 @@
         const dx = unit._dashX || 0;
         const dy = unit._dashY || 0;
         const left = unitX(unit) + dx + 28 - px * SCALE;
-        const top = unitY(unit) + dy + 50 - py * SCALE;
+        const top = unitY(unit) + dy + FOOT_Y_OFFSET - py * SCALE;
 
         fx.save();
         fx.imageSmoothingEnabled = false;
@@ -487,7 +488,7 @@
     function triggerUnitAura(id, unit, duration = 2000) {
         const colors = ELEM_AURA[id] || ELEM_AURA.kairo;
         addEffect(duration, p => {
-            drawFootAura(fx, unitX(unit) + 28, unitY(unit) + 50, 30, 9, p, colors, 3, true);
+            drawFootAura(fx, unitX(unit) + 28, unitY(unit) + FOOT_Y_OFFSET, 30, 9, p, colors, 3, true);
         });
     }
 
@@ -497,8 +498,8 @@
         const [px, py] = PIVOT[id];
         const colors = ELEM_AURA[id] || ELEM_AURA.kairo;
         const shakeX = progress > 0.68 ? Math.round(Math.sin(progress * 90) * 5) : 0;
-        const footY = Math.round(H * 0.88 - 6);
-        const destY = Math.round(H * 0.88 - py * 1.2);
+        const footY = Math.round(H * 0.88);
+        const destY = Math.round(footY - py * 1.2);
 
         drawFootAura(big, W / 2 + shakeX, footY, 165, 40, progress, colors, 6, true);
 
