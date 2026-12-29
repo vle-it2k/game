@@ -1,2112 +1,2957 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
+  <head>
     <meta charset="UTF-8" />
     <title>5v5 Pixel Auto-Battle MVP</title>
     <style>
-        :root {
-            color-scheme: dark;
-        }
+      :root {
+        color-scheme: dark;
+      }
 
-        * {
-            box-sizing: border-box;
-        }
+      * {
+        box-sizing: border-box;
+      }
 
-        body {
-            min-height: 100vh;
-            margin: 0;
-            background:
-                radial-gradient(circle at top left, rgba(77, 166, 255, 0.10), transparent 28rem),
-                #0f1219;
-            color: #eef2f7;
-            font-family: Inter, "Segoe UI", monospace;
-        }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(77, 166, 255, 0.1),
+            transparent 28rem
+          ),
+          #0f1219;
+        color: #eef2f7;
+        font-family: Inter, "Segoe UI", monospace;
+      }
 
-        .app-shell {
-            width: min(1120px, calc(100% - 32px));
-            margin: 0 auto;
-            padding: 20px 0 28px;
-        }
+      .app-shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 20px 0 28px;
+      }
 
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 14px;
-        }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
 
-        .title {
-            margin: 0;
-            font-size: clamp(20px, 3vw, 28px);
-            letter-spacing: 0.04em;
-        }
+      .title {
+        margin: 0;
+        font-size: clamp(20px, 3vw, 28px);
+        letter-spacing: 0.04em;
+      }
 
-        .subtitle {
-            margin: 4px 0 0;
-            color: #8f9bb3;
-            font-size: 12px;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
+      .subtitle {
+        margin: 4px 0 0;
+        color: #8f9bb3;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
 
+      .bar {
+        display: grid;
+        grid-template-columns: repeat(3, auto) minmax(180px, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 14px;
+        padding: 10px;
+        background: #171c27;
+        border: 1px solid #293247;
+        border-radius: 12px;
+      }
+
+      button,
+      input {
+        min-height: 38px;
+        border: 1px solid #354159;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font:
+          600 13px "Segoe UI",
+          monospace;
+      }
+
+      button {
+        cursor: pointer;
+        background: #242c3d;
+        color: #f7f9fc;
+        transition: 150ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        border-color: #65749a;
+        background: #30394e;
+      }
+
+      #btnFight {
+        border-color: #f0ad4e;
+        background: #b87925;
+      }
+
+      #btnFight:hover {
+        background: #d19236;
+      }
+
+      input {
+        width: 100%;
+        background: #0d1017;
+        color: #eef2f7;
+      }
+
+      .game-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 14px;
+        align-items: stretch;
+      }
+
+      .arena-panel,
+      .log-panel {
+        background: #171c27;
+        border: 1px solid #293247;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 42px;
+        padding: 0 14px;
+        border-bottom: 1px solid #293247;
+        color: #aeb8ca;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .arena-wrap {
+        padding: 10px;
+        background: #11151e;
+      }
+
+      .formation-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .formation-help {
+        margin: 0;
+        color: #8f9bb3;
+        font-size: 12px;
+      }
+
+      .speed-toggle {
+        min-height: 30px;
+        padding: 4px 12px;
+        font-size: 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+        background: #1f2737;
+        border: 1px solid #3c4863;
+        color: #d6deed;
+      }
+
+      .speed-toggle.active {
+        border-color: #f6c453;
+        background: #9f6716;
+        color: #fff8df;
+        box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.22);
+      }
+
+      canvas {
+        width: 100%;
+        height: auto;
+        background: #1e2433;
+        border: 1px solid #3c4660;
+        border-radius: 8px;
+        image-rendering: pixelated;
+        display: block;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      canvas:active {
+        cursor: grabbing;
+      }
+
+      canvas.formation-drop-ready {
+        outline: 2px dashed #4cd97b;
+        outline-offset: -8px;
+        cursor: copy;
+      }
+
+      .kairo-idle-overlay,
+      .character-image-overlay {
+        position: absolute;
+        object-fit: cover;
+        object-position: center;
+        image-rendering: pixelated;
+        pointer-events: none;
+      }
+
+      .kairo-idle-overlay.kairo-reversed,
+      .character-image-overlay.kairo-reversed {
+        transform: scaleX(-1);
+      }
+
+      .battle-stage {
+        position: relative;
+      }
+
+      .battle-countdown {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        border: 2px solid rgba(76, 217, 123, 0.7);
+        background: rgba(8, 12, 18, 0.76);
+        color: #bbf7d0;
+        pointer-events: none;
+        text-align: center;
+        text-shadow:
+          3px 3px 0 #14501e,
+          0 0 18px rgba(76, 217, 123, 0.7);
+      }
+
+      .battle-countdown[hidden] {
+        display: none;
+      }
+
+      .battle-countdown-label {
+        color: #4cd97b;
+        font: 700 13px monospace;
+      }
+
+      .battle-countdown-value {
+        color: #f0ffc8;
+        font: 700 76px/1 monospace;
+      }
+
+      .battle-countdown-value.is-start {
+        font-size: 34px;
+      }
+
+      .battle-countdown-value.countdown-pop {
+        animation: battle-countdown-pop 720ms steps(5, end) both;
+      }
+
+      @keyframes battle-countdown-pop {
+        0% {
+          opacity: 0;
+          transform: scale(0.55);
+        }
+        24% {
+          opacity: 1;
+          transform: scale(1.12);
+        }
+        55% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0.92;
+          transform: scale(0.96);
+        }
+      }
+
+      .kairo-ult-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+      }
+
+      .kairo-ult-overlay[hidden] {
+        display: none;
+      }
+
+      .kairo-ult-overlay canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .kairo-ult-overlay.impact {
+        background: transparent;
+      }
+
+      .unit-tooltip {
+        position: absolute;
+        z-index: 20;
+        width: 210px;
+        padding: 8px 10px;
+        background: rgba(13, 16, 23, 0.94);
+        border: 1px solid #3c4863;
+        border-radius: 8px;
+        color: #eef2f7;
+        font-size: 11px;
+        line-height: 1.5;
+        pointer-events: none;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      }
+
+      .unit-tooltip[hidden] {
+        display: none;
+      }
+
+      .unit-tooltip-head {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 3px;
+      }
+
+      .unit-badge {
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #0d1017;
+      }
+
+      .unit-tooltip-muted {
+        color: #8f9bb3;
+      }
+
+      .hero-tooltip {
+        position: fixed;
+        width: min(270px, calc(100vw - 16px));
+        padding: 12px;
+        border-color: #4b6a99;
+        background: rgba(13, 16, 23, 0.97);
+        font-size: 12px;
+        line-height: 1.45;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58);
+      }
+
+      .hero-tooltip-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      .hero-tooltip-portrait {
+        width: 42px;
+        height: 48px;
+        flex: 0 0 auto;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .hero-tooltip-name {
+        display: block;
+        margin-bottom: 2px;
+        color: #f8fafc;
+        font-size: 15px;
+      }
+
+      .hero-tooltip-role {
+        color: #8f9bb3;
+        font-size: 11px;
+      }
+
+      .hero-tooltip-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 5px;
+      }
+
+      .hero-tooltip-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+        margin: 8px 0;
+      }
+
+      .hero-tooltip-stat {
+        padding: 5px 3px;
+        border: 1px solid #293247;
+        border-radius: 6px;
+        background: #171c27;
+        text-align: center;
+      }
+
+      .hero-tooltip-stat strong,
+      .hero-tooltip-stat span {
+        display: block;
+      }
+
+      .hero-tooltip-stat strong {
+        color: #f8fafc;
+        font-size: 13px;
+      }
+
+      .hero-tooltip-stat span {
+        color: #8f9bb3;
+        font-size: 10px;
+      }
+
+      .hero-tooltip-details {
+        padding-top: 7px;
+        border-top: 1px solid #293247;
+      }
+
+      .team-picker {
+        padding: 10px;
+        border-top: 1px solid #293247;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .team-picker-title {
+        width: 100%;
+        font-size: 11px;
+        font-weight: 700;
+        color: #8f9bb3;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+
+      .hero-chip {
+        min-height: 56px;
+        min-width: 104px;
+        padding: 5px 8px;
+        border-radius: 8px;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #11151e;
+        border: 1px solid #2e3952;
+        color: #cfd8ea;
+        text-align: left;
+      }
+
+      .hero-portrait {
+        width: 36px;
+        height: 44px;
+        flex: 0 0 auto;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .hero-chip-info {
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .hero-chip-name {
+        font-weight: 700;
+      }
+
+      .hero-chip-icons {
+        display: flex;
+        gap: 4px;
+      }
+
+      .hero-trait-icon {
+        width: 17px;
+        height: 17px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        font-size: 10px;
+        line-height: 1;
+      }
+
+      .hero-chip.selected {
+        background: #1e2d4a;
+        border-color: #60a5fa;
+        color: #ffffff;
+        box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.3);
+      }
+
+      .hero-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .damage-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+        color: #bdc7d8;
+        font-size: 12px;
+      }
+
+      .damage-team {
+        padding: 8px;
+        background: #11151e;
+        border: 1px solid #293247;
+        border-radius: 8px;
+      }
+
+      .damage-team strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #edf3ff;
+      }
+
+      #log {
+        height: 438px;
+        overflow: auto;
+        padding: 12px;
+        color: #bdc7d8;
+        font-size: 12px;
+        line-height: 1.65;
+      }
+
+      #log::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      #log::-webkit-scrollbar-thumb {
+        background: #3a455d;
+        border-radius: 8px;
+      }
+
+      @media (max-width: 900px) {
         .bar {
-            display: grid;
-            grid-template-columns: repeat(3, auto) minmax(180px, 1fr) auto;
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 14px;
-            padding: 10px;
-            background: #171c27;
-            border: 1px solid #293247;
-            border-radius: 12px;
+          grid-template-columns: repeat(2, 1fr);
         }
 
-        button, input {
-            min-height: 38px;
-            border: 1px solid #354159;
-            border-radius: 8px;
-            padding: 8px 12px;
-            font: 600 13px "Segoe UI", monospace;
-        }
-
-        button {
-            cursor: pointer;
-            background: #242c3d;
-            color: #f7f9fc;
-            transition: 150ms ease;
-        }
-
-        button:hover {
-            transform: translateY(-1px);
-            border-color: #65749a;
-            background: #30394e;
-        }
-
-        #btnFight {
-            border-color: #f0ad4e;
-            background: #b87925;
-        }
-
-        #btnFight:hover {
-            background: #d19236;
-        }
-
-        input {
-            width: 100%;
-            background: #0d1017;
-            color: #eef2f7;
+        #codeInput {
+          grid-column: 1 / -1;
+          grid-row: 2;
         }
 
         .game-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 260px;
-            gap: 14px;
-            align-items: stretch;
-        }
-
-        .arena-panel, .log-panel {
-            background: #171c27;
-            border: 1px solid #293247;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .panel-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 42px;
-            padding: 0 14px;
-            border-bottom: 1px solid #293247;
-            color: #aeb8ca;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .arena-wrap {
-            padding: 10px;
-            background: #11151e;
-        }
-
-        .formation-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 8px;
-        }
-
-        .formation-help {
-            margin: 0;
-            color: #8f9bb3;
-            font-size: 12px;
-        }
-
-        .speed-toggle {
-            min-height: 30px;
-            padding: 4px 12px;
-            font-size: 12px;
-            border-radius: 999px;
-            white-space: nowrap;
-            background: #1f2737;
-            border: 1px solid #3c4863;
-            color: #d6deed;
-        }
-
-        .speed-toggle.active {
-            border-color: #f6c453;
-            background: #9f6716;
-            color: #fff8df;
-            box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.22);
-        }
-
-        canvas {
-            width: 100%;
-            height: auto;
-            background: #1e2433;
-            border: 1px solid #3c4660;
-            border-radius: 8px;
-            image-rendering: pixelated;
-            display: block;
-            cursor: grab;
-            touch-action: none;
-        }
-
-        canvas:active {
-            cursor: grabbing;
-        }
-
-        .kairo-idle-overlay,
-        .character-image-overlay {
-            position: absolute;
-            object-fit: cover;
-            object-position: center;
-            image-rendering: pixelated;
-            pointer-events: none;
-        }
-
-        .kairo-idle-overlay.kairo-reversed,
-        .character-image-overlay.kairo-reversed {
-            transform: scaleX(-1);
-        }
-
-        .battle-stage {
-            position: relative;
-        }
-
-        .kairo-ult-overlay {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: transparent;
-        }
-
-        .kairo-ult-overlay[hidden] {
-            display: none;
-        }
-
-        .kairo-ult-overlay canvas {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-
-        .kairo-ult-overlay.impact {
-            background: transparent;
-        }
-
-        .unit-tooltip {
-            position: absolute;
-            z-index: 20;
-            width: 210px;
-            padding: 8px 10px;
-            background: rgba(13, 16, 23, 0.94);
-            border: 1px solid #3c4863;
-            border-radius: 8px;
-            color: #eef2f7;
-            font-size: 11px;
-            line-height: 1.5;
-            pointer-events: none;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-        }
-
-        .unit-tooltip[hidden] {
-            display: none;
-        }
-
-        .unit-tooltip-head {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 4px;
-            margin-bottom: 3px;
-        }
-
-        .unit-badge {
-            padding: 1px 5px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 700;
-            color: #0d1017;
-        }
-
-        .unit-tooltip-muted {
-            color: #8f9bb3;
-        }
-
-        .hero-tooltip {
-            position: fixed;
-            width: min(270px, calc(100vw - 16px));
-            padding: 12px;
-            border-color: #4b6a99;
-            background: rgba(13, 16, 23, 0.97);
-            font-size: 12px;
-            line-height: 1.45;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58);
-        }
-
-        .hero-tooltip-head {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-
-        .hero-tooltip-portrait {
-            width: 42px;
-            height: 48px;
-            flex: 0 0 auto;
-            object-fit: contain;
-            image-rendering: pixelated;
-        }
-
-        .hero-tooltip-name {
-            display: block;
-            margin-bottom: 2px;
-            color: #f8fafc;
-            font-size: 15px;
-        }
-
-        .hero-tooltip-role {
-            color: #8f9bb3;
-            font-size: 11px;
-        }
-
-        .hero-tooltip-badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-            margin-top: 5px;
-        }
-
-        .hero-tooltip-stats {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 5px;
-            margin: 8px 0;
-        }
-
-        .hero-tooltip-stat {
-            padding: 5px 3px;
-            border: 1px solid #293247;
-            border-radius: 6px;
-            background: #171c27;
-            text-align: center;
-        }
-
-        .hero-tooltip-stat strong,
-        .hero-tooltip-stat span {
-            display: block;
-        }
-
-        .hero-tooltip-stat strong {
-            color: #f8fafc;
-            font-size: 13px;
-        }
-
-        .hero-tooltip-stat span {
-            color: #8f9bb3;
-            font-size: 10px;
-        }
-
-        .hero-tooltip-details {
-            padding-top: 7px;
-            border-top: 1px solid #293247;
-        }
-
-        .team-picker {
-            padding: 10px;
-            border-top: 1px solid #293247;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .team-picker-title {
-            width: 100%;
-            font-size: 11px;
-            font-weight: 700;
-            color: #8f9bb3;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 2px;
-        }
-
-        .hero-chip {
-            min-height: 56px;
-            min-width: 104px;
-            padding: 5px 8px;
-            border-radius: 8px;
-            font-size: 12px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #11151e;
-            border: 1px solid #2e3952;
-            color: #cfd8ea;
-            text-align: left;
-        }
-
-        .hero-portrait {
-            width: 36px;
-            height: 44px;
-            flex: 0 0 auto;
-            object-fit: contain;
-            image-rendering: pixelated;
-        }
-
-        .hero-chip-info {
-            display: grid;
-            gap: 5px;
-            min-width: 0;
-        }
-
-        .hero-chip-name {
-            font-weight: 700;
-        }
-
-        .hero-chip-icons {
-            display: flex;
-            gap: 4px;
-        }
-
-        .hero-trait-icon {
-            width: 17px;
-            height: 17px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid currentColor;
-            border-radius: 50%;
-            font-size: 10px;
-            line-height: 1;
-        }
-
-        .hero-chip.selected {
-            background: #1e2d4a;
-            border-color: #60a5fa;
-            color: #ffffff;
-            box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.3);
-        }
-
-        .hero-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
+          grid-template-columns: 1fr;
         }
 
         .damage-stats {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-            padding: 10px;
-            color: #bdc7d8;
-            font-size: 12px;
-        }
-
-        .damage-team {
-            padding: 8px;
-            background: #11151e;
-            border: 1px solid #293247;
-            border-radius: 8px;
-        }
-
-        .damage-team strong {
-            display: block;
-            margin-bottom: 4px;
-            color: #edf3ff;
+          grid-template-columns: 1fr;
         }
 
         #log {
-            height: 438px;
-            overflow: auto;
-            padding: 12px;
-            color: #bdc7d8;
-            font-size: 12px;
-            line-height: 1.65;
+          height: 180px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .app-shell {
+          width: calc(100% - 20px);
+          padding-top: 12px;
         }
 
-        #log::-webkit-scrollbar {
-            width: 8px;
+        .bar {
+          grid-template-columns: 1fr 1fr;
         }
 
-        #log::-webkit-scrollbar-thumb {
-            background: #3a455d;
-            border-radius: 8px;
+        #codeInput {
+          grid-column: 1 / -1;
         }
-
-        @media (max-width: 900px) {
-            .bar {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            #codeInput {
-                grid-column: 1 / -1;
-                grid-row: 2;
-            }
-
-            .game-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .damage-stats {
-                grid-template-columns: 1fr;
-            }
-
-            #log {
-                height: 180px;
-            }
-        }
-
-        @media (max-width: 520px) {
-            .app-shell {
-                width: calc(100% - 20px);
-                padding-top: 12px;
-            }
-
-            .bar {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            #codeInput {
-                grid-column: 1 / -1;
-            }
-        }
+      }
     </style>
-</head>
+  </head>
 
-<body>
+  <body>
     <main class="app-shell">
-        <header class="topbar">
-            <div>
-                <h1 class="title">PIXEL AUTO-BATTLE</h1>
-                <p class="subtitle">Arena 5 versus 5 • Skill MVP</p>
-            </div>
-        </header>
-
-        <div class="bar">
-            <button id="btnFight">Đánh 5v5</button>
-            <button id="btnReset">Reset</button>
-            <button id="btnExport">Xuất mã đội A</button>
-            <input id="codeInput" placeholder="Dán mã đội B (từ C# hoặc Web)..." />
-            <button id="btnImport">Nạp đội B</button>
+      <header class="topbar">
+        <div>
+          <h1 class="title">PIXEL AUTO-BATTLE</h1>
+          <p class="subtitle">Arena 5 versus 5 • Skill MVP</p>
         </div>
+      </header>
 
-        <section class="game-layout">
-            <article class="arena-panel">
-                <div class="panel-heading">
-                    <span>Đấu trường</span>
-                    <span id="battleStatus">Sẵn sàng</span>
-                </div>
-                <div class="arena-wrap">
-                    <div class="formation-row">
-                        <p class="formation-help">Kéo thả thành viên Đội A để đổi vị trí. Đội B cố định.</p>
-                        <button id="btnSpeed" class="speed-toggle" type="button" aria-pressed="false">Tốc độ: 1x</button>
-                    </div>
-                    <div class="battle-stage">
-                        <canvas id="game" width="760" height="560"></canvas>
-                        <img id="kairoIdleA" class="kairo-idle-overlay" src="img/Lua_Kairo/Kairo_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="kairoIdleB" class="kairo-idle-overlay" src="img/Lua_Kairo/Kairo_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="minaImageA" class="character-image-overlay" src="img/La_Mina/Mina_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="minaImageB" class="character-image-overlay" src="img/La_Mina/Mina_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="rikImageA" class="character-image-overlay" src="img/Dat_Rik/Rik_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="rikImageB" class="character-image-overlay" src="img/Dat_Rik/Rik_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="soraImageA" class="character-image-overlay" src="img/Nuoc_Sora/Sora_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="soraImageB" class="character-image-overlay" src="img/Nuoc_Sora/Sora_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="vexImageA" class="character-image-overlay" src="img/Lua_Vex/Vex_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="vexImageB" class="character-image-overlay" src="img/Lua_Vex/Vex_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="lyraImageA" class="character-image-overlay" src="img/Nuoc_Lyra/Lyra_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="lyraImageB" class="character-image-overlay" src="img/Nuoc_Lyra/Lyra_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="bramImageA" class="character-image-overlay" src="img/La_Bram/Bram_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="bramImageB" class="character-image-overlay" src="img/La_Bram/Bram_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="noxImageA" class="character-image-overlay" src="img/Dat_Nox/Nox_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="noxImageB" class="character-image-overlay" src="img/Dat_Nox/Nox_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="zephImageA" class="character-image-overlay" src="img/Lua_Zeph/Zeph_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="zephImageB" class="character-image-overlay" src="img/Lua_Zeph/Zeph_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="korImageA" class="character-image-overlay" src="img/Nuoc_Kor/Kor_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <img id="korImageB" class="character-image-overlay" src="img/Nuoc_Kor/Kor_idle.gif"
-                             alt="" aria-hidden="true" hidden>
-                        <div id="kairoUltOverlay" class="kairo-ult-overlay" hidden>
-                            <canvas id="kairoUltCanvas" width="760" height="560"
-                                    aria-label="Chiêu cuối của Kairo" role="img"></canvas>
-                        </div>
-                        <div id="unitTooltip" class="unit-tooltip" hidden></div>
-                    </div>
-                </div>
-                <div id="teamAPicker" class="team-picker"></div>
-            </article>
+      <div class="bar">
+        <button id="btnFight">Đánh 5v5</button>
+        <button id="btnReset">Reset</button>
+        <button id="btnExport">Xuất mã đội A</button>
+        <input id="codeInput" placeholder="Dán mã đội B (từ C# hoặc Web)..." />
+        <button id="btnImport">Nạp đội B</button>
+      </div>
 
-            <aside class="log-panel">
-                <div class="panel-heading">
-                    <span>Nhật ký</span>
-                    <span>LIVE</span>
-                </div>
-                <div id="log"></div>
-            </aside>
-        </section>
-        <div id="heroTooltip" class="unit-tooltip hero-tooltip" role="tooltip" hidden></div>
+      <section class="game-layout">
+        <article class="arena-panel">
+          <div class="panel-heading">
+            <span>Đấu trường</span>
+            <span id="battleStatus">Sẵn sàng</span>
+          </div>
+          <div class="arena-wrap">
+            <div class="formation-row">
+              <p class="formation-help">
+                Kéo thả thành viên Đội A để đổi vị trí. Đội B cố định.
+              </p>
+              <button
+                id="btnSpeed"
+                class="speed-toggle"
+                type="button"
+                aria-pressed="false"
+              >
+                Tốc độ: 1x
+              </button>
+            </div>
+            <div class="battle-stage">
+              <canvas id="game" width="760" height="560"></canvas>
+              <img
+                id="kairoIdleA"
+                class="kairo-idle-overlay"
+                src="img/Lua_Kairo/Kairo_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="kairoIdleB"
+                class="kairo-idle-overlay"
+                src="img/Lua_Kairo/Kairo_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="minaImageA"
+                class="character-image-overlay"
+                src="img/La_Mina/Mina_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="minaImageB"
+                class="character-image-overlay"
+                src="img/La_Mina/Mina_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="rikImageA"
+                class="character-image-overlay"
+                src="img/Dat_Rik/Rik_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="rikImageB"
+                class="character-image-overlay"
+                src="img/Dat_Rik/Rik_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="soraImageA"
+                class="character-image-overlay"
+                src="img/Nuoc_Sora/Sora_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="soraImageB"
+                class="character-image-overlay"
+                src="img/Nuoc_Sora/Sora_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="vexImageA"
+                class="character-image-overlay"
+                src="img/Lua_Vex/Vex_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="vexImageB"
+                class="character-image-overlay"
+                src="img/Lua_Vex/Vex_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="lyraImageA"
+                class="character-image-overlay"
+                src="img/Nuoc_Lyra/Lyra_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="lyraImageB"
+                class="character-image-overlay"
+                src="img/Nuoc_Lyra/Lyra_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="bramImageA"
+                class="character-image-overlay"
+                src="img/La_Bram/Bram_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="bramImageB"
+                class="character-image-overlay"
+                src="img/La_Bram/Bram_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="noxImageA"
+                class="character-image-overlay"
+                src="img/Dat_Nox/Nox_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="noxImageB"
+                class="character-image-overlay"
+                src="img/Dat_Nox/Nox_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="zephImageA"
+                class="character-image-overlay"
+                src="img/Lua_Zeph/Zeph_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="zephImageB"
+                class="character-image-overlay"
+                src="img/Lua_Zeph/Zeph_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="korImageA"
+                class="character-image-overlay"
+                src="img/Nuoc_Kor/Kor_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="korImageB"
+                class="character-image-overlay"
+                src="img/Nuoc_Kor/Kor_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="sylvaImageA"
+                class="character-image-overlay"
+                src="img/La_Sylva/Sylva_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="sylvaImageB"
+                class="character-image-overlay"
+                src="img/La_Sylva/Sylva_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <div id="kairoUltOverlay" class="kairo-ult-overlay" hidden>
+                <canvas
+                  id="kairoUltCanvas"
+                  width="760"
+                  height="560"
+                  aria-label="Chiêu cuối của Kairo"
+                  role="img"
+                ></canvas>
+              </div>
+              <div
+                id="battleCountdown"
+                class="battle-countdown"
+                aria-live="assertive"
+                hidden
+              >
+                <span class="battle-countdown-label">CHUẨN BỊ GIAO TRANH</span>
+                <strong id="battleCountdownValue" class="battle-countdown-value"
+                  >3</strong
+                >
+              </div>
+              <div id="unitTooltip" class="unit-tooltip" hidden></div>
+            </div>
+          </div>
+          <div id="teamAPicker" class="team-picker"></div>
+        </article>
+
+        <aside class="log-panel">
+          <div class="panel-heading">
+            <span>Nhật ký</span>
+            <span>LIVE</span>
+          </div>
+          <div id="log"></div>
+        </aside>
+      </section>
+      <div
+        id="heroTooltip"
+        class="unit-tooltip hero-tooltip"
+        role="tooltip"
+        hidden
+      ></div>
     </main>
 
     <script>
-        const ELEM_COLOR = { Fire: "#ff5a4f", Leaf: "#4cd97b", Earth: "#d4a359", Water: "#4da6ff" };
-        const ACCENT_COLOR = { Fire: "#fde047", Leaf: "#bbf7d0", Earth: "#fef08a", Water: "#e0f2fe" };
-        const FACTION_COLOR = { Academy: "#60a5fa", Under: "#c084fc", Anomaly: "#f59e0b" };
-        const SPRITES = {
-            kairo: [
-                "....######......",
-                "...########.....",
-                "..##AA####AA....",
-                "..##########....",
-                "...###EE###.....",
-                "..##########....",
-                ".####AAAA####...",
-                ".###.####.###...",
-                ".....######.....",
-                "....##.##.##....",
-                "....##.##.##....",
-                "...##..##..##...",
-                "...##......##...",
-                "..##........##..",
-                "................",
-                "................"
-            ],
-            mina: [
-                ".....######.....",
-                "....########....",
-                "...##.####.##...",
-                "...##########...",
-                "....###EE###....",
-                "...###AAAA###...",
-                "..####.##.####..",
-                "..###..##..###..",
-                "....########....",
-                ".....######.....",
-                "....##....##....",
-                "...##......##...",
-                "................",
-                "................",
-                "................",
-                "................"
-            ],
-            rik: [
-                "...##########...",
-                "..############..",
-                "..##AA####AA##..",
-                "..###EE##EE###..",
-                ".##############.",
-                ".####AAAAAA####.",
-                "####..####..####",
-                "####..####..####",
-                "####.######.####",
-                ".###.######.###.",
-                ".##..##..##..##.",
-                ".##..##..##..##.",
-                "................",
-                "................",
-                "................",
-                "................"
-            ],
-            sora: [
-                ".....######.....",
-                "...##########...",
-                "..###AA##AA###..",
-                "..##########....",
-                "...###EE###.....",
-                "..###AAAAAA###..",
-                ".###..####..###.",
-                "..##..####..##..",
-                "....########....",
-                "...###....###...",
-                "..##........##..",
-                "................",
-                "................",
-                "................",
-                "................",
-                "................"
-            ],
-            vex: [
-                "..##........##..",
-                "...##..##..##...",
-                "....########....",
-                "...##AA##AA##...",
-                "...###EE###.....",
-                "..############..",
-                ".####.####.####.",
-                ".###..####..###.",
-                "..##..####..##..",
-                "...##########...",
-                "...##......##...",
-                "..##........##..",
-                "................",
-                "................",
-                "................",
-                "................"
-            ],
-            lyra: [
-                ".....######.....",
-                "...##########...",
-                "..##AA####AA##..",
-                "..############..",
-                "...###EE##EE#...",
-                "..###AAAAAA###..",
-                "..####.##.####..",
-                "...###.##.###...",
-                "....########....",
-                "...##.####.##...",
-                "...##..##..##...",
-                "................",
-                "................",
-                "................",
-                "................",
-                "................"
-            ],
-            bram: [
-                "..############..",
-                ".##############.",
-                ".###AA####AA###.",
-                ".####EE##EE####.",
-                "################",
-                "#####AAAAAA#####",
-                "####..####..####",
-                "####.######.####",
-                ".###.######.###.",
-                ".##..######..##.",
-                ".##..##..##..##.",
-                "................",
-                "................",
-                "................",
-                "................",
-                "................"
-            ],
-            nox: [
-                "....########....",
-                "...##AA##AA##...",
-                "..############..",
-                "..###EE##EE###..",
-                "...##########...",
-                "..####AAAA####..",
-                ".###..####..###.",
-                ".##...####...##.",
-                "....###..###....",
-                "...##......##...",
-                "..##........##..",
-                "................",
-                "................",
-                "................",
-                "................",
-                "................"
-            ],
-            zeph: [
-                "..##..####..##..",
-                "...##########...",
-                "..###AA##AA###..",
-                "..####EE##EE#...",
-                "...##########...",
-                ".####AAAAAA####.",
-                ".###..####..###.",
-                "..##..####..##..",
-                "...##.####.##...",
-                "..##...##...##..",
-                "................",
-                "................",
-                "................",
-                "................",
-                "................",
-                "................"
-            ],
-            kor: [
-                "...##########...",
-                "..##AA####AA##..",
-                "..############..",
-                "..###EE##EE###..",
-                ".##############.",
-                ".###.AAAAAA.###.",
-                "####..####..####",
-                "###...####...###",
-                "...##########...",
-                "...##..##..##...",
-                "..##...##...##..",
-                "................",
-                "................",
-                "................",
-                "................",
-                "................"
-            ]
-        };
-        const ADV = { Fire: "Leaf", Leaf: "Earth", Earth: "Water", Water: "Fire" };
+      const ELEM_COLOR = {
+        Fire: "#ff5a4f",
+        Leaf: "#4cd97b",
+        Earth: "#d4a359",
+        Water: "#4da6ff",
+      };
+      const ACCENT_COLOR = {
+        Fire: "#fde047",
+        Leaf: "#bbf7d0",
+        Earth: "#fef08a",
+        Water: "#e0f2fe",
+      };
+      const FACTION_COLOR = {
+        Academy: "#60a5fa",
+        Under: "#c084fc",
+        Anomaly: "#f59e0b",
+      };
+      const SPRITES = {
+        kairo: [
+          "....######......",
+          "...########.....",
+          "..##AA####AA....",
+          "..##########....",
+          "...###EE###.....",
+          "..##########....",
+          ".####AAAA####...",
+          ".###.####.###...",
+          ".....######.....",
+          "....##.##.##....",
+          "....##.##.##....",
+          "...##..##..##...",
+          "...##......##...",
+          "..##........##..",
+          "................",
+          "................",
+        ],
+        mina: [
+          ".....######.....",
+          "....########....",
+          "...##.####.##...",
+          "...##########...",
+          "....###EE###....",
+          "...###AAAA###...",
+          "..####.##.####..",
+          "..###..##..###..",
+          "....########....",
+          ".....######.....",
+          "....##....##....",
+          "...##......##...",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        rik: [
+          "...##########...",
+          "..############..",
+          "..##AA####AA##..",
+          "..###EE##EE###..",
+          ".##############.",
+          ".####AAAAAA####.",
+          "####..####..####",
+          "####..####..####",
+          "####.######.####",
+          ".###.######.###.",
+          ".##..##..##..##.",
+          ".##..##..##..##.",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        sora: [
+          ".....######.....",
+          "...##########...",
+          "..###AA##AA###..",
+          "..##########....",
+          "...###EE###.....",
+          "..###AAAAAA###..",
+          ".###..####..###.",
+          "..##..####..##..",
+          "....########....",
+          "...###....###...",
+          "..##........##..",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        vex: [
+          "..##........##..",
+          "...##..##..##...",
+          "....########....",
+          "...##AA##AA##...",
+          "...###EE###.....",
+          "..############..",
+          ".####.####.####.",
+          ".###..####..###.",
+          "..##..####..##..",
+          "...##########...",
+          "...##......##...",
+          "..##........##..",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        lyra: [
+          ".....######.....",
+          "...##########...",
+          "..##AA####AA##..",
+          "..############..",
+          "...###EE##EE#...",
+          "..###AAAAAA###..",
+          "..####.##.####..",
+          "...###.##.###...",
+          "....########....",
+          "...##.####.##...",
+          "...##..##..##...",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        bram: [
+          "..############..",
+          ".##############.",
+          ".###AA####AA###.",
+          ".####EE##EE####.",
+          "################",
+          "#####AAAAAA#####",
+          "####..####..####",
+          "####.######.####",
+          ".###.######.###.",
+          ".##..######..##.",
+          ".##..##..##..##.",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        nox: [
+          "....########....",
+          "...##AA##AA##...",
+          "..############..",
+          "..###EE##EE###..",
+          "...##########...",
+          "..####AAAA####..",
+          ".###..####..###.",
+          ".##...####...##.",
+          "....###..###....",
+          "...##......##...",
+          "..##........##..",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        zeph: [
+          "..##..####..##..",
+          "...##########...",
+          "..###AA##AA###..",
+          "..####EE##EE#...",
+          "...##########...",
+          ".####AAAAAA####.",
+          ".###..####..###.",
+          "..##..####..##..",
+          "...##.####.##...",
+          "..##...##...##..",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        kor: [
+          "...##########...",
+          "..##AA####AA##..",
+          "..############..",
+          "..###EE##EE###..",
+          ".##############.",
+          ".###.AAAAAA.###.",
+          "####..####..####",
+          "###...####...###",
+          "...##########...",
+          "...##..##..##...",
+          "..##...##...##..",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        sylva: [
+          ".....######.....",
+          "...##########...",
+          "..##AA####AA##..",
+          "..############..",
+          "...###EE###.....",
+          "..############..",
+          ".####AAAA####...",
+          "..##.######.##...",
+          "...##.####.##....",
+          "...##..##..##....",
+          "..##...##...##...",
+          ".##....##....##..",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+      };
+      const ADV = {
+        Fire: "Leaf",
+        Leaf: "Earth",
+        Earth: "Water",
+        Water: "Fire",
+      };
 
-        function elemMult(atkElem, defElem) {
-            if (ADV[atkElem] === defElem) return 1.25;
-            if (ADV[defElem] === atkElem) return 0.85;
-            return 1.0;
-        }
+      function elemMult(atkElem, defElem) {
+        if (ADV[atkElem] === defElem) return 1.25;
+        if (ADV[defElem] === atkElem) return 0.85;
+        return 1.0;
+      }
 
-        // SkillRule:
-        // - snipe_back: Kairo ưu tiên bắn xuyên hàng sau (máu thấp nhất)
-        // - heal_lowest: Mina hồi máu đồng đội thấp % HP nhất
-        // - bastion_front: Rik tạo khiên (12% MaxHP, trần 50%) + đánh hàng trước
-        // - shock_back2: Sora đánh 2 mục tiêu hàng sau (hoặc còn sống), giảm ATK địch 1 lượt
-        // - cleave_execute: Vex đánh hàng trước, nếu hạ gục thì tràn sang hàng sau
-        // - heal_team: Lyra hồi máu cả đội còn sống (0.36 * ATK)
-        // - bastion_team: Bram tạo khiên cả hàng trước (+8% MaxHP của Bram, trần 50%), đánh theo 0.80*ATK + 0.25*shield
-        // - execute_lowest_hp: Nox khóa mục tiêu HP tuyệt đối thấp nhất (1.50); <40% HP nhân 1.25
-        // - burn_back_all: Zeph đánh toàn bộ hàng sau (0.72; hết sau mới đánh trước), 50% Đốt 2 lượt (0.25*ATK, có tính DEF)
-        // - double_pierce: Kor tự mất 10% HP hiện tại, đánh 2 nhịp cùng mục tiêu (0.80 + 0.85 bỏ qua 35% DEF)
-        const ROSTER = [
-            { id: "kairo", name: "Kairo", elem: "Fire",  faction: "Academy", hp: 950,  atk: 125, def: 55,  front: false, mult: 1.75, heal: 0,    shieldPct: 0,    leach: 0,    skill: "snipe_back" },
-            { id: "mina",  name: "Mina",  elem: "Leaf",  faction: "Academy", hp: 1050, atk: 90,  def: 65,  front: false, mult: 1.15, heal: 1.35, shieldPct: 0,    leach: 0,    skill: "heal_lowest" },
-            { id: "rik",   name: "Rik",   elem: "Earth", faction: "Anomaly", hp: 1500, atk: 75,  def: 105, front: true,  mult: 1.20, heal: 0,    shieldPct: 0.12, leach: 0,    skill: "bastion_front" },
-            { id: "sora",  name: "Sora",  elem: "Water", faction: "Under",   hp: 1000, atk: 115, def: 60,  front: false, mult: 1.20, heal: 0,    shieldPct: 0,    leach: 0,    skill: "shock_back2" },
-            { id: "vex",   name: "Vex",   elem: "Fire",  faction: "Under",   hp: 1200, atk: 112, def: 75,  front: true,  mult: 1.50, heal: 0,    shieldPct: 0,    leach: 0.25, skill: "cleave_execute" },
-            { id: "lyra",  name: "Lyra",  elem: "Water", faction: "Academy", hp: 1020, atk: 95,  def: 65,  front: false, mult: 1.00, heal: 0.36, shieldPct: 0,    leach: 0,    skill: "heal_team" },
-            { id: "bram",  name: "Bram",  elem: "Leaf",  faction: "Anomaly", hp: 1460, atk: 75,  def: 100, front: true,  mult: 0.80, heal: 0,    shieldPct: 0.08, leach: 0,    skill: "bastion_team" },
-            { id: "nox",   name: "Nox",   elem: "Earth", faction: "Under",   hp: 960,  atk: 120, def: 58,  front: false, mult: 1.50, heal: 0,    shieldPct: 0,    leach: 0,    skill: "execute_lowest_hp" },
-            { id: "zeph",  name: "Zeph",  elem: "Fire",  faction: "Academy", hp: 1000, atk: 112, def: 60,  front: false, mult: 0.72, heal: 0,    shieldPct: 0,    leach: 0,    skill: "burn_back_all" },
-            { id: "kor",   name: "Kor",   elem: "Water", faction: "Anomaly", hp: 1220, atk: 105, def: 72,  front: true,  mult: 0.80, heal: 0,    shieldPct: 0,    leach: 0,    skill: "double_pierce" }
-        ];
-        const HERO_PORTRAITS = {
-            kairo: "img/Lua_Kairo/Kairo_idle.gif",
-            mina: "img/La_Mina/Mina_idle.gif",
-            rik: "img/Dat_Rik/Rik_idle.gif",
-            sora: "img/Nuoc_Sora/Sora_idle.gif",
-            vex: "img/Lua_Vex/Vex_idle.gif",
-            lyra: "img/Nuoc_Lyra/Lyra_idle.gif",
-            bram: "img/La_Bram/Bram_idle.gif",
-            nox: "img/Dat_Nox/Nox_idle.gif",
-            zeph: "img/Lua_Zeph/Zeph_idle.gif",
-            kor: "img/Nuoc_Kor/Kor_idle.gif"
-        };
+      // SkillRule:
+      // - snipe_back: Kairo ưu tiên bắn xuyên hàng sau (máu thấp nhất)
+      // - heal_lowest: Mina hồi máu đồng đội thấp % HP nhất
+      // - bastion_front: Rik tạo khiên (12% MaxHP, trần 50%) + đánh hàng trước
+      // - shock_back2: Sora đánh 2 mục tiêu hàng sau (hoặc còn sống), giảm ATK địch 1 lượt
+      // - cleave_execute: Vex đánh hàng trước, nếu hạ gục thì tràn sang hàng sau
+      // - heal_team: Lyra hồi máu cả đội còn sống (0.65 * ATK)
+      // - bastion_team: Bram tạo khiên cả hàng trước (+14% MaxHP của Bram, trần 50%), đánh theo 0.85*ATK + 0.35*shield
+      // - execute_lowest_hp: Nox khóa mục tiêu HP tuyệt đối thấp nhất (1.55); <40% HP nhân 1.25
+      // - burn_back_all: Zeph đánh toàn bộ hàng sau (0.95; hết sau mới đánh trước), 50% Đốt 2 lượt (0.35*ATK, có tính DEF)
+      // - double_pierce: Kor tự mất 10% HP hiện tại, đánh 2 nhịp cùng mục tiêu (0.85 + 0.95 bỏ qua 35% DEF)
+      // - twin_back: Sylva ưu tiên địch hàng sau có %HP thấp nhất, chém 2 nhịp (0.85*ATK); hạ gục hồi 15% MaxHP
+      const ROSTER = [
+        {
+          id: "kairo",
+          name: "Kairo",
+          elem: "Fire",
+          faction: "Academy",
+          hp: 950,
+          atk: 125,
+          def: 55,
+          spd: 108,
+          front: false,
+          mult: 1.75,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0,
+          skill: "snipe_back",
+        },
+        {
+          id: "mina",
+          name: "Mina",
+          elem: "Leaf",
+          faction: "Academy",
+          hp: 1050,
+          atk: 90,
+          def: 65,
+          spd: 98,
+          front: false,
+          mult: 1.15,
+          heal: 1.35,
+          shieldPct: 0,
+          leach: 0,
+          skill: "heal_lowest",
+        },
+        {
+          id: "rik",
+          name: "Rik",
+          elem: "Earth",
+          faction: "Anomaly",
+          hp: 1500,
+          atk: 75,
+          def: 105,
+          spd: 80,
+          front: true,
+          mult: 1.2,
+          heal: 0,
+          shieldPct: 0.12,
+          leach: 0,
+          skill: "bastion_front",
+        },
+        {
+          id: "sora",
+          name: "Sora",
+          elem: "Water",
+          faction: "Under",
+          hp: 1000,
+          atk: 115,
+          def: 60,
+          spd: 104,
+          front: false,
+          mult: 1.2,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0,
+          skill: "shock_back2",
+        },
+        {
+          id: "vex",
+          name: "Vex",
+          elem: "Fire",
+          faction: "Under",
+          hp: 1200,
+          atk: 112,
+          def: 75,
+          spd: 94,
+          front: true,
+          mult: 1.5,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0.25,
+          skill: "cleave_execute",
+        },
+        {
+          id: "lyra",
+          name: "Lyra",
+          elem: "Water",
+          faction: "Academy",
+          hp: 1020,
+          atk: 95,
+          def: 65,
+          spd: 96,
+          front: false,
+          mult: 1.0,
+          heal: 0.65,
+          shieldPct: 0,
+          leach: 0,
+          skill: "heal_team",
+        },
+        {
+          id: "bram",
+          name: "Bram",
+          elem: "Leaf",
+          faction: "Anomaly",
+          hp: 1460,
+          atk: 75,
+          def: 100,
+          spd: 82,
+          front: true,
+          mult: 0.85,
+          heal: 0,
+          shieldPct: 0.14,
+          leach: 0,
+          skill: "bastion_team",
+        },
+        {
+          id: "nox",
+          name: "Nox",
+          elem: "Earth",
+          faction: "Under",
+          hp: 960,
+          atk: 120,
+          def: 58,
+          spd: 112,
+          front: false,
+          mult: 1.55,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0,
+          skill: "execute_lowest_hp",
+        },
+        {
+          id: "zeph",
+          name: "Zeph",
+          elem: "Fire",
+          faction: "Academy",
+          hp: 1000,
+          atk: 112,
+          def: 60,
+          spd: 100,
+          front: false,
+          mult: 0.95,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0,
+          skill: "burn_back_all",
+        },
+        {
+          id: "kor",
+          name: "Kor",
+          elem: "Water",
+          faction: "Anomaly",
+          hp: 1220,
+          atk: 105,
+          def: 72,
+          spd: 90,
+          front: true,
+          mult: 0.85,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0,
+          skill: "double_pierce",
+        },
+        {
+          id: "sylva",
+          name: "Sylva",
+          elem: "Leaf",
+          faction: "Under",
+          hp: 940,
+          atk: 122,
+          def: 56,
+          spd: 106,
+          front: false,
+          mult: 0.85,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0,
+          skill: "twin_back",
+        },
+      ];
+      const HERO_PORTRAITS = {
+        kairo: "img/Lua_Kairo/Kairo_idle.gif",
+        mina: "img/La_Mina/Mina_idle.gif",
+        rik: "img/Dat_Rik/Rik_idle.gif",
+        sora: "img/Nuoc_Sora/Sora_idle.gif",
+        vex: "img/Lua_Vex/Vex_idle.gif",
+        lyra: "img/Nuoc_Lyra/Lyra_idle.gif",
+        bram: "img/La_Bram/Bram_idle.gif",
+        nox: "img/Dat_Nox/Nox_idle.gif",
+        zeph: "img/Lua_Zeph/Zeph_idle.gif",
+        kor: "img/Nuoc_Kor/Kor_idle.gif",
+        sylva: "img/La_Sylva/nv.png",
+      };
 
-        function makeTeam(side, ids = null) {
-            const list = (ids && ids.length)
-                ? ids.slice(0, 5).map(id => ROSTER.find(r => r.id === id) || ROSTER[0])
-                : ROSTER.slice(0, 5);
+      function makeTeam(side, ids = null) {
+        const list =
+          ids && ids.length
+            ? ids
+                .slice(0, 5)
+                .map((id) => ROSTER.find((r) => r.id === id) || ROSTER[0])
+            : ROSTER.slice(0, 5);
 
-            const frontSlots = [1, 2];
-            const backSlots = [6, 7, 8];
-            const frontList = [];
-            const backList = [];
-            const assignments = list.map(hero => {
-                let front = hero.front;
-                if (front && frontList.length >= frontSlots.length) front = false;
-                else if (!front && backList.length >= backSlots.length) front = true;
-                (front ? frontList : backList).push(hero);
-                return { hero, front };
-            });
-            const centeredPositions = (slots, count) => {
-                if (count === 1) return [slots[Math.floor((slots.length - 1) / 2)]];
-                return Array.from({ length: count }, (_, index) =>
-                    slots[Math.round(index * (slots.length - 1) / (count - 1))]
-                );
-            };
-            const lanePositions = {
-                front: centeredPositions(frontSlots, frontList.length),
-                back: centeredPositions(backSlots, backList.length)
-            };
-            const laneRows = { front: 0, back: 0 };
-
-            return assignments.map(({ hero: r, front }) => {
-                const lane = front ? "front" : "back";
-                const position = lanePositions[lane][laneRows[lane]++];
-                return {
-                    ...r,
-                    side,
-                    position,
-                    front,
-                    hp: r.hp,
-                    maxHp: r.hp,
-                    shield: 0,
-                    energy: 0,
-                    atkDebuffTurns: 0,
-                    burnTurns: 0,
-                    burnAtk: 0,
-                    burnElem: "Fire",
-                    damageTaken: 0,
-                    alive: true
-                };
-            });
-        }
-
-        function makeTeamA(ids) {
-            return makeTeam("A", ids);
-        }
-
-        window.GAME_SPEED = 1;
-        const battleWait = ms => new Promise(r => setTimeout(r, ms / (window.GAME_SPEED || 1)));
-        let teamA = makeTeamA(["rik", "vex", "kairo", "mina", "sora"]);
-        let teamB = makeTeam("B");
-        let running = false;
-        let battleRunId = 0;
-
-        const logEl = document.getElementById("log");
-        const log = (msg) => {
-            logEl.innerHTML += msg + "<br>";
-            logEl.scrollTop = logEl.scrollHeight;
-        };
-
-        function pickFrontOrAny(enemies, attackerSide) {
-            const alive = enemies.filter(u => u.alive && u.side !== attackerSide);
-            if (!alive.length) return null;
-            const front = alive.filter(u => u.front);
-            const pool = front.length ? front : alive;
-            return pool[Math.floor(Math.random() * pool.length)];
-        }
-
-        function pickBackLowest(enemies, attackerSide) {
-            const alive = enemies.filter(u => u.alive && u.side !== attackerSide);
-            if (!alive.length) return null;
-            const back = alive.filter(u => !u.front);
-            const pool = back.length ? back : alive;
-            return pool.slice().sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
-        }
-
-        function pickMultiBack(enemies, attackerSide, count) {
-            const alive = enemies.filter(u => u.alive && u.side !== attackerSide);
-            const back = alive.filter(u => !u.front);
-            const ordered = back.concat(alive.filter(u => u.front));
-            return ordered.slice(0, count);
-        }
-
-        function pickLowestAbsHp(enemies, attackerSide) {
-            const alive = enemies.filter(u => u.alive && u.side !== attackerSide);
-            if (!alive.length) return null;
-            return alive.slice().sort((a, b) => a.hp - b.hp)[0];
-        }
-
-        function effectiveAtk(u) {
-            return u.atkDebuffTurns > 0 ? Math.round(u.atk * 0.8) : u.atk;
-        }
-
-        function dealDmg(atkUnit, defUnit, skillMult, floatingType = "damage", opts = {}) {
-            const atkVal = opts.atkOverride != null ? opts.atkOverride : effectiveAtk(atkUnit);
-            const defVal = defUnit.def * (1 - (opts.defIgnore || 0));
-            const elem = opts.elemOverride || atkUnit.elem;
-            const base = atkVal * skillMult + (opts.flatBonus || 0);
-            const raw = base * (100 / (100 + defVal)) * elemMult(elem, defUnit.elem);
-            let dmg = Math.max(1, Math.round(raw));
-            const absorbed = Math.min(defUnit.shield, dmg);
-            defUnit.shield -= absorbed;
-            dmg -= absorbed;
-            defUnit.hp = Math.max(0, defUnit.hp - dmg);
-            defUnit.damageTaken += dmg;
-            showFloatingNumber(defUnit, dmg, floatingType);
-            if (defUnit.hp === 0) defUnit.alive = false;
-            return dmg;
-        }
-
-        function hpRatio(team) {
-            const maxSum = team.reduce((s, u) => s + u.maxHp, 0);
-            if (!maxSum) return 0;
-            return team.reduce((s, u) => s + u.hp, 0) / maxSum;
-        }
-
-        async function runBattle() {
-            if (running) return;
-            const runId = ++battleRunId;
-            running = true;
-            document.getElementById("battleStatus").textContent = "Đang đấu";
-            logEl.innerHTML = "";
-
-            const order = [...teamA, ...teamB];
-            const maxTurns = 60; // Giữ nguyên 60 lượt để so sánh mức giảm thực tế
-            let turn = 0;
-
-            while (runId === battleRunId && teamA.some(u => u.alive) && teamB.some(u => u.alive) && turn < maxTurns) {
-                turn++;
-                for (const u of order) {
-                    if (runId !== battleRunId) return;
-                    if (!u.alive) continue;
-                    if (u.burnTurns > 0) {
-                        u.burnTurns--;
-                        const burnDmg = dealDmg(u, u, 0.25, "damage", {
-                            atkOverride: u.burnAtk,
-                            elemOverride: u.burnElem
-                        });
-                        log(`[T${turn}] ${u.name} dính Đốt: -${burnDmg} HP`);
-                        draw();
-                        if (!u.alive) {
-                            await battleWait(120);
-                            if (runId !== battleRunId) return;
-                            continue;
-                        }
-                    }
-                    if (u.atkDebuffTurns > 0) u.atkDebuffTurns--;
-
-                    const allies = u.side === "A" ? teamA : teamB;
-                    const enemies = u.side === "A" ? teamB : teamA;
-                    if (!enemies.some(e => e.alive)) break;
-
-                    u.energy = Math.min(100, u.energy + 35);
-                    const isUlt = u.energy >= 100;
-                    if (isUlt) u.energy = 0;
-
-                    if (isUlt && u.skill === "heal_team") {
-                        const aliveAllies = allies.filter(a => a.alive);
-                        if (aliveAllies.length) {
-                            if (window.playLyraUlt) {
-                                await window.playLyraUlt(u, aliveAllies);
-                                if (runId !== battleRunId) return;
-                            }
-                            const amt = Math.round(effectiveAtk(u) * u.heal);
-                            let totalHealed = 0;
-                            for (const a of aliveAllies) {
-                                const healed = Math.min(amt, a.maxHp - a.hp);
-                                a.hp += healed;
-                                totalHealed += healed;
-                                showFloatingNumber(a, healed, "heal");
-                            }
-                            log(`[T${turn}] ${u.name} ULT -> hồi cả đội (+${amt}/tướng, tổng +${totalHealed} HP)`);
-                            draw();
-                            await battleWait(120);
-                            if (runId !== battleRunId) return;
-                            continue;
-                        }
-                    }
-
-                    if (isUlt && u.skill === "bastion_team") {
-                        const target = pickFrontOrAny(enemies, u.side);
-                        if (!target) break;
-                        const frontAllies = allies.filter(a => a.alive && a.front);
-                        const shieldTargets = frontAllies.length ? frontAllies : [u];
-                        if (window.playBramUlt) {
-                            await window.playBramUlt(u, target, shieldTargets);
-                            if (runId !== battleRunId) return;
-                        }
-                        const gain = Math.round(u.maxHp * u.shieldPct);
-                        for (const a of shieldTargets) {
-                            const cap = Math.round(a.maxHp * 0.50);
-                            const before = a.shield;
-                            a.shield = Math.min(cap, a.shield + gain);
-                            const gained = a.shield - before;
-                            showFloatingNumber(a, gained, "shield");
-                        }
-                        const bonus = Math.round(0.25 * u.shield);
-                        const dmg = dealDmg(u, target, u.mult, "ultDamage", { flatBonus: bonus });
-                        log(`[T${turn}] ${u.name} ULT (+${gain} khiên hàng trước) -> ${target.name}: -${dmg} HP`);
-                        draw();
-                        await battleWait(120);
-                        if (runId !== battleRunId) return;
-                        continue;
-                    }
-
-                    if (isUlt && u.skill === "execute_lowest_hp") {
-                        const target = pickLowestAbsHp(enemies, u.side);
-                        if (!target) break;
-                        const resolveNox = () => {
-                            const lowHp = (target.hp / target.maxHp) < 0.40;
-                            const finalMult = lowHp ? u.mult * 1.25 : u.mult;
-                            const dmg = dealDmg(u, target, finalMult, "ultDamage");
-                            log(`[T${turn}] ${u.name} ULT${lowHp ? " (HÀNH QUYẾT)" : ""} -> ${target.name}: -${dmg} HP`);
-                        };
-                        if (window.playNoxUlt) {
-                            await window.playNoxUlt(u, target, () => { resolveNox(); draw(); });
-                            if (runId !== battleRunId) return;
-                        } else {
-                            resolveNox();
-                        }
-                        draw();
-                        await battleWait(120);
-                        if (runId !== battleRunId) return;
-                        continue;
-                    }
-
-                    if (isUlt && u.skill === "burn_back_all") {
-                        const back = enemies.filter(e => e.alive && !e.front);
-                        const targets = back.length ? back : enemies.filter(e => e.alive);
-                        if (!targets.length) break;
-                        if (window.playZephUlt) {
-                            await window.playZephUlt(u, targets);
-                            if (runId !== battleRunId) return;
-                        }
-                        const burnAtk = effectiveAtk(u);
-                        for (const t of targets) {
-                            const dmg = dealDmg(u, t, u.mult, "ultDamage");
-                            let burned = false;
-                            if (t.alive && Math.random() < 0.5) {
-                                t.burnTurns = 2;
-                                t.burnAtk = burnAtk;
-                                t.burnElem = u.elem;
-                                burned = true;
-                            }
-                            log(`[T${turn}] ${u.name} ULT -> ${t.name}: -${dmg} HP${burned ? " (Đốt 2 lượt)" : ""}`);
-                        }
-                        draw();
-                        await battleWait(120);
-                        if (runId !== battleRunId) return;
-                        continue;
-                    }
-
-                    if (isUlt && u.skill === "double_pierce") {
-                        const target = pickFrontOrAny(enemies, u.side);
-                        if (!target) break;
-                        const resolveKor = () => {
-                            const cost = Math.min(u.hp - 1, Math.round(u.hp * 0.10));
-                            if (cost > 0) {
-                                u.hp -= cost;
-                                showFloatingNumber(u, cost, "damage");
-                            }
-                            const dmg1 = dealDmg(u, target, u.mult, "ultDamage");
-                            let logMsg = `[T${turn}] ${u.name} ULT (-${cost} HP) -> ${target.name}: -${dmg1} HP`;
-                            if (target.alive) {
-                                const dmg2 = dealDmg(u, target, 0.85, "ultDamage", { defIgnore: 0.35 });
-                                logMsg += ` + nhịp 2 -${dmg2} HP (bỏ qua 35% DEF)`;
-                            }
-                            log(logMsg);
-                        };
-                        if (window.playKorUlt) {
-                            await window.playKorUlt(u, target, () => { resolveKor(); draw(); });
-                            if (runId !== battleRunId) return;
-                        } else {
-                            resolveKor();
-                        }
-                        draw();
-                        await battleWait(120);
-                        if (runId !== battleRunId) return;
-                        continue;
-                    }
-
-                    if (isUlt && u.skill === "heal_lowest") {
-                        const low = allies.filter(a => a.alive).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-                        if (low) {
-                            await window.playMinaUlt(u, low);
-                            if (runId !== battleRunId) return;
-                            const amt = Math.round(effectiveAtk(u) * u.heal);
-                            const healed = Math.min(amt, low.maxHp - low.hp);
-                            low.hp += healed;
-                            showFloatingNumber(low, healed, "heal");
-                            log(`[T${turn}] ${u.name} ULT -> hồi ${healed} HP cho ${low.name}`);
-                            draw();
-                            await battleWait(120);
-                            if (runId !== battleRunId) return;
-                            continue;
-                        }
-                    }
-
-                    if (isUlt && u.skill === "shock_back2") {
-                        const targets = pickMultiBack(enemies, u.side, 2);
-                        if (!targets.length) break;
-                        if (window.playSoraUlt) {
-                            await window.playSoraUlt(u, targets);
-                            if (runId !== battleRunId) return;
-                        }
-                        for (const t of targets) {
-                            if (!t.alive) continue;
-                            const dmg = dealDmg(u, t, u.mult);
-                            t.atkDebuffTurns = 1;
-                            log(`[T${turn}] ${u.name} ULT -> ${t.name}: -${dmg} HP (giảm ATK)`);
-                        }
-                        draw();
-                        await battleWait(120);
-                        if (runId !== battleRunId) return;
-                        continue;
-                    }
-
-                    if (isUlt && u.skill === "bastion_front") {
-                        const target = pickFrontOrAny(enemies, u.side);
-                        if (!target) break;
-                        if (window.playRikUlt) {
-                            await window.playRikUlt(u, target);
-                            if (runId !== battleRunId) return;
-                        }
-                        const gain = Math.round(u.maxHp * u.shieldPct);
-                        const shieldBefore = u.shield;
-                        u.shield = Math.min(Math.round(u.maxHp * 0.50), u.shield + gain);
-                        const shieldGained = u.shield - shieldBefore;
-                        showFloatingNumber(u, shieldGained, "shield");
-                        const dmg = dealDmg(u, target, u.mult);
-                        log(`[T${turn}] ${u.name} ULT (+${shieldGained} khiên) -> ${target.name}: -${dmg} HP`);
-                        draw();
-                        await battleWait(120);
-                        if (runId !== battleRunId) return;
-                        continue;
-                    }
-
-                    const target = (isUlt && u.skill === "snipe_back")
-                        ? pickBackLowest(enemies, u.side)
-                        : pickFrontOrAny(enemies, u.side);
-                    if (!target) break;
-
-                    const mult = isUlt ? u.mult : 1.0;
-                    const resolveAttack = () => {
-                        const floatingType = isUlt && (u.id === "kairo" || u.id === "vex") ? "ultDamage" : "damage";
-                        const dmg = dealDmg(u, target, mult, floatingType);
-                        if (isUlt && u.leach > 0) {
-                            const healed = Math.min(Math.round(dmg * u.leach), u.maxHp - u.hp);
-                            u.hp += healed;
-                            showFloatingNumber(u, healed, "heal");
-                        }
-                        log(`[T${turn}] ${u.name}${isUlt ? " ULT" : ""} -> ${target.name}: -${dmg} HP`);
-                    };
-
-                    if (isUlt && u.id === "kairo") {
-                        await playKairoUltimate(u, enemies, () => {
-                            resolveAttack();
-                            kairoUltOverlay.classList.add("impact");
-                            draw();
-                        }, target);
-                        if (runId !== battleRunId) return;
-                    } else if (isUlt && u.id === "vex" && window.playVexUlt) {
-                        await window.playVexUlt(u, target, () => {
-                            resolveAttack();
-                            draw();
-                        });
-                        if (runId !== battleRunId) return;
-                    } else {
-                        if (u.id === "kairo" && !isUlt) {
-                            await animateKairoBasicAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        } else if (u.id === "mina" && !isUlt) {
-                            await window.playMinaAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        } else if (u.id === "rik" && !isUlt && window.playRikAttack) {
-                            await window.playRikAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        } else if (u.id === "sora" && !isUlt && window.playSoraAttack) {
-                            await window.playSoraAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        } else if (u.id === "vex" && !isUlt && window.playVexAttack) {
-                            await window.playVexAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        } else if (u.id === "lyra" && !isUlt && window.playLyraAttack) {
-                            await window.playLyraAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        } else if (u.id === "bram" && !isUlt && window.playBramAttack) {
-                            await window.playBramAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        } else if (u.id === "nox" && !isUlt && window.playNoxAttack) {
-                            await window.playNoxAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        } else if (u.id === "zeph" && !isUlt && window.playZephAttack) {
-                            await window.playZephAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        } else if (u.id === "kor" && !isUlt && window.playKorAttack) {
-                            await window.playKorAttack(u, target);
-                            if (runId !== battleRunId) return;
-                        }
-                        resolveAttack();
-                    }
-
-                    if (isUlt && u.skill === "cleave_execute" && !target.alive) {
-                        const backTarget = pickBackLowest(enemies, u.side);
-                        if (backTarget) {
-                            if (window.playVexExecute) {
-                                await window.playVexExecute(target, backTarget);
-                                if (runId !== battleRunId) return;
-                            }
-                            const splashDmg = dealDmg(u, backTarget, 0.85, "ultDamage");
-                            log(`[T${turn}] ${u.name} tràn hàng sau -> ${backTarget.name}: -${splashDmg} HP`);
-                        }
-                    }
-
-                    draw();
-                    await battleWait(120);
-                    if (runId !== battleRunId) return;
-                }
-            }
-
-            if (runId !== battleRunId) return;
-            const aAlive = teamA.some(u => u.alive);
-            const bAlive = teamB.some(u => u.alive);
-            let resultText;
-            if (aAlive && !bAlive) resultText = `Đội A thắng (T${turn})`;
-            else if (bAlive && !aAlive) resultText = `Đội B thắng (T${turn})`;
-            else {
-                const rA = hpRatio(teamA);
-                const rB = hpRatio(teamB);
-                if (Math.abs(rA - rB) < 0.0001) resultText = `Hòa (T${turn})`;
-                else resultText = rA > rB ? `Đội A thắng %HP (T${turn})` : `Đội B thắng %HP (T${turn})`;
-            }
-
-            log(`<b>Kết quả: ${resultText}</b>`);
-            document.getElementById("battleStatus").textContent = resultText;
-            running = false;
-        }
-
-        const canvas = document.getElementById("game");
-        const ctx = canvas.getContext("2d");
-        const KAIRO_IDLE_ASSET = "img/Lua_Kairo/Kairo_idle.gif";
-        const KAIRO_ATTACK_ASSET = "img/Lua_Kairo/Kairo_attack.gif";
-        const KAIRO_ATTACK_DURATION = 1200;
-        const kairoIdleA = document.getElementById("kairoIdleA");
-        const kairoIdleB = document.getElementById("kairoIdleB");
-        const minaImageA = document.getElementById("minaImageA");
-        const minaImageB = document.getElementById("minaImageB");
-        const kairoAttackSequence = { A: 0, B: 0 };
-        [kairoIdleA, kairoIdleB, minaImageA, minaImageB].forEach(image => {
-            image.onload = () => draw();
-            image.onerror = () => console.error("Không thể tải hình ảnh nhân vật.");
+        const frontSlots = [1, 2];
+        const backSlots = [6, 7, 8];
+        const frontList = [];
+        const backList = [];
+        const assignments = list.map((hero) => {
+          let front = hero.front;
+          if (front && frontList.length >= frontSlots.length) front = false;
+          else if (!front && backList.length >= backSlots.length) front = true;
+          (front ? frontList : backList).push(hero);
+          return { hero, front };
         });
-        const kairoUltCanvas = document.getElementById("kairoUltCanvas");
-        const kairoUltContext = kairoUltCanvas.getContext("2d");
-        const kairoUltSpriteSheet = new Image();
-        let kairoUltSpriteSheetReadyPromise = null;
-        function ensureKairoUltSpriteSheet() {
-            if (!kairoUltSpriteSheetReadyPromise) {
-                kairoUltSpriteSheetReadyPromise = new Promise(resolve => {
-                    kairoUltSpriteSheet.onload = () => resolve(true);
-                    kairoUltSpriteSheet.onerror = () => {
-                        console.error("Không thể tải chuyển động ulti của Kairo.");
-                        resolve(false);
-                    };
-                    kairoUltSpriteSheet.src = "img/Lua_Kairo/spritesheet_12fps_448x256.png";
-                    if (kairoUltSpriteSheet.complete && kairoUltSpriteSheet.naturalWidth > 0) resolve(true);
-                });
-            }
-            return kairoUltSpriteSheetReadyPromise;
-        }
-        const kairoUltOverlay = document.getElementById("kairoUltOverlay");
-        let finishKairoUltimate = null;
-        const UNIT_ROW_START = 104;
-        const UNIT_ROW_GAP = 148;
-        const FRONT_ROW_OFFSET = 74;
-        const ACTIVE_SLOTS = [1, 2, 6, 7, 8]; // Cố định đúng 5 ô: hàng trước (1,2) & hàng sau (6,7,8)
-        const ARENA_CENTER_X = canvas.width / 2;
-        const LANE_BACK_OFFSET = 232;
-        const LANE_FRONT_OFFSET = 116;
-        const FLOATING_NUMBER_DURATION = 900;
-        const KAIRO_ULT_THROW_END = 5.2;
-        const KAIRO_ULT_IMPACT_TIME = 5.4;
-        const KAIRO_ULT_FRAME_WIDTH = 448;
-        const KAIRO_ULT_FRAME_HEIGHT = 256;
-        const KAIRO_ULT_FRAME_RATE = 12;
-        const KAIRO_ULT_FRAME_COUNT = 81;
-        const KAIRO_ULT_THROW_RATE = 4;
-        const KAIRO_ULT_EXPLOSION_RATE = 2;
-        const FLOATING_NUMBER_STYLE = {
-            damage: { prefix: "-", color: "#ff5a4f" },
-            ultDamage: { prefix: "-", color: "#fde047", size: 24, duration: 1800 },
-            heal: { prefix: "+", color: "#4cd97b" },
-            shield: { prefix: "+", color: "#7dd3fc" }
+        const centeredPositions = (slots, count) => {
+          if (count === 1) return [slots[Math.floor((slots.length - 1) / 2)]];
+          return Array.from(
+            { length: count },
+            (_, index) =>
+              slots[Math.round((index * (slots.length - 1)) / (count - 1))],
+          );
         };
-        const floatingNumbers = [];
-        let animationFramePending = false;
+        const lanePositions = {
+          front: centeredPositions(frontSlots, frontList.length),
+          back: centeredPositions(backSlots, backList.length),
+        };
+        const laneRows = { front: 0, back: 0 };
 
-        function unitY(u) {
-            const idx = (u.position % 5) - 1;
-            return UNIT_ROW_START + idx * UNIT_ROW_GAP + (u.front ? FRONT_ROW_OFFSET : 0);
-        }
-
-        function unitX(u) {
-            if (u.side === "A") {
-                return u.front
-                    ? ARENA_CENTER_X - LANE_FRONT_OFFSET - 28
-                    : ARENA_CENTER_X - LANE_BACK_OFFSET - 28;
-            }
-            return u.front
-                ? ARENA_CENTER_X + LANE_FRONT_OFFSET - 28
-                : ARENA_CENTER_X + LANE_BACK_OFFSET - 28;
-        }
-
-        function playKairoUltimate(unit, targets, onImpact) {
-            return new Promise(resolve => {
-                let cancelled = false;
-                const cancelPending = () => {
-                    if (cancelled) return;
-                    cancelled = true;
-                    if (finishKairoUltimate === cancelPending) finishKairoUltimate = null;
-                    kairoUltOverlay.hidden = true;
-                    kairoUltOverlay.classList.remove("impact");
-                    kairoUltContext.clearRect(0, 0, kairoUltCanvas.width, kairoUltCanvas.height);
-                    resolve();
-                };
-                finishKairoUltimate = cancelPending;
-                ensureKairoUltSpriteSheet().then(loaded => {
-                    if (cancelled) return;
-                    if (!loaded) {
-                        onImpact();
-                        log("Không thể phát chuyển động ulti của Kairo.");
-                        cancelPending();
-                        return;
-                    }
-
-                    let finished = false;
-                    let explosionStarted = false;
-                    let impacted = false;
-                    let mediaTime = 0;
-                    let previousFrameTime = 0;
-                    let animationFrame = 0;
-                    const duration = KAIRO_ULT_FRAME_COUNT / KAIRO_ULT_FRAME_RATE;
-                    const startExplosion = () => {
-                        if (finished || explosionStarted) return;
-                        explosionStarted = true;
-                        kairoUltOverlay.classList.add("impact");
-                    };
-                    const triggerImpact = () => {
-                        if (finished || impacted) return;
-                        impacted = true;
-                        onImpact();
-                    };
-                    const finish = () => {
-                        if (finished) return;
-                        finished = true;
-                        window.cancelAnimationFrame(animationFrame);
-                        if (finishKairoUltimate === cancel) finishKairoUltimate = null;
-                        kairoUltOverlay.hidden = true;
-                        kairoUltOverlay.classList.remove("impact");
-                        kairoUltContext.clearRect(0, 0, kairoUltCanvas.width, kairoUltCanvas.height);
-                        resolve();
-                    };
-                    const animate = timestamp => {
-                        if (finished) return;
-                        if (previousFrameTime) {
-                            const playbackRate = explosionStarted ? KAIRO_ULT_EXPLOSION_RATE : KAIRO_ULT_THROW_RATE;
-                            mediaTime += (timestamp - previousFrameTime) / 1000 * playbackRate;
-                        }
-                        previousFrameTime = timestamp;
-
-                        if (!explosionStarted && mediaTime >= KAIRO_ULT_THROW_END) {
-                            startExplosion();
-                        }
-                        if (explosionStarted && mediaTime >= KAIRO_ULT_IMPACT_TIME) {
-                            triggerImpact();
-                        }
-                        const frameIndex = Math.min(
-                            KAIRO_ULT_FRAME_COUNT - 1,
-                            Math.floor(mediaTime * KAIRO_ULT_FRAME_RATE)
-                        );
-                        const sourceX = frameIndex % 9 * KAIRO_ULT_FRAME_WIDTH;
-                        const sourceY = Math.floor(frameIndex / 9) * KAIRO_ULT_FRAME_HEIGHT;
-                        let destinationX = 0;
-                        let destinationY = (canvas.height - canvas.width * KAIRO_ULT_FRAME_HEIGHT /
-                            KAIRO_ULT_FRAME_WIDTH) / 2;
-                        let destinationWidth = canvas.width;
-                        let destinationHeight = canvas.width * KAIRO_ULT_FRAME_HEIGHT / KAIRO_ULT_FRAME_WIDTH;
-                        if (explosionStarted) {
-                            const teamCenter = centerOfTeam(targets);
-                            destinationWidth = canvas.width * 0.42;
-                            destinationHeight = destinationWidth * KAIRO_ULT_FRAME_HEIGHT / KAIRO_ULT_FRAME_WIDTH;
-                            destinationX = teamCenter.x - destinationWidth / 2;
-                            destinationY = teamCenter.y - destinationHeight / 2;
-                        }
-                        kairoUltContext.clearRect(0, 0, kairoUltCanvas.width, kairoUltCanvas.height);
-                        if (unit.side === "B") {
-                            kairoUltContext.save();
-                            kairoUltContext.translate(destinationX * 2 + destinationWidth, 0);
-                            kairoUltContext.scale(-1, 1);
-                        }
-                        kairoUltContext.drawImage(
-                            kairoUltSpriteSheet,
-                            sourceX, sourceY, KAIRO_ULT_FRAME_WIDTH, KAIRO_ULT_FRAME_HEIGHT,
-                            destinationX, destinationY, destinationWidth, destinationHeight
-                        );
-                        if (unit.side === "B") kairoUltContext.restore();
-                        if (mediaTime >= duration) {
-                            triggerImpact();
-                            finish();
-                            return;
-                        }
-                        animationFrame = window.requestAnimationFrame(animate);
-                    };
-                    const cancel = () => finish();
-
-                    finishKairoUltimate = cancel;
-                    kairoUltOverlay.classList.remove("impact");
-                    kairoUltOverlay.hidden = false;
-                    kairoUltContext.clearRect(0, 0, kairoUltCanvas.width, kairoUltCanvas.height);
-                    animationFrame = window.requestAnimationFrame(animate);
-                });
-            });
-        }
-
-        function centerOfTeam(team) {
-            const alive = team.filter(unit => unit.alive);
-            const units = alive.length ? alive : team;
-            const centers = units.map(unit => ({
-                x: unitX(unit) + 28,
-                y: unitY(unit) + 28
-            }));
-            const xs = centers.map(point => point.x);
-            const ys = centers.map(point => point.y);
-            return {
-                x: (Math.min(...xs) + Math.max(...xs)) / 2,
-                y: (Math.min(...ys) + Math.max(...ys)) / 2
-            };
-        }
-
-        function drawSprite(unit, x, y) {
-            ctx.save();
-            if (unit.side === "B") {
-                ctx.translate(x * 2 + 56, 0);
-                ctx.scale(-1, 1);
-            }
-
-            const characterImage = unit.id === "kairo"
-                ? (unit.side === "A" ? kairoIdleA : kairoIdleB)
-                : unit.id === "mina"
-                    ? (unit.side === "A" ? minaImageA : minaImageB)
-                    : null;
-            if (characterImage && unit.alive && characterImage.complete && characterImage.naturalWidth > 0) {
-                ctx.restore();
-                return;
-            }
-
-            const grid = SPRITES[unit.id] || SPRITES.kairo;
-            const scale = 3;
-            const offsetX = x + 4;
-            const offsetY = y + 4;
-            const mainColor = unit.alive ? ELEM_COLOR[unit.elem] : "#3a3f4b";
-            const accentColor = unit.alive ? ACCENT_COLOR[unit.elem] : "#525866";
-            const eyeColor = unit.alive ? "#0b0e14" : "#242832";
-
-            for (let rowIndex = 0; rowIndex < grid.length; rowIndex++) {
-                const row = grid[rowIndex];
-                for (let column = 0; column < row.length; column++) {
-                    const pixel = row[column];
-                    if (pixel === ".") continue;
-                    ctx.fillStyle = pixel === "A" ? accentColor : pixel === "E" ? eyeColor : mainColor;
-                    ctx.fillRect(offsetX + column * scale, offsetY + rowIndex * scale, scale, scale);
-                }
-            }
-            ctx.restore();
-        }
-
-        function showFloatingNumber(unit, amount, type) {
-            if (amount <= 0) return;
-            const style = FLOATING_NUMBER_STYLE[type];
-            const now = performance.now();
-            const stack = floatingNumbers.filter(number =>
-                number.unit === unit &&
-                number.elapsed < number.duration
-            ).length;
-            floatingNumbers.push({
-                unit,
-                text: `${style.prefix}${amount}`,
-                color: style.color,
-                size: style.size || 18,
-                duration: style.duration || FLOATING_NUMBER_DURATION,
-                elapsed: 0,
-                lastAt: now,
-                offsetX: ((stack % 3) - 1) * 14
-            });
-        }
-
-        function drawFloatingNumbers() {
-            const now = performance.now();
-            const speed = window.GAME_SPEED || 1;
-            for (let i = floatingNumbers.length - 1; i >= 0; i--) {
-                const number = floatingNumbers[i];
-                const dt = Math.min(80, Math.max(0, now - number.lastAt));
-                number.lastAt = now;
-                number.elapsed += dt * speed;
-                const progress = number.elapsed / number.duration;
-                if (progress >= 1) {
-                    floatingNumbers.splice(i, 1);
-                    continue;
-                }
-
-                const x = unitX(number.unit) + 28 + number.offsetX;
-                const y = unitY(number.unit) + 28 - progress * 42;
-                ctx.save();
-                ctx.globalAlpha = 1 - progress;
-                ctx.font = `bold ${number.size}px monospace`;
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.lineWidth = 3;
-                ctx.strokeStyle = "#111722";
-                ctx.strokeText(number.text, x, y);
-                ctx.fillStyle = number.color;
-                ctx.fillText(number.text, x, y);
-                ctx.restore();
-            }
-        }
-
-        function drawUnit(u, x, y) {
-            drawSprite(u, x, y);
-
-            ctx.fillStyle = "#111";
-            ctx.fillRect(x, y + 67, 56, 6);
-            ctx.fillStyle = "#4cd97b";
-            ctx.fillRect(x, y + 67, 56 * (u.hp / u.maxHp), 6);
-
-            ctx.fillStyle = "#111";
-            ctx.fillRect(x, y + 75, 56, 4);
-            ctx.fillStyle = "#7dd3fc";
-            ctx.fillRect(x, y + 75, 56 * Math.min(1, u.shield / (u.maxHp * 0.5)), 4);
-
-            ctx.fillStyle = "#111";
-            ctx.fillRect(x, y + 82, 56, 4);
-            ctx.fillStyle = "#c084fc";
-            ctx.fillRect(x, y + 82, 56 * (u.energy / 100), 4);
-
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 12px monospace";
-            ctx.textAlign = "center";
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = "#111722";
-            ctx.strokeText(u.name, x + 28, y - 10);
-            ctx.fillText(u.name, x + 28, y - 10);
-
-            if (u.alive && (u.atkDebuffTurns > 0 || u.burnTurns > 0)) {
-                const badges = [];
-                if (u.atkDebuffTurns > 0) badges.push({ text: "↓ATK", bg: "#7e22ce", border: "#e9d5ff", w: 34 });
-                if (u.burnTurns > 0) badges.push({ text: "ĐỐT", bg: "#c2410c", border: "#fed7aa", w: 28 });
-                const totalW = badges.reduce((s, b) => s + b.w, 0) + (badges.length - 1) * 3;
-                let bx = x + 28 - totalW / 2;
-                ctx.font = "bold 9px monospace";
-                for (const b of badges) {
-                    ctx.fillStyle = b.bg;
-                    ctx.fillRect(bx, y - 34, b.w, 14);
-                    ctx.strokeStyle = b.border;
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(bx, y - 34, b.w, 14);
-                    ctx.fillStyle = "#ffffff";
-                    ctx.fillText(b.text, bx + b.w / 2, y - 24);
-                    bx += b.w + 3;
-                }
-            }
-            ctx.textAlign = "left";
-        }
-
-        let lastTeamAPickerKey = "";
-        function createHeroPortrait(hero) {
-            const portrait = document.createElement("img");
-            portrait.className = "hero-portrait";
-            portrait.alt = "";
-            portrait.draggable = false;
-            portrait.onerror = () => {
-                const fallback = document.createElement("canvas");
-                fallback.className = portrait.className;
-                fallback.width = 48;
-                fallback.height = 48;
-                fallback.setAttribute("aria-hidden", "true");
-                const portraitContext = fallback.getContext("2d");
-                const grid = SPRITES[hero.id] || SPRITES.kairo;
-                const scale = 3;
-                const offsetX = Math.floor((fallback.width - grid[0].length * scale) / 2);
-                const offsetY = Math.floor((fallback.height - grid.length * scale) / 2);
-                for (let rowIndex = 0; rowIndex < grid.length; rowIndex++) {
-                    for (let column = 0; column < grid[rowIndex].length; column++) {
-                        const pixel = grid[rowIndex][column];
-                        if (pixel === ".") continue;
-                        portraitContext.fillStyle = pixel === "A"
-                            ? ACCENT_COLOR[hero.elem]
-                            : pixel === "E" ? "#0b0e14" : ELEM_COLOR[hero.elem];
-                        portraitContext.fillRect(
-                            offsetX + column * scale,
-                            offsetY + rowIndex * scale,
-                            scale,
-                            scale
-                        );
-                    }
-                }
-                portrait.replaceWith(fallback);
-            };
-            portrait.src = HERO_PORTRAITS[hero.id];
-            return portrait;
-        }
-
-        function renderDamageStats() {
-            const el = document.getElementById("teamAPicker");
-            if (!el) return;
-            const selectedIds = teamA.map(u => u.id);
-            const key = selectedIds.join(",");
-            if (key === lastTeamAPickerKey) return;
-            lastTeamAPickerKey = key;
-
-            hideHeroTooltip();
-            el.innerHTML = `<div class="team-picker-title">Chọn tướng Đội A (${selectedIds.length}/5) — bấm để thêm/bỏ</div>`;
-            ROSTER.forEach(r => {
-                const isSelected = selectedIds.includes(r.id);
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "hero-chip" + (isSelected ? " selected" : "");
-                btn.setAttribute("aria-pressed", String(isSelected));
-                btn.title = `${FACTION_LABEL[r.faction] || r.faction} · ${ELEM_LABEL[r.elem] || r.elem}`;
-                const name = document.createElement("span");
-                name.className = "hero-chip-name";
-                name.textContent = r.name;
-                const info = document.createElement("span");
-                info.className = "hero-chip-info";
-                const icons = document.createElement("span");
-                icons.className = "hero-chip-icons";
-                [
-                    {
-                        icon: ELEM_ICON[r.elem] || "•",
-                        label: ELEM_LABEL[r.elem] || r.elem,
-                        color: ELEM_COLOR[r.elem] || "#8f9bb3"
-                    },
-                    {
-                        icon: FACTION_ICON[r.faction] || "•",
-                        label: FACTION_LABEL[r.faction] || r.faction,
-                        color: FACTION_COLOR[r.faction] || "#8f9bb3"
-                    }
-                ].forEach(trait => {
-                    const badge = document.createElement("span");
-                    badge.className = "hero-trait-icon";
-                    badge.textContent = trait.icon;
-                    badge.title = trait.label;
-                    badge.setAttribute("aria-label", trait.label);
-                    badge.style.color = trait.color;
-                    icons.appendChild(badge);
-                });
-                info.append(name, icons);
-                btn.append(createHeroPortrait(r), info);
-
-                const ultCoefficient = r.heal > 0
-                    ? `Hồi: ${r.heal}×ATK`
-                    : `Sát thương ULT: ${r.mult}×ATK`;
-                const shieldCoefficient = r.shieldPct > 0
-                    ? `Khiên: +${Math.round(r.shieldPct * 100)}% MaxHP`
-                    : "";
-                const leachCoefficient = r.leach > 0
-                    ? `Hút máu ULT: ${Math.round(r.leach * 100)}% sát thương`
-                    : "";
-                const tooltipText = [
-                    `${r.name} — HP ${r.hp} · ATK ${r.atk} · DEF ${r.def}`,
-                    "Đòn thường: 1×ATK",
-                    ultCoefficient,
-                    shieldCoefficient,
-                    leachCoefficient,
-                    SKILL_LABEL[r.skill]
-                ].filter(Boolean).join(". ");
-                btn.setAttribute("aria-label", tooltipText);
-                btn.addEventListener("pointerenter", event =>
-                    showHeroTooltip(r, event.clientX, event.clientY)
-                );
-                btn.addEventListener("pointermove", event =>
-                    positionHeroTooltip(event.clientX, event.clientY)
-                );
-                btn.addEventListener("pointerleave", hideHeroTooltip);
-                btn.addEventListener("focus", () => {
-                    const rect = btn.getBoundingClientRect();
-                    showHeroTooltip(r, rect.left + rect.width / 2, rect.top);
-                });
-                btn.addEventListener("blur", hideHeroTooltip);
-                btn.onclick = () => {
-                    if (running) {
-                        log("Không thể đổi tướng khi trận đang chạy.");
-                        return;
-                    }
-                    const current = teamA.map(u => u.id);
-                    if (current.includes(r.id)) {
-                        if (current.length <= 1) {
-                            log("Đội A cần ít nhất 1 tướng.");
-                            return;
-                        }
-                        teamA = makeTeamA(current.filter(id => id !== r.id));
-                    } else {
-                        if (current.length >= 5) {
-                            log("Đội A đã đủ 5 tướng. Bỏ bớt 1 tướng trước khi thêm.");
-                            return;
-                        }
-                        teamA = makeTeamA([...current, r.id]);
-                    }
-                    draw();
-                };
-                el.appendChild(btn);
-            });
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#111722";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.strokeStyle = "#222b3d";
-            ctx.lineWidth = 1;
-            for (let x = 20; x < canvas.width; x += 40) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, canvas.height);
-                ctx.stroke();
-            }
-
-            // Vạch giữa sân cân đối hai bên Đội A / Đội B
-            ctx.strokeStyle = "#313d57";
-            ctx.lineWidth = 2;
-            ctx.setLineDash([8, 8]);
-            ctx.beginPath();
-            ctx.moveTo(ARENA_CENTER_X, 32);
-            ctx.lineTo(ARENA_CENTER_X, canvas.height - 16);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Khung nhẹ đánh dấu 2 khu vực đội
-            ctx.fillStyle = "rgba(96, 165, 250, 0.04)";
-            ctx.fillRect(88, 36, 236, canvas.height - 52);
-            ctx.fillStyle = "rgba(255, 209, 102, 0.04)";
-            ctx.fillRect(canvas.width - 88 - 236, 36, 236, canvas.height - 52);
-
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = "#edf3ff";
-            ctx.font = "bold 13px monospace";
-            ctx.fillText("ĐỘI A", ARENA_CENTER_X - (LANE_BACK_OFFSET + LANE_FRONT_OFFSET) / 2, 20);
-            ctx.fillStyle = "#ffd166";
-            ctx.fillText("ĐỘI B", ARENA_CENTER_X + (LANE_BACK_OFFSET + LANE_FRONT_OFFSET) / 2, 20);
-
-            // Chỉ vẽ đúng 5 ô vị trí cố định cho mỗi đội (hàng trước 2 ô, hàng sau 3 ô)
-            ctx.fillStyle = "#2e374a";
-            ctx.beginPath();
-            ctx.arc(ARENA_CENTER_X, canvas.height / 2, 42, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#465470";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.fillStyle = "#c3ccda";
-            ctx.font = "bold 22px monospace";
-            ctx.fillText("VS", ARENA_CENTER_X, canvas.height / 2 + 1);
-            ctx.textAlign = "left";
-            ctx.textBaseline = "alphabetic";
-
-            ["A", "B"].forEach(side => {
-                const team = side === "A" ? teamA : teamB;
-                ACTIVE_SLOTS.forEach(pos => {
-                    const front = pos < 5;
-                    const sx = side === "A"
-                        ? (front ? ARENA_CENTER_X - LANE_FRONT_OFFSET - 28 : ARENA_CENTER_X - LANE_BACK_OFFSET - 28)
-                        : (front ? ARENA_CENTER_X + LANE_FRONT_OFFSET - 28 : ARENA_CENTER_X + LANE_BACK_OFFSET - 28);
-                    const sy = UNIT_ROW_START + ((pos % 5) - 1) * UNIT_ROW_GAP + (front ? FRONT_ROW_OFFSET : 0);
-                    const occupant = team.find(unit => unit.position === pos);
-                    ctx.beginPath();
-                    ctx.ellipse(sx + 28, sy + 55, 30, 10, 0, 0, Math.PI * 2);
-                    ctx.strokeStyle = occupant
-                        ? ELEM_COLOR[occupant.elem]
-                        : "rgba(255, 255, 255, 0.75)";
-                    ctx.lineWidth = occupant ? 3 : 2;
-                    ctx.stroke();
-                });
-            });
-            teamA.forEach(u => drawUnit(u, unitX(u), unitY(u)));
-            teamB.forEach(u => drawUnit(u, unitX(u), unitY(u)));
-            drawFloatingNumbers();
-            renderDamageStats();
-            positionCharacterImages();
-            if (floatingNumbers.length && !animationFramePending) {
-                animationFramePending = true;
-                requestAnimationFrame(() => {
-                    animationFramePending = false;
-                    draw();
-                });
-            }
-        }
-
-        function positionCharacterImages() {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = rect.width / canvas.width;
-            const scaleY = rect.height / canvas.height;
-            [
-                [teamA, kairoIdleA, "kairo"],
-                [teamB, kairoIdleB, "kairo"],
-                [teamA, minaImageA, "mina"],
-                [teamB, minaImageB, "mina"]
-            ].forEach(([team, image, unitId]) => {
-                const unit = team.find(member => member.id === unitId);
-                image.hidden = !unit || !unit.alive || !image.complete || image.naturalWidth === 0;
-                if (image.hidden) return;
-                image.classList.toggle("kairo-reversed", unit.side === "B");
-                image.style.left = `${(unitX(unit) + 7) * scaleX}px`;
-                image.style.top = `${unitY(unit) * scaleY}px`;
-                image.style.width = `${42 * scaleX}px`;
-                image.style.height = `${56 * scaleY}px`;
-            });
-        }
-
-        function animateKairoBasicAttack(unit) {
-            const image = unit.side === "A" ? kairoIdleA : kairoIdleB;
-            if (image.hidden) return Promise.resolve();
-
-            const sequence = ++kairoAttackSequence[unit.side];
-            image.src = KAIRO_ATTACK_ASSET;
-            return new Promise(resolve => {
-                window.setTimeout(() => {
-                    if (kairoAttackSequence[unit.side] === sequence) {
-                        image.src = KAIRO_IDLE_ASSET;
-                    }
-                    resolve();
-                }, KAIRO_ATTACK_DURATION);
-            });
-        }
-
-        window.addEventListener("resize", draw);
-
-        let draggedUnit = null;
-        canvas.addEventListener("pointerdown", event => {
-            if (running) return;
-            const rect = canvas.getBoundingClientRect();
-            const x = (event.clientX - rect.left) * canvas.width / rect.width;
-            const y = (event.clientY - rect.top) * canvas.height / rect.height;
-            draggedUnit = teamA.find(u => {
-                const ux = unitX(u);
-                const yPos = unitY(u);
-                return x >= ux - 8 && x <= ux + 64 && y >= yPos - 14 && y <= yPos + 80;
-            }) || null;
-            if (draggedUnit) canvas.setPointerCapture(event.pointerId);
+        return assignments.map(({ hero: r, front }) => {
+          const lane = front ? "front" : "back";
+          const position = lanePositions[lane][laneRows[lane]++];
+          return {
+            ...r,
+            side,
+            position,
+            front,
+            hp: r.hp,
+            maxHp: r.hp,
+            shield: 0,
+            energy: 0,
+            atkDebuffTurns: 0,
+            burnTurns: 0,
+            burnAtk: 0,
+            burnElem: "Fire",
+            damageTaken: 0,
+            alive: true,
+          };
         });
-        canvas.addEventListener("pointerup", event => {
-            if (!draggedUnit || running) {
-                draggedUnit = null;
-                return;
-            }
-            const rect = canvas.getBoundingClientRect();
-            const x = (event.clientX - rect.left) * canvas.width / rect.width;
-            const y = (event.clientY - rect.top) * canvas.height / rect.height;
-            const frontX = ARENA_CENTER_X - LANE_FRONT_OFFSET;
-            const backX = ARENA_CENTER_X - LANE_BACK_OFFSET;
-            const column = Math.abs(x - frontX) <= 46 ? 0 : Math.abs(x - backX) <= 46 ? 5 : -1;
-            const front = column === 0;
-            const rowOffset = front ? FRONT_ROW_OFFSET : 0;
-            const row = Math.round((y - (UNIT_ROW_START + rowOffset + 28)) / UNIT_ROW_GAP) + 1;
-            const destination = column + row;
-            if (column >= 0 && ACTIVE_SLOTS.includes(destination)) {
-                const occupant = teamA.find(u => u.position === destination);
-                const oldPosition = draggedUnit.position;
-                draggedUnit.position = destination;
-                if (occupant) occupant.position = oldPosition;
-                teamA.forEach(u => { u.front = u.position < 5; });
-                draw();
-            }
-            draggedUnit = null;
-        });
+      }
 
-        const unitTooltip = document.getElementById("unitTooltip");
-        const ELEM_LABEL = { Fire: "Lửa", Leaf: "Lá", Earth: "Đất", Water: "Nước" };
-        const FACTION_LABEL = { Academy: "Học viện", Under: "Hội ngầm", Anomaly: "Dị thể" };
-        const ROLE_LABEL = {
-            kairo: "Carry",
-            mina: "Healer",
-            rik: "Tank",
-            sora: "Controller",
-            vex: "Bruiser",
-            lyra: "Healer",
-            bram: "Tank",
-            nox: "Carry",
-            zeph: "Controller",
-            kor: "Bruiser"
-        };
-        const SKILL_LABEL = {
-            snipe_back: "ULT: Đơn xuyên hàng sau (1.75, ưu tiên %HP thấp)",
-            heal_lowest: "ULT: Hồi 1 đồng đội %HP thấp (1.35×ATK)",
-            bastion_front: "ULT: Khiên (+12% MaxHP, trần 50%) + đánh (1.20)",
-            shock_back2: "ULT: Tối đa 2 mục tiêu (ưu tiên sau) + giảm 20% ATK",
-            cleave_execute: "ULT: Đánh (1.50×ATK, hút 25% sát thương); hạ gục tràn sau (0.85)",
-            heal_team: "ULT: Hồi cả đội còn sống (0.36×ATK/tướng)",
-            bastion_team: "ULT: Khiên cả hàng trước (+8% MaxHP Bram, trần 50%) + đánh (0.80×ATK + 0.25×khiên)",
-            execute_lowest_hp: "ULT: Khóa mục tiêu HP thấp nhất (1.50); <40% HP nhân 1.25",
-            burn_back_all: "ULT: Toàn bộ hàng sau (0.72); 50% Đốt 2 lượt (0.25×ATK, tính DEF)",
-            double_pierce: "ULT: Mất 10% HP hiện tại, đánh 2 nhịp (0.80 + 0.85 bỏ qua 35% DEF)"
-        };
+      function makeTeamA(ids) {
+        return makeTeam("A", ids);
+      }
 
-        const heroTooltip = document.getElementById("heroTooltip");
-        const ELEM_ICON = { Fire: "🔥", Leaf: "🍃", Earth: "⛰", Water: "💧" };
-        const FACTION_ICON = { Academy: "✦", Under: "☾", Anomaly: "◇" };
-        function hideHeroTooltip() {
-            heroTooltip.hidden = true;
+      function createFreshTeam(previousTeam, side) {
+        const ids = previousTeam.map((unit) => unit.id);
+        const freshTeam = side === "A" ? makeTeamA(ids) : makeTeam(side, ids);
+        return freshTeam.map((unit, index) => ({
+          ...unit,
+          position: previousTeam[index].position,
+          front: previousTeam[index].front,
+        }));
+      }
+
+      window.GAME_SPEED = 1;
+      const battleWait = (ms) =>
+        new Promise((r) => setTimeout(r, ms / (window.GAME_SPEED || 1)));
+      let teamA = makeTeamA(["rik", "vex", "kairo", "mina", "sora"]);
+      let teamB = makeTeam("B");
+      let running = false;
+      let battleRunId = 0;
+
+      const logEl = document.getElementById("log");
+      const battleCountdown = document.getElementById("battleCountdown");
+      const battleCountdownValue = document.getElementById(
+        "battleCountdownValue",
+      );
+      const log = (msg) => {
+        logEl.innerHTML += msg + "<br>";
+        logEl.scrollTop = logEl.scrollHeight;
+      };
+
+      function pickFrontOrAny(enemies, attackerSide) {
+        const alive = enemies.filter((u) => u.alive && u.side !== attackerSide);
+        if (!alive.length) return null;
+        const front = alive.filter((u) => u.front);
+        const pool = front.length ? front : alive;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function pickBackLowest(enemies, attackerSide) {
+        const alive = enemies.filter((u) => u.alive && u.side !== attackerSide);
+        if (!alive.length) return null;
+        const back = alive.filter((u) => !u.front);
+        const pool = back.length ? back : alive;
+        return pool.slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+      }
+
+      function pickMultiBack(enemies, attackerSide, count) {
+        const alive = enemies.filter((u) => u.alive && u.side !== attackerSide);
+        const back = alive.filter((u) => !u.front);
+        const ordered = back.concat(alive.filter((u) => u.front));
+        return ordered.slice(0, count);
+      }
+
+      function pickLowestAbsHp(enemies, attackerSide) {
+        const alive = enemies.filter((u) => u.alive && u.side !== attackerSide);
+        if (!alive.length) return null;
+        return alive.slice().sort((a, b) => a.hp - b.hp)[0];
+      }
+
+      function effectiveAtk(u) {
+        return u.atkDebuffTurns > 0 ? Math.round(u.atk * 0.8) : u.atk;
+      }
+
+      function dealDmg(
+        atkUnit,
+        defUnit,
+        skillMult,
+        floatingType = "damage",
+        opts = {},
+      ) {
+        const atkVal =
+          opts.atkOverride != null ? opts.atkOverride : effectiveAtk(atkUnit);
+        const defVal = defUnit.def * (1 - (opts.defIgnore || 0));
+        const elem = opts.elemOverride || atkUnit.elem;
+        const base = atkVal * skillMult + (opts.flatBonus || 0);
+        const raw =
+          base * (100 / (100 + defVal)) * elemMult(elem, defUnit.elem);
+        let dmg = Math.max(1, Math.round(raw));
+        const absorbed = Math.min(defUnit.shield, dmg);
+        defUnit.shield -= absorbed;
+        dmg -= absorbed;
+        defUnit.hp = Math.max(0, defUnit.hp - dmg);
+        defUnit.damageTaken += dmg;
+        showFloatingNumber(defUnit, dmg, floatingType);
+        if ((dmg > 0 || absorbed > 0) && defUnit.hp > 0)
+          window.playHitReaction?.(defUnit);
+        if (defUnit.hp === 0) defUnit.alive = false;
+        return dmg;
+      }
+
+      function hpRatio(team) {
+        const maxSum = team.reduce((s, u) => s + u.maxHp, 0);
+        if (!maxSum) return 0;
+        return team.reduce((s, u) => s + u.hp, 0) / maxSum;
+      }
+
+      async function showBattleCountdown(runId) {
+        battleCountdown.hidden = false;
+        for (const label of ["3", "2", "1", "BẮT ĐẦU!"]) {
+          if (runId !== battleRunId) return false;
+          battleCountdownValue.textContent = label;
+          battleCountdownValue.classList.toggle(
+            "is-start",
+            label === "BẮT ĐẦU!",
+          );
+          battleCountdownValue.classList.remove("countdown-pop");
+          void battleCountdownValue.offsetWidth;
+          battleCountdownValue.classList.add("countdown-pop");
+          await battleWait(label === "BẮT ĐẦU!" ? 650 : 750);
         }
+        if (runId !== battleRunId) return false;
+        battleCountdown.hidden = true;
+        return true;
+      }
 
-        function positionHeroTooltip(clientX, clientY) {
-            if (heroTooltip.hidden) return;
-            const gap = 14;
-            const rect = heroTooltip.getBoundingClientRect();
-            const left = Math.max(8, Math.min(
-                window.innerWidth - rect.width - 8,
-                clientX + gap + rect.width > window.innerWidth - 8
-                    ? clientX - rect.width - gap
-                    : clientX + gap
-            ));
-            const top = Math.max(8, Math.min(
-                window.innerHeight - rect.height - 8,
-                clientY + gap + rect.height > window.innerHeight - 8
-                    ? clientY - rect.height - gap
-                    : clientY + gap
-            ));
-            heroTooltip.style.left = `${left}px`;
-            heroTooltip.style.top = `${top}px`;
-        }
-
-        function showHeroTooltip(hero, clientX, clientY) {
-            const ultCoefficient = hero.heal > 0
-                ? `Hồi: ${hero.heal}×ATK`
-                : `Sát thương ULT: ${hero.mult}×ATK`;
-            const shieldCoefficient = hero.shieldPct > 0
-                ? `<div>Khiên: +${Math.round(hero.shieldPct * 100)}% MaxHP</div>`
-                : "";
-            const leachCoefficient = hero.leach > 0
-                ? `<div>Hút máu ULT: ${Math.round(hero.leach * 100)}% sát thương</div>`
-                : "";
-
-            heroTooltip.innerHTML =
-                `<div class="hero-tooltip-head">` +
-                `<div class="hero-tooltip-portrait-slot"></div>` +
-                `<div><strong class="hero-tooltip-name">${hero.name}</strong>` +
-                `<div class="hero-tooltip-role">${ROLE_LABEL[hero.id] || "Tướng"}</div>` +
-                `<div class="hero-tooltip-badges">` +
-                `<span class="unit-badge" style="background:${ELEM_COLOR[hero.elem]}">${ELEM_LABEL[hero.elem] || hero.elem}</span>` +
-                `<span class="unit-badge" style="background:${FACTION_COLOR[hero.faction]}">${FACTION_LABEL[hero.faction] || hero.faction}</span>` +
-                `</div></div></div>` +
-                `<div class="hero-tooltip-stats">` +
-                `<div class="hero-tooltip-stat"><span>HP</span><strong>${hero.hp}</strong></div>` +
-                `<div class="hero-tooltip-stat"><span>ATK</span><strong>${hero.atk}</strong></div>` +
-                `<div class="hero-tooltip-stat"><span>DEF</span><strong>${hero.def}</strong></div>` +
-                `</div>` +
-                `<div class="hero-tooltip-details">` +
-                `<div>Đòn thường: 1×ATK</div>` +
-                `<div>${ultCoefficient}</div>` +
-                shieldCoefficient +
-                leachCoefficient +
-                `<div class="unit-tooltip-muted">${SKILL_LABEL[hero.skill] || hero.skill}</div>` +
-                `</div>`;
-            const portrait = createHeroPortrait(hero);
-            portrait.className = "hero-tooltip-portrait";
-            heroTooltip.querySelector(".hero-tooltip-portrait-slot").append(portrait);
-            heroTooltip.hidden = false;
-            positionHeroTooltip(clientX, clientY);
-        }
-
-        function hideUnitTooltip() {
-            unitTooltip.hidden = true;
-        }
-
-        function showUnitTooltip(u, clientX, clientY) {
-            const rect = canvas.getBoundingClientRect();
-            const elemColor = ELEM_COLOR[u.elem] || "#8f9bb3";
-            const factionColor = FACTION_COLOR[u.faction] || "#8f9bb3";
-            const roleText = `${ROLE_LABEL[u.id] || ""} · ${u.front ? "Hàng trước" : "Hàng sau"}`;
-            const atkText = u.atkDebuffTurns > 0
-                ? `${effectiveAtk(u)} <span class="unit-tooltip-muted">(gốc ${u.atk})</span>`
-                : `${u.atk}`;
-            const debuffParts = [];
-            if (u.atkDebuffTurns > 0) {
-                debuffParts.push(`<span class="unit-badge" style="background:#a855f7;color:#fff">↓ATK -20%</span> <span class="unit-tooltip-muted">(${u.atkDebuffTurns})</span>`);
-            }
-            if (u.burnTurns > 0) {
-                debuffParts.push(`<span class="unit-badge" style="background:#ea580c;color:#fff">ĐỐT</span> <span class="unit-tooltip-muted">(${u.burnTurns})</span>`);
-            }
-            const debuffLine = debuffParts.length ? `<div>${debuffParts.join(" ")}</div>` : "";
-
-            unitTooltip.innerHTML =
-                `<div class="unit-tooltip-head">` +
-                `<strong>${u.name}</strong> <span class="unit-tooltip-muted">(${u.side})</span>` +
-                `<span class="unit-badge" style="background:${elemColor}">${ELEM_LABEL[u.elem] || u.elem}</span>` +
-                `<span class="unit-badge" style="background:${factionColor}">${FACTION_LABEL[u.faction] || u.faction}</span>` +
-                `</div>` +
-                `<div class="unit-tooltip-muted">${roleText}${u.alive ? "" : " · Đã hạ gục"}</div>` +
-                `<div>HP: ${u.hp}/${u.maxHp} · ATK: ${atkText} · DEF: ${u.def}</div>` +
-                `<div>Khiên: ${u.shield} · NL: ${u.energy}/100</div>` +
-                debuffLine +
-                `<div class="unit-tooltip-muted">${SKILL_LABEL[u.skill] || u.skill}</div>`;
-            unitTooltip.hidden = false;
-
-            const tw = unitTooltip.offsetWidth || 210;
-            const th = unitTooltip.offsetHeight || 96;
-            let left = clientX - rect.left + 14;
-            let top = clientY - rect.top - th / 2;
-            if (left + tw > rect.width - 4) left = clientX - rect.left - tw - 14;
-            left = Math.max(4, Math.min(rect.width - tw - 4, left));
-            top = Math.max(4, Math.min(rect.height - th - 4, top));
-            unitTooltip.style.left = `${left}px`;
-            unitTooltip.style.top = `${top}px`;
-        }
-
-        canvas.addEventListener("pointermove", event => {
-            if (draggedUnit) { hideUnitTooltip(); return; }
-            const rect = canvas.getBoundingClientRect();
-            const x = (event.clientX - rect.left) * canvas.width / rect.width;
-            const y = (event.clientY - rect.top) * canvas.height / rect.height;
-            const hovered = [...teamA, ...teamB].find(u => {
-                const ux = unitX(u);
-                const uy = unitY(u);
-                return x >= ux - 6 && x <= ux + 62 && y >= uy - 12 && y <= uy + 78;
-            });
-            if (hovered) showUnitTooltip(hovered, event.clientX, event.clientY);
-            else hideUnitTooltip();
-        });
-        canvas.addEventListener("pointerleave", hideUnitTooltip);
-
-        const btnSpeed = document.getElementById("btnSpeed");
-        btnSpeed.onclick = () => {
-            const next = window.GAME_SPEED === 2 ? 1 : 2;
-            window.GAME_SPEED = next;
-            btnSpeed.classList.toggle("active", next === 2);
-            btnSpeed.setAttribute("aria-pressed", String(next === 2));
-            btnSpeed.textContent = `Tốc độ: ${next}x`;
-        };
-        document.getElementById("btnFight").onclick = runBattle;
-        document.getElementById("btnReset").onclick = () => {
-            battleRunId++;
-            running = false;
-            if (finishKairoUltimate) finishKairoUltimate();
-            floatingNumbers.length = 0;
-            teamA = makeTeamA(teamA.map(x => x.id));
-            teamB = makeTeam("B", teamB.map(x => x.id));
-            logEl.innerHTML = "";
-            document.getElementById("battleStatus").textContent = "Sẵn sàng";
-            draw();
-        };
-        document.getElementById("btnExport").onclick = () => {
-            const code = btoa(teamA.map(u => u.id).join(","));
-            navigator.clipboard?.writeText(code);
-            prompt("Mã đội A (đã thử copy):", code);
-        };
-        document.getElementById("btnImport").onclick = () => {
-            try {
-                const raw = atob(document.getElementById("codeInput").value.trim());
-                const ids = raw.split(",").map(s => s.trim().toLowerCase()).filter(Boolean).slice(0, 5);
-                if (!ids.length) throw new Error("empty");
-                const validIds = new Set(ROSTER.map(r => r.id));
-                const invalid = ids.filter(id => !validIds.has(id));
-                if (invalid.length) {
-                    log(`ID không hợp lệ: ${invalid.join(", ")} (hợp lệ: ${[...validIds].join(", ")})`);
-                    return;
-                }
-                teamB = makeTeam("B", ids);
-                draw();
-                log("Đã nạp đội B: " + ids.join(", "));
-            } catch {
-                log("Mã không hợp lệ.");
-            }
-        };
-
+      async function runBattle() {
+        if (running) return;
+        const runId = ++battleRunId;
+        teamA = createFreshTeam(teamA, "A");
+        teamB = createFreshTeam(teamB, "B");
+        running = true;
+        document.getElementById("btnImport").disabled = true;
+        document.getElementById("battleStatus").textContent = "Chuẩn bị";
+        logEl.innerHTML = "";
         draw();
+
+        if (!(await showBattleCountdown(runId)) || runId !== battleRunId)
+          return;
+        document.getElementById("battleStatus").textContent = "Đang đấu";
+
+        const firstSide = Math.random() < 0.5 ? "A" : "B";
+        const order = [...teamA, ...teamB].sort(
+          (left, right) =>
+            right.spd - left.spd ||
+            (left.side === right.side ? 0 : left.side === firstSide ? -1 : 1),
+        );
+        const maxTurns = 60; // Giữ nguyên 60 lượt để so sánh mức giảm thực tế
+        let turn = 0;
+
+        while (
+          runId === battleRunId &&
+          teamA.some((u) => u.alive) &&
+          teamB.some((u) => u.alive) &&
+          turn < maxTurns
+        ) {
+          turn++;
+          for (const u of order) {
+            if (runId !== battleRunId) return;
+            if (!u.alive) continue;
+            if (u.burnTurns > 0) {
+              u.burnTurns--;
+              const burnDmg = dealDmg(u, u, 0.35, "damage", {
+                atkOverride: u.burnAtk,
+                elemOverride: u.burnElem,
+              });
+              log(`[T${turn}] ${u.name} dính Đốt: -${burnDmg} HP`);
+              draw();
+              if (!u.alive) {
+                await battleWait(120);
+                if (runId !== battleRunId) return;
+                continue;
+              }
+            }
+            if (u.atkDebuffTurns > 0) u.atkDebuffTurns--;
+
+            const allies = u.side === "A" ? teamA : teamB;
+            const enemies = u.side === "A" ? teamB : teamA;
+            if (!enemies.some((e) => e.alive)) break;
+
+            u.energy = Math.min(100, u.energy + 35);
+            const isUlt = u.energy >= 100;
+            if (isUlt) u.energy = 0;
+
+            if (isUlt && u.skill === "heal_team") {
+              const aliveAllies = allies.filter((a) => a.alive);
+              if (aliveAllies.length) {
+                if (window.playLyraUlt) {
+                  await window.playLyraUlt(u, aliveAllies);
+                  if (runId !== battleRunId) return;
+                }
+                const amt = Math.round(effectiveAtk(u) * u.heal);
+                let totalHealed = 0;
+                for (const a of aliveAllies) {
+                  const healed = Math.min(amt, a.maxHp - a.hp);
+                  a.hp += healed;
+                  totalHealed += healed;
+                  showFloatingNumber(a, healed, "heal");
+                }
+                log(
+                  `[T${turn}] ${u.name} ULT -> hồi cả đội (+${amt}/tướng, tổng +${totalHealed} HP)`,
+                );
+                draw();
+                await battleWait(120);
+                if (runId !== battleRunId) return;
+                continue;
+              }
+            }
+
+            if (isUlt && u.skill === "bastion_team") {
+              const target = pickFrontOrAny(enemies, u.side);
+              if (!target) break;
+              const frontAllies = allies.filter((a) => a.alive && a.front);
+              const shieldTargets = frontAllies.length ? frontAllies : [u];
+              if (window.playBramUlt) {
+                await window.playBramUlt(u, target, shieldTargets);
+                if (runId !== battleRunId) return;
+              }
+              const gain = Math.round(u.maxHp * u.shieldPct);
+              for (const a of shieldTargets) {
+                const cap = Math.round(a.maxHp * 0.5);
+                const before = a.shield;
+                a.shield = Math.min(cap, a.shield + gain);
+                const gained = a.shield - before;
+                showFloatingNumber(a, gained, "shield");
+              }
+              const bonus = Math.round(0.35 * u.shield);
+              const dmg = dealDmg(u, target, u.mult, "ultDamage", {
+                flatBonus: bonus,
+              });
+              log(
+                `[T${turn}] ${u.name} ULT (+${gain} khiên hàng trước) -> ${target.name}: -${dmg} HP`,
+              );
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "execute_lowest_hp") {
+              const target = pickLowestAbsHp(enemies, u.side);
+              if (!target) break;
+              const resolveNox = () => {
+                const lowHp = target.hp / target.maxHp < 0.4;
+                const finalMult = lowHp ? u.mult * 1.25 : u.mult;
+                const dmg = dealDmg(u, target, finalMult, "ultDamage");
+                log(
+                  `[T${turn}] ${u.name} ULT${lowHp ? " (HÀNH QUYẾT)" : ""} -> ${target.name}: -${dmg} HP`,
+                );
+              };
+              if (window.playNoxUlt) {
+                await window.playNoxUlt(u, target, () => {
+                  resolveNox();
+                  draw();
+                });
+                if (runId !== battleRunId) return;
+              } else {
+                resolveNox();
+              }
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "burn_back_all") {
+              const back = enemies.filter((e) => e.alive && !e.front);
+              const targets = back.length
+                ? back
+                : enemies.filter((e) => e.alive);
+              if (!targets.length) break;
+              if (window.playZephUlt) {
+                await window.playZephUlt(u, targets);
+                if (runId !== battleRunId) return;
+              }
+              const burnAtk = effectiveAtk(u);
+              for (const t of targets) {
+                const dmg = dealDmg(u, t, u.mult, "ultDamage");
+                let burned = false;
+                if (t.alive && Math.random() < 0.5) {
+                  t.burnTurns = 2;
+                  t.burnAtk = burnAtk;
+                  t.burnElem = u.elem;
+                  burned = true;
+                }
+                log(
+                  `[T${turn}] ${u.name} ULT -> ${t.name}: -${dmg} HP${burned ? " (Đốt 2 lượt)" : ""}`,
+                );
+              }
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "double_pierce") {
+              const target = pickFrontOrAny(enemies, u.side);
+              if (!target) break;
+              const resolveKor = () => {
+                const cost = Math.min(u.hp - 1, Math.round(u.hp * 0.1));
+                if (cost > 0) {
+                  u.hp -= cost;
+                  showFloatingNumber(u, cost, "damage");
+                }
+                const dmg1 = dealDmg(u, target, u.mult, "ultDamage");
+                let logMsg = `[T${turn}] ${u.name} ULT (-${cost} HP) -> ${target.name}: -${dmg1} HP`;
+                if (target.alive) {
+                  const dmg2 = dealDmg(u, target, 0.95, "ultDamage", {
+                    defIgnore: 0.35,
+                  });
+                  logMsg += ` + nhịp 2 -${dmg2} HP (bỏ qua 35% DEF)`;
+                }
+                log(logMsg);
+              };
+              if (window.playKorUlt) {
+                await window.playKorUlt(u, target, () => {
+                  resolveKor();
+                  draw();
+                });
+                if (runId !== battleRunId) return;
+              } else {
+                resolveKor();
+              }
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "twin_back") {
+              const target = pickBackLowest(enemies, u.side);
+              if (!target) break;
+              let hits = 0;
+              let healedOnKill = false;
+              const resolveSylvaHit = () => {
+                if (!target.alive) return;
+                hits++;
+                const dmg = dealDmg(u, target, u.mult, "ultDamage");
+                let healed = 0;
+                if (!target.alive && !healedOnKill) {
+                  healedOnKill = true;
+                  healed = Math.min(Math.round(u.maxHp * 0.15), u.maxHp - u.hp);
+                  u.hp += healed;
+                  showFloatingNumber(u, healed, "heal");
+                }
+                log(
+                  `[T${turn}] ${u.name} ULT nhịp ${hits} -> ${target.name}: -${dmg} HP${healedOnKill ? ` (hạ gục, hồi ${healed} HP)` : ""}`,
+                );
+                draw();
+              };
+              if (window.playSylvaUlt) {
+                await window.playSylvaUlt(u, target, resolveSylvaHit);
+                if (runId !== battleRunId) return;
+              } else {
+                resolveSylvaHit();
+                if (target.alive) resolveSylvaHit();
+              }
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "heal_lowest") {
+              const low = allies
+                .filter((a) => a.alive)
+                .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+              if (low) {
+                await window.playMinaUlt(u, low);
+                if (runId !== battleRunId) return;
+                const amt = Math.round(effectiveAtk(u) * u.heal);
+                const healed = Math.min(amt, low.maxHp - low.hp);
+                low.hp += healed;
+                showFloatingNumber(low, healed, "heal");
+                log(
+                  `[T${turn}] ${u.name} ULT -> hồi ${healed} HP cho ${low.name}`,
+                );
+                draw();
+                await battleWait(120);
+                if (runId !== battleRunId) return;
+                continue;
+              }
+            }
+
+            if (isUlt && u.skill === "shock_back2") {
+              const targets = pickMultiBack(enemies, u.side, 2);
+              if (!targets.length) break;
+              if (window.playSoraUlt) {
+                await window.playSoraUlt(u, targets);
+                if (runId !== battleRunId) return;
+              }
+              for (const t of targets) {
+                if (!t.alive) continue;
+                const dmg = dealDmg(u, t, u.mult);
+                t.atkDebuffTurns = 1;
+                log(
+                  `[T${turn}] ${u.name} ULT -> ${t.name}: -${dmg} HP (giảm ATK)`,
+                );
+              }
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "bastion_front") {
+              const target = pickFrontOrAny(enemies, u.side);
+              if (!target) break;
+              if (window.playRikUlt) {
+                await window.playRikUlt(u, target);
+                if (runId !== battleRunId) return;
+              }
+              const gain = Math.round(u.maxHp * u.shieldPct);
+              const shieldBefore = u.shield;
+              u.shield = Math.min(Math.round(u.maxHp * 0.5), u.shield + gain);
+              const shieldGained = u.shield - shieldBefore;
+              showFloatingNumber(u, shieldGained, "shield");
+              const dmg = dealDmg(u, target, u.mult);
+              log(
+                `[T${turn}] ${u.name} ULT (+${shieldGained} khiên) -> ${target.name}: -${dmg} HP`,
+              );
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            const target =
+              isUlt && u.skill === "snipe_back"
+                ? pickBackLowest(enemies, u.side)
+                : pickFrontOrAny(enemies, u.side);
+            if (!target) break;
+
+            const mult = isUlt ? u.mult : 1.0;
+            const resolveAttack = () => {
+              const floatingType =
+                isUlt && (u.id === "kairo" || u.id === "vex")
+                  ? "ultDamage"
+                  : "damage";
+              const dmg = dealDmg(u, target, mult, floatingType);
+              if (isUlt && u.leach > 0) {
+                const healed = Math.min(
+                  Math.round(dmg * u.leach),
+                  u.maxHp - u.hp,
+                );
+                u.hp += healed;
+                showFloatingNumber(u, healed, "heal");
+              }
+              log(
+                `[T${turn}] ${u.name}${isUlt ? " ULT" : ""} -> ${target.name}: -${dmg} HP`,
+              );
+            };
+
+            if (isUlt && u.id === "kairo") {
+              await playKairoUltimate(
+                u,
+                enemies,
+                () => {
+                  resolveAttack();
+                  kairoUltOverlay.classList.add("impact");
+                  draw();
+                },
+                target,
+              );
+              if (runId !== battleRunId) return;
+            } else if (isUlt && u.id === "vex" && window.playVexUlt) {
+              await window.playVexUlt(u, target, () => {
+                resolveAttack();
+                draw();
+              });
+              if (runId !== battleRunId) return;
+            } else {
+              let resolvedAtImpact = false;
+              if (u.id === "sylva" && !isUlt && window.playSylvaAttack) {
+                await window.playSylvaAttack(u, target, () => {
+                  resolvedAtImpact = true;
+                  resolveAttack();
+                  draw();
+                });
+                if (runId !== battleRunId) return;
+              } else if (u.id === "kairo" && !isUlt) {
+                await animateKairoBasicAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "mina" && !isUlt) {
+                await window.playMinaAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "rik" && !isUlt && window.playRikAttack) {
+                await window.playRikAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "sora" && !isUlt && window.playSoraAttack) {
+                await window.playSoraAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "vex" && !isUlt && window.playVexAttack) {
+                await window.playVexAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "lyra" && !isUlt && window.playLyraAttack) {
+                await window.playLyraAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "bram" && !isUlt && window.playBramAttack) {
+                await window.playBramAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "nox" && !isUlt && window.playNoxAttack) {
+                await window.playNoxAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "zeph" && !isUlt && window.playZephAttack) {
+                await window.playZephAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "kor" && !isUlt && window.playKorAttack) {
+                await window.playKorAttack(u, target);
+                if (runId !== battleRunId) return;
+              }
+              if (!resolvedAtImpact) resolveAttack();
+            }
+
+            if (isUlt && u.skill === "cleave_execute" && !target.alive) {
+              const backTarget = pickBackLowest(enemies, u.side);
+              if (backTarget) {
+                if (window.playVexExecute) {
+                  await window.playVexExecute(target, backTarget);
+                  if (runId !== battleRunId) return;
+                }
+                const splashDmg = dealDmg(u, backTarget, 0.85, "ultDamage");
+                log(
+                  `[T${turn}] ${u.name} tràn hàng sau -> ${backTarget.name}: -${splashDmg} HP`,
+                );
+              }
+            }
+
+            draw();
+            await battleWait(120);
+            if (runId !== battleRunId) return;
+          }
+        }
+
+        if (runId !== battleRunId) return;
+        const aAlive = teamA.some((u) => u.alive);
+        const bAlive = teamB.some((u) => u.alive);
+        let resultText;
+        if (aAlive && !bAlive) resultText = `Đội A thắng (T${turn})`;
+        else if (bAlive && !aAlive) resultText = `Đội B thắng (T${turn})`;
+        else {
+          const rA = hpRatio(teamA);
+          const rB = hpRatio(teamB);
+          if (Math.abs(rA - rB) < 0.0001) resultText = `Hòa (T${turn})`;
+          else
+            resultText =
+              rA > rB
+                ? `Đội A thắng %HP (T${turn})`
+                : `Đội B thắng %HP (T${turn})`;
+        }
+
+        log(`<b>Kết quả: ${resultText}</b>`);
+        document.getElementById("battleStatus").textContent = resultText;
+        running = false;
+        document.getElementById("btnImport").disabled = false;
+      }
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const KAIRO_IDLE_ASSET = "img/Lua_Kairo/Kairo_idle.gif";
+      const KAIRO_ATTACK_ASSET = "img/Lua_Kairo/Kairo_attack.gif";
+      const KAIRO_ATTACK_DURATION = 1200;
+      const kairoIdleA = document.getElementById("kairoIdleA");
+      const kairoIdleB = document.getElementById("kairoIdleB");
+      const minaImageA = document.getElementById("minaImageA");
+      const minaImageB = document.getElementById("minaImageB");
+      const kairoAttackSequence = { A: 0, B: 0 };
+      [kairoIdleA, kairoIdleB, minaImageA, minaImageB].forEach((image) => {
+        image.onload = () => draw();
+        image.onerror = () => console.error("Không thể tải hình ảnh nhân vật.");
+      });
+      const kairoUltCanvas = document.getElementById("kairoUltCanvas");
+      const kairoUltContext = kairoUltCanvas.getContext("2d");
+      const kairoUltSpriteSheet = new Image();
+      let kairoUltSpriteSheetReadyPromise = null;
+      function ensureKairoUltSpriteSheet() {
+        if (!kairoUltSpriteSheetReadyPromise) {
+          kairoUltSpriteSheetReadyPromise = new Promise((resolve) => {
+            kairoUltSpriteSheet.onload = () => resolve(true);
+            kairoUltSpriteSheet.onerror = () => {
+              console.error("Không thể tải chuyển động ulti của Kairo.");
+              resolve(false);
+            };
+            kairoUltSpriteSheet.src =
+              "img/Lua_Kairo/spritesheet_12fps_448x256.png";
+            if (
+              kairoUltSpriteSheet.complete &&
+              kairoUltSpriteSheet.naturalWidth > 0
+            )
+              resolve(true);
+          });
+        }
+        return kairoUltSpriteSheetReadyPromise;
+      }
+      const kairoUltOverlay = document.getElementById("kairoUltOverlay");
+      let finishKairoUltimate = null;
+      const UNIT_ROW_START = 104;
+      const UNIT_ROW_GAP = 148;
+      const FRONT_ROW_OFFSET = 74;
+      const ACTIVE_SLOTS = [1, 2, 6, 7, 8]; // Cố định đúng 5 ô: hàng trước (1,2) & hàng sau (6,7,8)
+      const ARENA_CENTER_X = canvas.width / 2;
+      const LANE_BACK_OFFSET = 232;
+      const LANE_FRONT_OFFSET = 116;
+      const FLOATING_NUMBER_DURATION = 900;
+      const KAIRO_ULT_THROW_END = 5.2;
+      const KAIRO_ULT_IMPACT_TIME = 5.4;
+      const KAIRO_ULT_FRAME_WIDTH = 448;
+      const KAIRO_ULT_FRAME_HEIGHT = 256;
+      const KAIRO_ULT_FRAME_RATE = 12;
+      const KAIRO_ULT_FRAME_COUNT = 81;
+      const KAIRO_ULT_THROW_RATE = 4;
+      const KAIRO_ULT_EXPLOSION_RATE = 2;
+      const FLOATING_NUMBER_STYLE = {
+        damage: { prefix: "-", color: "#ff5a4f" },
+        ultDamage: { prefix: "-", color: "#fde047", size: 24, duration: 1800 },
+        heal: { prefix: "+", color: "#4cd97b" },
+        shield: { prefix: "+", color: "#7dd3fc" },
+      };
+      const floatingNumbers = [];
+      let animationFramePending = false;
+
+      function unitY(u) {
+        const idx = (u.position % 5) - 1;
+        return (
+          UNIT_ROW_START + idx * UNIT_ROW_GAP + (u.front ? FRONT_ROW_OFFSET : 0)
+        );
+      }
+
+      function unitX(u) {
+        if (u.side === "A") {
+          return u.front
+            ? ARENA_CENTER_X - LANE_FRONT_OFFSET - 28
+            : ARENA_CENTER_X - LANE_BACK_OFFSET - 28;
+        }
+        return u.front
+          ? ARENA_CENTER_X + LANE_FRONT_OFFSET - 28
+          : ARENA_CENTER_X + LANE_BACK_OFFSET - 28;
+      }
+
+      function playKairoUltimate(unit, targets, onImpact) {
+        return new Promise((resolve) => {
+          let cancelled = false;
+          const cancelPending = () => {
+            if (cancelled) return;
+            cancelled = true;
+            if (finishKairoUltimate === cancelPending)
+              finishKairoUltimate = null;
+            kairoUltOverlay.hidden = true;
+            kairoUltOverlay.classList.remove("impact");
+            kairoUltContext.clearRect(
+              0,
+              0,
+              kairoUltCanvas.width,
+              kairoUltCanvas.height,
+            );
+            resolve();
+          };
+          finishKairoUltimate = cancelPending;
+          ensureKairoUltSpriteSheet().then((loaded) => {
+            if (cancelled) return;
+            if (!loaded) {
+              onImpact();
+              log("Không thể phát chuyển động ulti của Kairo.");
+              cancelPending();
+              return;
+            }
+
+            let finished = false;
+            let explosionStarted = false;
+            let impacted = false;
+            let mediaTime = 0;
+            let previousFrameTime = 0;
+            let animationFrame = 0;
+            const duration = KAIRO_ULT_FRAME_COUNT / KAIRO_ULT_FRAME_RATE;
+            const startExplosion = () => {
+              if (finished || explosionStarted) return;
+              explosionStarted = true;
+              kairoUltOverlay.classList.add("impact");
+            };
+            const triggerImpact = () => {
+              if (finished || impacted) return;
+              impacted = true;
+              onImpact();
+            };
+            const finish = () => {
+              if (finished) return;
+              finished = true;
+              window.cancelAnimationFrame(animationFrame);
+              if (finishKairoUltimate === cancel) finishKairoUltimate = null;
+              kairoUltOverlay.hidden = true;
+              kairoUltOverlay.classList.remove("impact");
+              kairoUltContext.clearRect(
+                0,
+                0,
+                kairoUltCanvas.width,
+                kairoUltCanvas.height,
+              );
+              resolve();
+            };
+            const animate = (timestamp) => {
+              if (finished) return;
+              if (previousFrameTime) {
+                const playbackRate = explosionStarted
+                  ? KAIRO_ULT_EXPLOSION_RATE
+                  : KAIRO_ULT_THROW_RATE;
+                mediaTime +=
+                  ((timestamp - previousFrameTime) / 1000) * playbackRate;
+              }
+              previousFrameTime = timestamp;
+
+              if (!explosionStarted && mediaTime >= KAIRO_ULT_THROW_END) {
+                startExplosion();
+              }
+              if (explosionStarted && mediaTime >= KAIRO_ULT_IMPACT_TIME) {
+                triggerImpact();
+              }
+              const frameIndex = Math.min(
+                KAIRO_ULT_FRAME_COUNT - 1,
+                Math.floor(mediaTime * KAIRO_ULT_FRAME_RATE),
+              );
+              const sourceX = (frameIndex % 9) * KAIRO_ULT_FRAME_WIDTH;
+              const sourceY =
+                Math.floor(frameIndex / 9) * KAIRO_ULT_FRAME_HEIGHT;
+              let destinationX = 0;
+              let destinationY =
+                (canvas.height -
+                  (canvas.width * KAIRO_ULT_FRAME_HEIGHT) /
+                    KAIRO_ULT_FRAME_WIDTH) /
+                2;
+              let destinationWidth = canvas.width;
+              let destinationHeight =
+                (canvas.width * KAIRO_ULT_FRAME_HEIGHT) / KAIRO_ULT_FRAME_WIDTH;
+              if (explosionStarted) {
+                const teamCenter = centerOfTeam(targets);
+                destinationWidth = canvas.width * 0.42;
+                destinationHeight =
+                  (destinationWidth * KAIRO_ULT_FRAME_HEIGHT) /
+                  KAIRO_ULT_FRAME_WIDTH;
+                destinationX = teamCenter.x - destinationWidth / 2;
+                destinationY = teamCenter.y - destinationHeight / 2;
+              }
+              kairoUltContext.clearRect(
+                0,
+                0,
+                kairoUltCanvas.width,
+                kairoUltCanvas.height,
+              );
+              if (unit.side === "B") {
+                kairoUltContext.save();
+                kairoUltContext.translate(
+                  destinationX * 2 + destinationWidth,
+                  0,
+                );
+                kairoUltContext.scale(-1, 1);
+              }
+              kairoUltContext.drawImage(
+                kairoUltSpriteSheet,
+                sourceX,
+                sourceY,
+                KAIRO_ULT_FRAME_WIDTH,
+                KAIRO_ULT_FRAME_HEIGHT,
+                destinationX,
+                destinationY,
+                destinationWidth,
+                destinationHeight,
+              );
+              if (unit.side === "B") kairoUltContext.restore();
+              if (mediaTime >= duration) {
+                triggerImpact();
+                finish();
+                return;
+              }
+              animationFrame = window.requestAnimationFrame(animate);
+            };
+            const cancel = () => finish();
+
+            finishKairoUltimate = cancel;
+            kairoUltOverlay.classList.remove("impact");
+            kairoUltOverlay.hidden = false;
+            kairoUltContext.clearRect(
+              0,
+              0,
+              kairoUltCanvas.width,
+              kairoUltCanvas.height,
+            );
+            animationFrame = window.requestAnimationFrame(animate);
+          });
+        });
+      }
+
+      function centerOfTeam(team) {
+        const alive = team.filter((unit) => unit.alive);
+        const units = alive.length ? alive : team;
+        const centers = units.map((unit) => ({
+          x: unitX(unit) + 28,
+          y: unitY(unit) + 28,
+        }));
+        const xs = centers.map((point) => point.x);
+        const ys = centers.map((point) => point.y);
+        return {
+          x: (Math.min(...xs) + Math.max(...xs)) / 2,
+          y: (Math.min(...ys) + Math.max(...ys)) / 2,
+        };
+      }
+
+      function drawSprite(unit, x, y) {
+        ctx.save();
+        if (unit.side === "B") {
+          ctx.translate(x * 2 + 56, 0);
+          ctx.scale(-1, 1);
+        }
+
+        const characterImage =
+          unit.id === "kairo"
+            ? unit.side === "A"
+              ? kairoIdleA
+              : kairoIdleB
+            : unit.id === "mina"
+              ? unit.side === "A"
+                ? minaImageA
+                : minaImageB
+              : null;
+        if (
+          characterImage &&
+          unit.alive &&
+          characterImage.complete &&
+          characterImage.naturalWidth > 0
+        ) {
+          ctx.restore();
+          return;
+        }
+
+        const grid = SPRITES[unit.id] || SPRITES.kairo;
+        const scale = 3;
+        const offsetX = x + 4;
+        const offsetY = y + 4;
+        const mainColor = unit.alive ? ELEM_COLOR[unit.elem] : "#3a3f4b";
+        const accentColor = unit.alive ? ACCENT_COLOR[unit.elem] : "#525866";
+        const eyeColor = unit.alive ? "#0b0e14" : "#242832";
+
+        for (let rowIndex = 0; rowIndex < grid.length; rowIndex++) {
+          const row = grid[rowIndex];
+          for (let column = 0; column < row.length; column++) {
+            const pixel = row[column];
+            if (pixel === ".") continue;
+            ctx.fillStyle =
+              pixel === "A"
+                ? accentColor
+                : pixel === "E"
+                  ? eyeColor
+                  : mainColor;
+            ctx.fillRect(
+              offsetX + column * scale,
+              offsetY + rowIndex * scale,
+              scale,
+              scale,
+            );
+          }
+        }
+        ctx.restore();
+      }
+
+      function showFloatingNumber(unit, amount, type) {
+        if (amount <= 0) return;
+        const style = FLOATING_NUMBER_STYLE[type];
+        const now = performance.now();
+        const stack = floatingNumbers.filter(
+          (number) => number.unit === unit && number.elapsed < number.duration,
+        ).length;
+        floatingNumbers.push({
+          unit,
+          text: `${style.prefix}${amount}`,
+          color: style.color,
+          size: style.size || 18,
+          duration: style.duration || FLOATING_NUMBER_DURATION,
+          elapsed: 0,
+          lastAt: now,
+          offsetX: ((stack % 3) - 1) * 14,
+        });
+      }
+
+      function drawFloatingNumbers() {
+        const now = performance.now();
+        const speed = window.GAME_SPEED || 1;
+        for (let i = floatingNumbers.length - 1; i >= 0; i--) {
+          const number = floatingNumbers[i];
+          const dt = Math.min(80, Math.max(0, now - number.lastAt));
+          number.lastAt = now;
+          number.elapsed += dt * speed;
+          const progress = number.elapsed / number.duration;
+          if (progress >= 1) {
+            floatingNumbers.splice(i, 1);
+            continue;
+          }
+
+          const x = unitX(number.unit) + 28 + number.offsetX;
+          const y = unitY(number.unit) + 28 - progress * 42;
+          ctx.save();
+          ctx.globalAlpha = 1 - progress;
+          ctx.font = `bold ${number.size}px monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#111722";
+          ctx.strokeText(number.text, x, y);
+          ctx.fillStyle = number.color;
+          ctx.fillText(number.text, x, y);
+          ctx.restore();
+        }
+      }
+
+      function drawUnit(u, x, y) {
+        drawSprite(u, x, y);
+
+        ctx.fillStyle = "#111";
+        ctx.fillRect(x, y + 67, 56, 6);
+        ctx.fillStyle = "#4cd97b";
+        ctx.fillRect(x, y + 67, 56 * (u.hp / u.maxHp), 6);
+
+        ctx.fillStyle = "#111";
+        ctx.fillRect(x, y + 75, 56, 4);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillRect(
+          x,
+          y + 75,
+          56 * Math.min(1, u.shield / (u.maxHp * 0.5)),
+          4,
+        );
+
+        ctx.fillStyle = "#111";
+        ctx.fillRect(x, y + 82, 56, 4);
+        ctx.fillStyle = "#c084fc";
+        ctx.fillRect(x, y + 82, 56 * (u.energy / 100), 4);
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px monospace";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#111722";
+        ctx.strokeText(u.name, x + 28, y - 10);
+        ctx.fillText(u.name, x + 28, y - 10);
+
+        if (u.alive && (u.atkDebuffTurns > 0 || u.burnTurns > 0)) {
+          const badges = [];
+          if (u.atkDebuffTurns > 0)
+            badges.push({
+              text: "↓ATK",
+              bg: "#7e22ce",
+              border: "#e9d5ff",
+              w: 34,
+            });
+          if (u.burnTurns > 0)
+            badges.push({
+              text: "ĐỐT",
+              bg: "#c2410c",
+              border: "#fed7aa",
+              w: 28,
+            });
+          const totalW =
+            badges.reduce((s, b) => s + b.w, 0) + (badges.length - 1) * 3;
+          let bx = x + 28 - totalW / 2;
+          ctx.font = "bold 9px monospace";
+          for (const b of badges) {
+            ctx.fillStyle = b.bg;
+            ctx.fillRect(bx, y - 34, b.w, 14);
+            ctx.strokeStyle = b.border;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(bx, y - 34, b.w, 14);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(b.text, bx + b.w / 2, y - 24);
+            bx += b.w + 3;
+          }
+        }
+        ctx.textAlign = "left";
+      }
+
+      let lastTeamAPickerKey = "";
+      function createHeroPortrait(hero) {
+        const portrait = document.createElement("img");
+        portrait.className = "hero-portrait";
+        portrait.alt = "";
+        portrait.draggable = false;
+        portrait.onerror = () => {
+          const fallback = document.createElement("canvas");
+          fallback.className = portrait.className;
+          fallback.width = 48;
+          fallback.height = 48;
+          fallback.setAttribute("aria-hidden", "true");
+          const portraitContext = fallback.getContext("2d");
+          const grid = SPRITES[hero.id] || SPRITES.kairo;
+          const scale = 3;
+          const offsetX = Math.floor(
+            (fallback.width - grid[0].length * scale) / 2,
+          );
+          const offsetY = Math.floor(
+            (fallback.height - grid.length * scale) / 2,
+          );
+          for (let rowIndex = 0; rowIndex < grid.length; rowIndex++) {
+            for (let column = 0; column < grid[rowIndex].length; column++) {
+              const pixel = grid[rowIndex][column];
+              if (pixel === ".") continue;
+              portraitContext.fillStyle =
+                pixel === "A"
+                  ? ACCENT_COLOR[hero.elem]
+                  : pixel === "E"
+                    ? "#0b0e14"
+                    : ELEM_COLOR[hero.elem];
+              portraitContext.fillRect(
+                offsetX + column * scale,
+                offsetY + rowIndex * scale,
+                scale,
+                scale,
+              );
+            }
+          }
+          portrait.replaceWith(fallback);
+        };
+        portrait.src = HERO_PORTRAITS[hero.id];
+        return portrait;
+      }
+
+      function renderDamageStats() {
+        const el = document.getElementById("teamAPicker");
+        if (!el) return;
+        const selectedIds = teamA.map((u) => u.id);
+        const key = selectedIds.join(",");
+        if (key === lastTeamAPickerKey) return;
+        lastTeamAPickerKey = key;
+
+        hideHeroTooltip();
+        el.innerHTML = `<div class="team-picker-title">Chọn tướng Đội A (${selectedIds.length}/5) — bấm thêm/bỏ hoặc kéo lên sân để xếp vị trí</div>`;
+        ROSTER.forEach((r) => {
+          const isSelected = selectedIds.includes(r.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.draggable = true;
+          btn.className = "hero-chip" + (isSelected ? " selected" : "");
+          btn.setAttribute("aria-pressed", String(isSelected));
+          btn.title = `${FACTION_LABEL[r.faction] || r.faction} · ${ELEM_LABEL[r.elem] || r.elem}`;
+          const name = document.createElement("span");
+          name.className = "hero-chip-name";
+          name.textContent = r.name;
+          const info = document.createElement("span");
+          info.className = "hero-chip-info";
+          const icons = document.createElement("span");
+          icons.className = "hero-chip-icons";
+          [
+            {
+              icon: ELEM_ICON[r.elem] || "•",
+              label: ELEM_LABEL[r.elem] || r.elem,
+              color: ELEM_COLOR[r.elem] || "#8f9bb3",
+            },
+            {
+              icon: FACTION_ICON[r.faction] || "•",
+              label: FACTION_LABEL[r.faction] || r.faction,
+              color: FACTION_COLOR[r.faction] || "#8f9bb3",
+            },
+          ].forEach((trait) => {
+            const badge = document.createElement("span");
+            badge.className = "hero-trait-icon";
+            badge.textContent = trait.icon;
+            badge.title = trait.label;
+            badge.setAttribute("aria-label", trait.label);
+            badge.style.color = trait.color;
+            icons.appendChild(badge);
+          });
+          info.append(name, icons);
+          btn.append(createHeroPortrait(r), info);
+
+          const ultCoefficient =
+            r.heal > 0 ? `Hồi: ${r.heal}×ATK` : `Sát thương ULT: ${r.mult}×ATK`;
+          const shieldCoefficient =
+            r.shieldPct > 0
+              ? `Khiên: +${Math.round(r.shieldPct * 100)}% MaxHP`
+              : "";
+          const leachCoefficient =
+            r.leach > 0
+              ? `Hút máu ULT: ${Math.round(r.leach * 100)}% sát thương`
+              : "";
+          const tooltipText = [
+            `${r.name} — HP ${r.hp} · ATK ${r.atk} · DEF ${r.def}`,
+            "Đòn thường: 1×ATK",
+            ultCoefficient,
+            shieldCoefficient,
+            leachCoefficient,
+            SKILL_LABEL[r.skill],
+          ]
+            .filter(Boolean)
+            .join(". ");
+          btn.setAttribute("aria-label", tooltipText);
+          btn.addEventListener("pointerenter", (event) =>
+            showHeroTooltip(r, event.clientX, event.clientY),
+          );
+          btn.addEventListener("pointermove", (event) =>
+            positionHeroTooltip(event.clientX, event.clientY),
+          );
+          btn.addEventListener("pointerleave", hideHeroTooltip);
+          btn.addEventListener("focus", () => {
+            const rect = btn.getBoundingClientRect();
+            showHeroTooltip(r, rect.left + rect.width / 2, rect.top);
+          });
+          btn.addEventListener("blur", hideHeroTooltip);
+          btn.addEventListener("dragstart", (event) => {
+            if (running) {
+              event.preventDefault();
+              return;
+            }
+            draggedHeroId = r.id;
+            event.dataTransfer.setData("text/plain", r.id);
+            event.dataTransfer.effectAllowed = "move";
+            canvas.classList.add("formation-drop-ready");
+            hideHeroTooltip();
+          });
+          btn.addEventListener("dragend", () => {
+            draggedHeroId = null;
+            canvas.classList.remove("formation-drop-ready");
+          });
+          btn.onclick = () => {
+            if (running) {
+              log("Không thể đổi tướng khi trận đang chạy.");
+              return;
+            }
+            const current = teamA.map((u) => u.id);
+            if (current.includes(r.id)) {
+              if (current.length <= 1) {
+                log("Đội A cần ít nhất 1 tướng.");
+                return;
+              }
+              teamA = makeTeamA(current.filter((id) => id !== r.id));
+            } else {
+              if (current.length >= 5) {
+                log("Đội A đã đủ 5 tướng. Bỏ bớt 1 tướng trước khi thêm.");
+                return;
+              }
+              teamA = makeTeamA([...current, r.id]);
+            }
+            draw();
+          };
+          el.appendChild(btn);
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#111722";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "#222b3d";
+        ctx.lineWidth = 1;
+        for (let x = 20; x < canvas.width; x += 40) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+
+        // Vạch giữa sân cân đối hai bên Đội A / Đội B
+        ctx.strokeStyle = "#313d57";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(ARENA_CENTER_X, 32);
+        ctx.lineTo(ARENA_CENTER_X, canvas.height - 16);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Khung nhẹ đánh dấu 2 khu vực đội
+        ctx.fillStyle = "rgba(96, 165, 250, 0.04)";
+        ctx.fillRect(88, 36, 236, canvas.height - 52);
+        ctx.fillStyle = "rgba(255, 209, 102, 0.04)";
+        ctx.fillRect(canvas.width - 88 - 236, 36, 236, canvas.height - 52);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#edf3ff";
+        ctx.font = "bold 13px monospace";
+        ctx.fillText(
+          "ĐỘI A",
+          ARENA_CENTER_X - (LANE_BACK_OFFSET + LANE_FRONT_OFFSET) / 2,
+          20,
+        );
+        ctx.fillStyle = "#ffd166";
+        ctx.fillText(
+          "ĐỘI B",
+          ARENA_CENTER_X + (LANE_BACK_OFFSET + LANE_FRONT_OFFSET) / 2,
+          20,
+        );
+
+        // Chỉ vẽ đúng 5 ô vị trí cố định cho mỗi đội (hàng trước 2 ô, hàng sau 3 ô)
+        ctx.fillStyle = "#2e374a";
+        ctx.beginPath();
+        ctx.arc(ARENA_CENTER_X, canvas.height / 2, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#465470";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#c3ccda";
+        ctx.font = "bold 22px monospace";
+        ctx.fillText("VS", ARENA_CENTER_X, canvas.height / 2 + 1);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+
+        ["A", "B"].forEach((side) => {
+          const team = side === "A" ? teamA : teamB;
+          ACTIVE_SLOTS.forEach((pos) => {
+            const front = pos < 5;
+            const sx =
+              side === "A"
+                ? front
+                  ? ARENA_CENTER_X - LANE_FRONT_OFFSET - 28
+                  : ARENA_CENTER_X - LANE_BACK_OFFSET - 28
+                : front
+                  ? ARENA_CENTER_X + LANE_FRONT_OFFSET - 28
+                  : ARENA_CENTER_X + LANE_BACK_OFFSET - 28;
+            const sy =
+              UNIT_ROW_START +
+              ((pos % 5) - 1) * UNIT_ROW_GAP +
+              (front ? FRONT_ROW_OFFSET : 0);
+            const occupant = team.find((unit) => unit.position === pos);
+            ctx.beginPath();
+            ctx.ellipse(sx + 28, sy + 55, 30, 10, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = occupant
+              ? ELEM_COLOR[occupant.elem]
+              : "rgba(255, 255, 255, 0.75)";
+            ctx.lineWidth = occupant ? 3 : 2;
+            ctx.stroke();
+          });
+        });
+        teamA.forEach((u) => drawUnit(u, unitX(u), unitY(u)));
+        teamB.forEach((u) => drawUnit(u, unitX(u), unitY(u)));
+        drawFloatingNumbers();
+        renderDamageStats();
+        positionCharacterImages();
+        if (floatingNumbers.length && !animationFramePending) {
+          animationFramePending = true;
+          requestAnimationFrame(() => {
+            animationFramePending = false;
+            draw();
+          });
+        }
+      }
+
+      function positionCharacterImages() {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = rect.width / canvas.width;
+        const scaleY = rect.height / canvas.height;
+        [
+          [teamA, kairoIdleA, "kairo"],
+          [teamB, kairoIdleB, "kairo"],
+          [teamA, minaImageA, "mina"],
+          [teamB, minaImageB, "mina"],
+        ].forEach(([team, image, unitId]) => {
+          const unit = team.find((member) => member.id === unitId);
+          image.hidden =
+            !unit || !unit.alive || !image.complete || image.naturalWidth === 0;
+          if (image.hidden) return;
+          image.classList.toggle("kairo-reversed", unit.side === "B");
+          image.style.left = `${(unitX(unit) + 7) * scaleX}px`;
+          image.style.top = `${unitY(unit) * scaleY}px`;
+          image.style.width = `${42 * scaleX}px`;
+          image.style.height = `${56 * scaleY}px`;
+        });
+      }
+
+      function animateKairoBasicAttack(unit) {
+        const image = unit.side === "A" ? kairoIdleA : kairoIdleB;
+        if (image.hidden) return Promise.resolve();
+
+        const sequence = ++kairoAttackSequence[unit.side];
+        image.src = KAIRO_ATTACK_ASSET;
+        return new Promise((resolve) => {
+          window.setTimeout(() => {
+            if (kairoAttackSequence[unit.side] === sequence) {
+              image.src = KAIRO_IDLE_ASSET;
+            }
+            resolve();
+          }, KAIRO_ATTACK_DURATION);
+        });
+      }
+
+      window.addEventListener("resize", draw);
+
+      let draggedUnit = null;
+      let draggedHeroId = null;
+      function teamASlotAt(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((clientX - rect.left) * canvas.width) / rect.width;
+        const y = ((clientY - rect.top) * canvas.height) / rect.height;
+        const frontX = ARENA_CENTER_X - LANE_FRONT_OFFSET;
+        const backX = ARENA_CENTER_X - LANE_BACK_OFFSET;
+        const column =
+          Math.abs(x - frontX) <= 46 ? 0 : Math.abs(x - backX) <= 46 ? 5 : -1;
+        if (column < 0) return null;
+        const rowOffset = column === 0 ? FRONT_ROW_OFFSET : 0;
+        const row =
+          Math.round((y - (UNIT_ROW_START + rowOffset + 28)) / UNIT_ROW_GAP) +
+          1;
+        const destination = column + row;
+        return ACTIVE_SLOTS.includes(destination) ? destination : null;
+      }
+
+      function placeHeroAtSlot(heroId, destination) {
+        if (running) return;
+        const selected = teamA.find((unit) => unit.id === heroId);
+        const occupant = teamA.find((unit) => unit.position === destination);
+        if (selected) {
+          const oldPosition = selected.position;
+          selected.position = destination;
+          if (occupant && occupant !== selected)
+            occupant.position = oldPosition;
+        } else {
+          if (teamA.length >= 5) {
+            if (!occupant) return;
+            teamA = teamA.filter((unit) => unit !== occupant);
+          } else if (occupant) {
+            const emptySlot = ACTIVE_SLOTS.find(
+              (slot) => !teamA.some((unit) => unit.position === slot),
+            );
+            if (emptySlot === undefined) return;
+            occupant.position = emptySlot;
+          }
+          const [newUnit] = makeTeamA([heroId]);
+          newUnit.position = destination;
+          newUnit.front = destination < 5;
+          teamA.push(newUnit);
+        }
+        teamA.forEach((unit) => {
+          unit.front = unit.position < 5;
+        });
+        draw();
+      }
+
+      const battleStage = canvas.closest(".battle-stage");
+      battleStage.addEventListener("dragover", (event) => {
+        if (
+          running ||
+          !draggedHeroId ||
+          teamASlotAt(event.clientX, event.clientY) === null
+        )
+          return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+      });
+      battleStage.addEventListener("drop", (event) => {
+        if (running) return;
+        const heroId =
+          event.dataTransfer.getData("text/plain") || draggedHeroId;
+        const destination = teamASlotAt(event.clientX, event.clientY);
+        if (!heroId || destination === null) return;
+        event.preventDefault();
+        placeHeroAtSlot(heroId, destination);
+        canvas.classList.remove("formation-drop-ready");
+      });
+
+      canvas.addEventListener("pointerdown", (event) => {
+        if (running) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) * canvas.width) / rect.width;
+        const y = ((event.clientY - rect.top) * canvas.height) / rect.height;
+        draggedUnit =
+          teamA.find((u) => {
+            const ux = unitX(u);
+            const yPos = unitY(u);
+            return (
+              x >= ux - 8 && x <= ux + 64 && y >= yPos - 14 && y <= yPos + 80
+            );
+          }) || null;
+        if (draggedUnit) canvas.setPointerCapture(event.pointerId);
+      });
+      canvas.addEventListener("pointerup", (event) => {
+        if (!draggedUnit || running) {
+          draggedUnit = null;
+          return;
+        }
+        const destination = teamASlotAt(event.clientX, event.clientY);
+        if (destination !== null) {
+          const occupant = teamA.find((u) => u.position === destination);
+          const oldPosition = draggedUnit.position;
+          draggedUnit.position = destination;
+          if (occupant) occupant.position = oldPosition;
+          teamA.forEach((u) => {
+            u.front = u.position < 5;
+          });
+          draw();
+        }
+        draggedUnit = null;
+      });
+
+      const unitTooltip = document.getElementById("unitTooltip");
+      const ELEM_LABEL = {
+        Fire: "Lửa",
+        Leaf: "Lá",
+        Earth: "Đất",
+        Water: "Nước",
+      };
+      const FACTION_LABEL = {
+        Academy: "Học viện",
+        Under: "Hội ngầm",
+        Anomaly: "Dị thể",
+      };
+      const ROLE_LABEL = {
+        kairo: "Carry",
+        mina: "Healer",
+        rik: "Tank",
+        sora: "Controller",
+        vex: "Bruiser",
+        lyra: "Healer",
+        bram: "Tank",
+        nox: "Carry",
+        zeph: "Controller",
+        kor: "Bruiser",
+        sylva: "Assassin",
+      };
+      const SKILL_LABEL = {
+        snipe_back: "ULT: Đơn xuyên hàng sau (1.75, ưu tiên %HP thấp)",
+        heal_lowest: "ULT: Hồi 1 đồng đội %HP thấp (1.35×ATK)",
+        bastion_front: "ULT: Khiên (+12% MaxHP, trần 50%) + đánh (1.20)",
+        shock_back2: "ULT: Tối đa 2 mục tiêu (ưu tiên sau) + giảm 20% ATK",
+        cleave_execute:
+          "ULT: Đánh (1.50×ATK, hút 25% sát thương); hạ gục tràn sau (0.85)",
+        heal_team: "ULT: Hồi cả đội còn sống (0.65×ATK/tướng)",
+        bastion_team:
+          "ULT: Khiên cả hàng trước (+14% MaxHP Bram, trần 50%) + đánh (0.85×ATK + 0.35×khiên)",
+        execute_lowest_hp:
+          "ULT: Khóa mục tiêu HP thấp nhất (1.55); <40% HP nhân 1.25",
+        burn_back_all:
+          "ULT: Toàn bộ hàng sau (0.95); 50% Đốt 2 lượt (0.35×ATK, tính DEF)",
+        double_pierce:
+          "ULT: Mất 10% HP hiện tại, đánh 2 nhịp (0.85 + 0.95 bỏ qua 35% DEF)",
+        twin_back:
+          "ULT: Ưu tiên hàng sau %HP thấp nhất, chém 2 nhịp (0.85×ATK/nhịp); hạ gục hồi 15% MaxHP",
+      };
+
+      const heroTooltip = document.getElementById("heroTooltip");
+      const ELEM_ICON = { Fire: "🔥", Leaf: "🍃", Earth: "⛰", Water: "💧" };
+      const FACTION_ICON = { Academy: "✦", Under: "☾", Anomaly: "◇" };
+      function hideHeroTooltip() {
+        heroTooltip.hidden = true;
+      }
+
+      function positionHeroTooltip(clientX, clientY) {
+        if (heroTooltip.hidden) return;
+        const gap = 14;
+        const rect = heroTooltip.getBoundingClientRect();
+        const left = Math.max(
+          8,
+          Math.min(
+            window.innerWidth - rect.width - 8,
+            clientX + gap + rect.width > window.innerWidth - 8
+              ? clientX - rect.width - gap
+              : clientX + gap,
+          ),
+        );
+        const top = Math.max(
+          8,
+          Math.min(
+            window.innerHeight - rect.height - 8,
+            clientY + gap + rect.height > window.innerHeight - 8
+              ? clientY - rect.height - gap
+              : clientY + gap,
+          ),
+        );
+        heroTooltip.style.left = `${left}px`;
+        heroTooltip.style.top = `${top}px`;
+      }
+
+      function showHeroTooltip(hero, clientX, clientY) {
+        const ultCoefficient =
+          hero.heal > 0
+            ? `Hồi: ${hero.heal}×ATK`
+            : `Sát thương ULT: ${hero.mult}×ATK`;
+        const shieldCoefficient =
+          hero.shieldPct > 0
+            ? `<div>Khiên: +${Math.round(hero.shieldPct * 100)}% MaxHP</div>`
+            : "";
+        const leachCoefficient =
+          hero.leach > 0
+            ? `<div>Hút máu ULT: ${Math.round(hero.leach * 100)}% sát thương</div>`
+            : "";
+
+        heroTooltip.innerHTML =
+          `<div class="hero-tooltip-head">` +
+          `<div class="hero-tooltip-portrait-slot"></div>` +
+          `<div><strong class="hero-tooltip-name">${hero.name}</strong>` +
+          `<div class="hero-tooltip-role">${ROLE_LABEL[hero.id] || "Tướng"}</div>` +
+          `<div class="hero-tooltip-badges">` +
+          `<span class="unit-badge" style="background:${ELEM_COLOR[hero.elem]}">${ELEM_LABEL[hero.elem] || hero.elem}</span>` +
+          `<span class="unit-badge" style="background:${FACTION_COLOR[hero.faction]}">${FACTION_LABEL[hero.faction] || hero.faction}</span>` +
+          `</div></div></div>` +
+          `<div class="hero-tooltip-stats">` +
+          `<div class="hero-tooltip-stat"><span>HP</span><strong>${hero.hp}</strong></div>` +
+          `<div class="hero-tooltip-stat"><span>ATK</span><strong>${hero.atk}</strong></div>` +
+          `<div class="hero-tooltip-stat"><span>DEF</span><strong>${hero.def}</strong></div>` +
+          `<div class="hero-tooltip-stat"><span>Tốc</span><strong>${hero.spd}</strong></div>` +
+          `</div>` +
+          `<div class="hero-tooltip-details">` +
+          `<div>Đòn thường: 1×ATK</div>` +
+          `<div>${ultCoefficient}</div>` +
+          shieldCoefficient +
+          leachCoefficient +
+          `<div class="unit-tooltip-muted">${SKILL_LABEL[hero.skill] || hero.skill}</div>` +
+          `</div>`;
+        const portrait = createHeroPortrait(hero);
+        portrait.className = "hero-tooltip-portrait";
+        heroTooltip
+          .querySelector(".hero-tooltip-portrait-slot")
+          .append(portrait);
+        heroTooltip.hidden = false;
+        positionHeroTooltip(clientX, clientY);
+      }
+
+      function hideUnitTooltip() {
+        unitTooltip.hidden = true;
+      }
+
+      function showUnitTooltip(u, clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const elemColor = ELEM_COLOR[u.elem] || "#8f9bb3";
+        const factionColor = FACTION_COLOR[u.faction] || "#8f9bb3";
+        const roleText = `${ROLE_LABEL[u.id] || ""} · ${u.front ? "Hàng trước" : "Hàng sau"}`;
+        const atkText =
+          u.atkDebuffTurns > 0
+            ? `${effectiveAtk(u)} <span class="unit-tooltip-muted">(gốc ${u.atk})</span>`
+            : `${u.atk}`;
+        const debuffParts = [];
+        if (u.atkDebuffTurns > 0) {
+          debuffParts.push(
+            `<span class="unit-badge" style="background:#a855f7;color:#fff">↓ATK -20%</span> <span class="unit-tooltip-muted">(${u.atkDebuffTurns})</span>`,
+          );
+        }
+        if (u.burnTurns > 0) {
+          debuffParts.push(
+            `<span class="unit-badge" style="background:#ea580c;color:#fff">ĐỐT</span> <span class="unit-tooltip-muted">(${u.burnTurns})</span>`,
+          );
+        }
+        const debuffLine = debuffParts.length
+          ? `<div>${debuffParts.join(" ")}</div>`
+          : "";
+
+        unitTooltip.innerHTML =
+          `<div class="unit-tooltip-head">` +
+          `<strong>${u.name}</strong> <span class="unit-tooltip-muted">(${u.side})</span>` +
+          `<span class="unit-badge" style="background:${elemColor}">${ELEM_LABEL[u.elem] || u.elem}</span>` +
+          `<span class="unit-badge" style="background:${factionColor}">${FACTION_LABEL[u.faction] || u.faction}</span>` +
+          `</div>` +
+          `<div class="unit-tooltip-muted">${roleText}${u.alive ? "" : " · Đã hạ gục"}</div>` +
+          `<div>HP: ${u.hp}/${u.maxHp} · ATK: ${atkText} · DEF: ${u.def} · Tốc: ${u.spd}</div>` +
+          `<div>Khiên: ${u.shield} · NL: ${u.energy}/100</div>` +
+          debuffLine +
+          `<div class="unit-tooltip-muted">${SKILL_LABEL[u.skill] || u.skill}</div>`;
+        unitTooltip.hidden = false;
+
+        const tw = unitTooltip.offsetWidth || 210;
+        const th = unitTooltip.offsetHeight || 96;
+        let left = clientX - rect.left + 14;
+        let top = clientY - rect.top - th / 2;
+        if (left + tw > rect.width - 4) left = clientX - rect.left - tw - 14;
+        left = Math.max(4, Math.min(rect.width - tw - 4, left));
+        top = Math.max(4, Math.min(rect.height - th - 4, top));
+        unitTooltip.style.left = `${left}px`;
+        unitTooltip.style.top = `${top}px`;
+      }
+
+      canvas.addEventListener("pointermove", (event) => {
+        if (draggedUnit) {
+          hideUnitTooltip();
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) * canvas.width) / rect.width;
+        const y = ((event.clientY - rect.top) * canvas.height) / rect.height;
+        const hovered = [...teamA, ...teamB].find((u) => {
+          const ux = unitX(u);
+          const uy = unitY(u);
+          return x >= ux - 6 && x <= ux + 62 && y >= uy - 12 && y <= uy + 78;
+        });
+        if (hovered) showUnitTooltip(hovered, event.clientX, event.clientY);
+        else hideUnitTooltip();
+      });
+      canvas.addEventListener("pointerleave", hideUnitTooltip);
+
+      const btnSpeed = document.getElementById("btnSpeed");
+      btnSpeed.onclick = () => {
+        const next = window.GAME_SPEED === 2 ? 1 : 2;
+        window.GAME_SPEED = next;
+        btnSpeed.classList.toggle("active", next === 2);
+        btnSpeed.setAttribute("aria-pressed", String(next === 2));
+        btnSpeed.textContent = `Tốc độ: ${next}x`;
+      };
+      document.getElementById("btnFight").onclick = runBattle;
+      document.getElementById("btnReset").onclick = () => {
+        battleRunId++;
+        running = false;
+        document.getElementById("btnImport").disabled = false;
+        battleCountdown.hidden = true;
+        if (finishKairoUltimate) finishKairoUltimate();
+        floatingNumbers.length = 0;
+        teamA = createFreshTeam(teamA, "A");
+        teamB = createFreshTeam(teamB, "B");
+        logEl.innerHTML = "";
+        document.getElementById("battleStatus").textContent = "Sẵn sàng";
+        draw();
+      };
+      document.getElementById("btnExport").onclick = () => {
+        const code = btoa(teamA.map((u) => u.id).join(","));
+        navigator.clipboard?.writeText(code);
+        prompt("Mã đội A (đã thử copy):", code);
+      };
+      document.getElementById("btnImport").onclick = () => {
+        if (running) return;
+        try {
+          const raw = atob(document.getElementById("codeInput").value.trim());
+          const ids = raw
+            .split(",")
+            .map((s) => s.trim().toLowerCase())
+            .filter(Boolean)
+            .slice(0, 5);
+          if (!ids.length) throw new Error("empty");
+          const validIds = new Set(ROSTER.map((r) => r.id));
+          const invalid = ids.filter((id) => !validIds.has(id));
+          if (invalid.length) {
+            log(
+              `ID không hợp lệ: ${invalid.join(", ")} (hợp lệ: ${[...validIds].join(", ")})`,
+            );
+            return;
+          }
+          teamB = makeTeam("B", ids);
+          draw();
+          log("Đã nạp đội B: " + ids.join(", "));
+        } catch {
+          log("Mã không hợp lệ.");
+        }
+      };
+
+      draw();
     </script>
     <script src="fix.js"></script>
-</body>
+  </body>
 </html>
