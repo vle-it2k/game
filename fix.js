@@ -22,7 +22,8 @@
         bram:  [199, 365],
         nox:   [199, 365],
         zeph:  [199, 365],
-        kor:   [199, 365]
+        kor:   [199, 365],
+        sylva: [199, 365]
     };
 
     const CHAR_IMAGES = {
@@ -105,6 +106,14 @@
             ult:  "img/Nuoc_Kor/Kor_ult.gif",
             atkSheet: "img/Nuoc_Kor/Kor_attack_spritesheet_560x400.png",
             sheet:    "img/Nuoc_Kor/Kor_ult_spritesheet_560x400.png"
+        },
+        sylva: {
+            A: document.getElementById("sylvaImageA"), B: document.getElementById("sylvaImageB"),
+            idle: "img/La_Sylva/Sylva_idle.gif",
+            atk:  "img/La_Sylva/Sylva_attack.gif",
+            ult:  "img/La_Sylva/Sylva_ult.gif",
+            atkSheet: "img/La_Sylva/Sylva_attack_spritesheet_560x400.png",
+            sheet:    "img/La_Sylva/Sylva_ult_spritesheet_560x400.png"
         }
     };
 
@@ -123,7 +132,8 @@
         bram:  { outer: "#14501e", mid: "#4cd97b", core: "#fef08a" },
         nox:   { outer: "#78350f", mid: "#d4a359", core: "#c084fc" },
         zeph:  { outer: "#991b1b", mid: "#ff5a4f", core: "#fde047" },
-        kor:   { outer: "#1e3a8a", mid: "#2563eb", core: "#e0f2fe" }
+        kor:   { outer: "#1e3a8a", mid: "#2563eb", core: "#e0f2fe" },
+        sylva: { outer: "#14501e", mid: "#4cd97b", core: "#bbf7d0" }
     };
 
     const allCharIds = Object.keys(CHAR_IMAGES);
@@ -1222,6 +1232,100 @@
             });
         });
         if (!impacted && onStrike) onStrike();
+    };
+
+    window.playSylvaAttack = async (unit, target, onStrike) => {
+        if (!target) return;
+        await dashMeleeAttack("sylva", unit, target, 680, () => {
+            if (onStrike) onStrike();
+            const tc = center(target);
+            addEffect(220, p => {
+                for (let i = -4; i <= 4; i++) {
+                    const offset = i * 7 * Math.min(1, p * 2.4);
+                    square(tc.x + offset, tc.y - offset, Math.max(3, 8 - p * 4), i % 2 ? "#4cd97b" : "#f0ffc8");
+                }
+            });
+        });
+    };
+
+    window.playSylvaUlt = async (unit, target, onStrike) => {
+        const run = generation;
+        const CAST_END = ULT_CAST_END;
+        triggerUnitAura("sylva", unit, CAST_END + 850);
+        const completed = await runUltTimeline(CAST_END, t => {
+            const W = ultStage.width, H = ultStage.height;
+            const p = t / CAST_END;
+            big.clearRect(0, 0, W, H);
+            big.imageSmoothingEnabled = false;
+            big.fillStyle = "rgba(8, 24, 12, 0.58)";
+            big.fillRect(0, 0, W, H);
+            drawCastFrame("sylva", unit.side, frameAtTime(t, ULT_FRAME_MS), p);
+            const targetCenter = center(target);
+            const swirlScale = 1 - p * 0.22;
+            for (let i = 0; i < 20; i++) {
+                const angle = i * (Math.PI * 2 / 20) + p * 7;
+                const radiusX = (36 + (i % 3) * 7) * swirlScale;
+                const radiusY = (25 + (i % 4) * 4) * swirlScale;
+                const x = targetCenter.x + Math.cos(angle) * radiusX;
+                const y = targetCenter.y + Math.sin(angle) * radiusY;
+                pixel(x, y, i % 4 === 0 ? 12 : 8, i % 2 ? "#4cd97b" : "#bbf7d0");
+                pixel(x + Math.cos(angle + 0.8) * 6, y + Math.sin(angle + 0.8) * 5, 4, "#f0ffc8");
+            }
+            for (let i = 0; i < 12; i++) {
+                const a = i * (Math.PI * 2 / 12) + p * 4;
+                pixel(W / 2 + Math.cos(a) * 140, H / 2 + Math.sin(a) * 70, 10, i % 2 ? "#4cd97b" : "#bbf7d0");
+            }
+        });
+        if (!completed || run !== generation || !target?.alive) return;
+
+        for (let hit = 0; hit < 2 && target.alive; hit++) {
+            await dashMeleeAttack("sylva", unit, target, 560, () => {
+                if (run !== generation || !target.alive) return;
+                if (onStrike) onStrike();
+                const tc = center(target);
+                addEffect(300, p => {
+                    const fade = p < 0.68 ? 1 : (1 - p) / 0.32;
+                    fx.save();
+                    fx.globalAlpha = fade;
+                    fx.lineCap = "square";
+                    fx.lineWidth = 12;
+                    fx.strokeStyle = "#14501e";
+                    fx.beginPath();
+                    fx.moveTo(tc.x - 38, tc.y + 28);
+                    fx.lineTo(tc.x + 38, tc.y - 28);
+                    fx.stroke();
+                    fx.lineWidth = 6;
+                    fx.strokeStyle = "#f0ffc8";
+                    fx.beginPath();
+                    fx.moveTo(tc.x - 35, tc.y + 24);
+                    fx.lineTo(tc.x + 35, tc.y - 24);
+                    fx.stroke();
+                    fx.lineWidth = 4;
+                    fx.strokeStyle = "#4cd97b";
+                    fx.beginPath();
+                    fx.moveTo(tc.x - 26, tc.y + 34);
+                    fx.lineTo(tc.x + 32, tc.y - 14);
+                    fx.stroke();
+                    fx.restore();
+
+                    for (let i = 0; i < 10; i++) {
+                        const angle = i * (Math.PI * 2 / 10) + 0.3;
+                        const distance = 16 + p * 42;
+                        square(
+                            tc.x + Math.cos(angle) * distance,
+                            tc.y + Math.sin(angle) * distance,
+                            Math.max(3, 9 - p * 5),
+                            i % 2 ? "#4cd97b" : "#f0ffc8"
+                        );
+                    }
+                });
+            });
+            if (run !== generation) return;
+            if (hit === 0 && target.alive) {
+                await wait(90);
+                if (run !== generation) return;
+            }
+        }
     };
 
     // ===== Reset toàn bộ hoạt ảnh & lớp vẽ =====
