@@ -907,6 +907,38 @@
                 aria-hidden="true"
                 hidden
               />
+              <img
+                id="cragImageA"
+                class="character-image-overlay"
+                src="img/Dat_Crag/Crag_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="cragImageB"
+                class="character-image-overlay"
+                src="img/Dat_Crag/Crag_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="fernImageA"
+                class="character-image-overlay"
+                src="img/La_Fern/Fern_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="fernImageB"
+                class="character-image-overlay"
+                src="img/La_Fern/Fern_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
               <div id="kairoUltOverlay" class="kairo-ult-overlay" hidden>
                 <canvas
                   id="kairoUltCanvas"
@@ -1173,6 +1205,96 @@
           "................",
           "................",
         ],
+        pyra: [
+          "..##.######.##..",
+          ".###.######.###.",
+          ".##############.",
+          ".###AA####AA###.",
+          "..###EE##EE###..",
+          ".####AAAAAA####.",
+          "#####.####.#####",
+          "#####.####.#####",
+          ".###.######.###.",
+          "..##.######.##..",
+          "..##..####..##..",
+          ".##...####...##.",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        fern: [
+          "....##.##.##....",
+          "...##########...",
+          "..###AA##AA###..",
+          "..############..",
+          "...###EE##EE#...",
+          ".#####AAAA#####.",
+          "####..####..####",
+          "###..######..###",
+          "..##.######.##..",
+          "...##..##..##...",
+          "..##...##...##..",
+          "..##........##..",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        tide: [
+          "......####......",
+          "....########....",
+          "...##AA##AA##...",
+          "...##########...",
+          "...###EE##EE#...",
+          "..###AAAAAA###..",
+          "..##..####..##..",
+          ".###..####..###.",
+          "....########....",
+          "...###.##.###...",
+          "..##...##...##..",
+          ".##..........##.",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        crag: [
+          ".##############.",
+          "################",
+          "###AAA####AAA###",
+          "####EE####EE####",
+          "################",
+          "####AAAAAAAA####",
+          "###..######..###",
+          "###..######..###",
+          "####.######.####",
+          ".###.######.###.",
+          ".###..####..###.",
+          "..##..####..##..",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        terra: [
+          ".....######.....",
+          "...###AAAA###...",
+          "..##.######.##..",
+          "..###AA##AA###..",
+          "...###EE##EE#...",
+          "..###AAAAAA###..",
+          ".####.####.####.",
+          ".###..####..###.",
+          "...##########...",
+          "...###.##.###...",
+          "..##...##...##..",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
       };
       const ADV = {
         Fire: "Leaf",
@@ -1188,29 +1310,34 @@
       }
 
       // SkillRule:
-      // - snipe_back: Kairo ưu tiên bắn xuyên hàng sau (máu thấp nhất)
-      // - heal_lowest: Mina hồi máu đồng đội thấp % HP nhất
-      // - bastion_front: Rik tạo khiên (12% MaxHP, trần 50%) + đánh hàng trước
-      // - shock_back2: Sora đánh 2 mục tiêu hàng sau (hoặc còn sống), giảm ATK địch 1 lượt
-      // - cleave_execute: Vex đánh hàng trước, nếu hạ gục thì tràn sang hàng sau
-      // - heal_team: Lyra hồi máu cả đội còn sống (0.65 * ATK)
-      // - bastion_team: Bram tạo khiên cả hàng trước (+14% MaxHP của Bram, trần 50%), đánh theo 0.85*ATK + 0.35*shield
-      // - execute_lowest_hp: Nox khóa mục tiêu HP tuyệt đối thấp nhất (1.55); <40% HP nhân 1.25
-      // - burn_back_all: Zeph đánh toàn bộ hàng sau (0.95; hết sau mới đánh trước), 50% Đốt 2 lượt (0.35*ATK, có tính DEF)
-      // - double_pierce: Kor tự mất 10% HP hiện tại, đánh 2 nhịp cùng mục tiêu (0.85 + 0.95 bỏ qua 35% DEF)
-      // - twin_back: Sylva ưu tiên địch hàng sau có %HP thấp nhất, chém 2 nhịp (0.85*ATK); hạ gục hồi 15% MaxHP
+      // - snipe_back: Kairo ưu tiên bắn xuyên hàng sau (1.88, máu thấp nhất)
+      // - heal_lowest: Mina hồi máu đồng đội thấp % HP nhất (1.78×ATK)
+      // - bastion_front: Rik tạo khiên (+8% MaxHP, trần 30%) + đánh hàng trước (1.05)
+      // - shock_back2: Sora đánh 2 mục tiêu hàng sau (1.36, hoặc còn sống), giảm 20% ATK địch 1 lượt
+      // - cleave_execute: Vex đánh hàng trước (1.52, hút 26% sát thương), nếu hạ gục thì tràn sang hàng sau (0.85)
+      // - heal_team: Lyra hồi máu cả đội còn sống (0.70×ATK)
+      // - bastion_team: Bram tạo khiên cả hàng trước (+6% MaxHP của Bram, trần 30%), đánh theo 0.76×ATK + 0.15×khiên
+      // - execute_lowest_hp: Nox khóa mục tiêu HP tuyệt đối thấp nhất (1.56); <40% HP nhân 1.25
+      // - burn_back_all: Zeph đánh toàn bộ hàng sau (1.10; hết sau mới đánh trước), 65% Đốt 2 lượt (0.35×ATK, có tính DEF)
+      // - double_pierce: Kor tự mất 8% HP hiện tại, đánh 2 nhịp cùng mục tiêu (0.91 + 1.00 bỏ qua 40% DEF)
+      // - twin_back: Sylva ưu tiên địch hàng sau có %HP thấp nhất, chém 2 nhịp (1.05×ATK); hạ gục hồi 15% MaxHP
+      // - magma_counter: Pyra tạo khiên dung nham (+8% MaxHP, trần 30%), đánh hàng trước (1.15) + chắc chắn Đốt 2 lượt (0.35×ATK)
+      // - thorn_cleave: Fern đánh tối đa 2 mục tiêu hàng trước (1.02) + hồi 8% MaxHP bản thân
+      // - frost_lance: Tide phóng lao băng xuyên hàng sau %HP thấp (1.78); nếu mục tiêu đang bị Đốt/↓ATK nhân 1.25; giảm 20% ATK 1 lượt
+      // - quake_shatter: Crag đánh toàn bộ hàng trước (1.02), bỏ qua 30% DEF và giảm 20% ATK 1 lượt
+      // - stone_blessing: Terra tạo khiên đất (+5% MaxHP Terra, trần 30%) + hồi máu (0.58×ATK) cho 2 đồng đội thấp %HP nhất
       const ROSTER = [
         {
           id: "kairo",
           name: "Kairo",
           elem: "Fire",
           faction: "Academy",
-          hp: 950,
-          atk: 125,
-          def: 55,
-          spd: 108,
+          hp: 985,
+          atk: 133,
+          def: 60,
+          spd: 109,
           front: false,
-          mult: 1.75,
+          mult: 1.88,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1221,13 +1348,13 @@
           name: "Mina",
           elem: "Leaf",
           faction: "Academy",
-          hp: 1050,
-          atk: 90,
-          def: 65,
-          spd: 98,
+          hp: 1070,
+          atk: 97,
+          def: 69,
+          spd: 99,
           front: false,
           mult: 1.15,
-          heal: 1.35,
+          heal: 1.78,
           shieldPct: 0,
           leach: 0,
           skill: "heal_lowest",
@@ -1237,14 +1364,14 @@
           name: "Rik",
           elem: "Earth",
           faction: "Anomaly",
-          hp: 1500,
-          atk: 75,
-          def: 105,
+          hp: 1320,
+          atk: 77,
+          def: 83,
           spd: 80,
           front: true,
-          mult: 1.2,
+          mult: 1.05,
           heal: 0,
-          shieldPct: 0.12,
+          shieldPct: 0.09,
           leach: 0,
           skill: "bastion_front",
         },
@@ -1253,12 +1380,12 @@
           name: "Sora",
           elem: "Water",
           faction: "Under",
-          hp: 1000,
-          atk: 115,
-          def: 60,
-          spd: 104,
+          hp: 1060,
+          atk: 125,
+          def: 67,
+          spd: 105,
           front: false,
-          mult: 1.2,
+          mult: 1.38,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1269,15 +1396,15 @@
           name: "Vex",
           elem: "Fire",
           faction: "Under",
-          hp: 1200,
-          atk: 112,
+          hp: 1210,
+          atk: 116,
           def: 75,
-          spd: 94,
+          spd: 95,
           front: true,
-          mult: 1.5,
+          mult: 1.54,
           heal: 0,
           shieldPct: 0,
-          leach: 0.25,
+          leach: 0.26,
           skill: "cleave_execute",
         },
         {
@@ -1285,13 +1412,13 @@
           name: "Lyra",
           elem: "Water",
           faction: "Academy",
-          hp: 1020,
-          atk: 95,
+          hp: 1025,
+          atk: 96,
           def: 65,
           spd: 96,
           front: false,
           mult: 1.0,
-          heal: 0.65,
+          heal: 0.7,
           shieldPct: 0,
           leach: 0,
           skill: "heal_team",
@@ -1301,14 +1428,14 @@
           name: "Bram",
           elem: "Leaf",
           faction: "Anomaly",
-          hp: 1460,
-          atk: 75,
-          def: 100,
-          spd: 82,
+          hp: 1230,
+          atk: 69,
+          def: 77,
+          spd: 80,
           front: true,
-          mult: 0.85,
+          mult: 0.76,
           heal: 0,
-          shieldPct: 0.14,
+          shieldPct: 0.06,
           leach: 0,
           skill: "bastion_team",
         },
@@ -1317,12 +1444,12 @@
           name: "Nox",
           elem: "Earth",
           faction: "Under",
-          hp: 960,
-          atk: 120,
-          def: 58,
-          spd: 112,
+          hp: 950,
+          atk: 119,
+          def: 57,
+          spd: 111,
           front: false,
-          mult: 1.55,
+          mult: 1.56,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1333,12 +1460,12 @@
           name: "Zeph",
           elem: "Fire",
           faction: "Academy",
-          hp: 1000,
-          atk: 112,
-          def: 60,
+          hp: 1025,
+          atk: 121,
+          def: 62,
           spd: 100,
           front: false,
-          mult: 0.95,
+          mult: 1.1,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1349,12 +1476,12 @@
           name: "Kor",
           elem: "Water",
           faction: "Anomaly",
-          hp: 1220,
-          atk: 105,
-          def: 72,
-          spd: 90,
+          hp: 1260,
+          atk: 117,
+          def: 76,
+          spd: 92,
           front: true,
-          mult: 0.85,
+          mult: 0.95,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1365,16 +1492,96 @@
           name: "Sylva",
           elem: "Leaf",
           faction: "Under",
-          hp: 940,
-          atk: 122,
-          def: 56,
-          spd: 106,
+          hp: 990,
+          atk: 131,
+          def: 60,
+          spd: 108,
           front: false,
-          mult: 0.85,
+          mult: 1.02,
           heal: 0,
           shieldPct: 0,
           leach: 0,
           skill: "twin_back",
+        },
+        {
+          id: "pyra",
+          name: "Pyra",
+          elem: "Fire",
+          faction: "Anomaly",
+          hp: 1260,
+          atk: 82,
+          def: 78,
+          spd: 84,
+          front: true,
+          mult: 1.15,
+          heal: 0,
+          shieldPct: 0.08,
+          leach: 0,
+          skill: "magma_counter",
+        },
+        {
+          id: "fern",
+          name: "Fern",
+          elem: "Leaf",
+          faction: "Academy",
+          hp: 1165,
+          atk: 104,
+          def: 70,
+          spd: 93,
+          front: true,
+          mult: 1.02,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0,
+          skill: "thorn_cleave",
+        },
+        {
+          id: "tide",
+          name: "Tide",
+          elem: "Water",
+          faction: "Under",
+          hp: 1005,
+          atk: 128,
+          def: 62,
+          spd: 111,
+          front: false,
+          mult: 1.78,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0,
+          skill: "frost_lance",
+        },
+        {
+          id: "crag",
+          name: "Crag",
+          elem: "Earth",
+          faction: "Academy",
+          hp: 1230,
+          atk: 105,
+          def: 77,
+          spd: 88,
+          front: true,
+          mult: 1.02,
+          heal: 0,
+          shieldPct: 0,
+          leach: 0,
+          skill: "quake_shatter",
+        },
+        {
+          id: "terra",
+          name: "Terra",
+          elem: "Earth",
+          faction: "Anomaly",
+          hp: 1015,
+          atk: 91,
+          def: 65,
+          spd: 97,
+          front: false,
+          mult: 1.0,
+          heal: 0.58,
+          shieldPct: 0.05,
+          leach: 0,
+          skill: "stone_blessing",
         },
       ];
       const HERO_PORTRAITS = {
@@ -1389,6 +1596,8 @@
         zeph: "img/Lua_Zeph/Zeph_idle.gif",
         kor: "img/Nuoc_Kor/Kor_idle.gif",
         sylva: "img/La_Sylva/nv.png",
+        crag: "img/Dat_Crag/Crag_idle.gif",
+        fern: "img/La_Fern/Fern_idle.gif",
       };
       const HERO_FACES = {
         kairo: "img/Lua_Kairo/Kairo_face.png",
@@ -1402,6 +1611,8 @@
         zeph: "img/Lua_Zeph/Zeph_face.png",
         kor: "img/Nuoc_Kor/Kor_face.png",
         sylva: "img/La_Sylva/Sylva_face.png",
+        crag: "img/Dat_Crag/Crag_face.png",
+        fern: "img/La_Fern/Fern_face.png",
       };
 
       function makeTeam(side, ids = null) {
@@ -1678,13 +1889,13 @@
               }
               const gain = Math.round(u.maxHp * u.shieldPct);
               for (const a of shieldTargets) {
-                const cap = Math.round(a.maxHp * 0.5);
+                const cap = Math.round(a.maxHp * 0.3);
                 const before = a.shield;
                 a.shield = Math.min(cap, a.shield + gain);
                 const gained = a.shield - before;
                 showFloatingNumber(a, gained, "shield");
               }
-              const bonus = Math.round(0.35 * u.shield);
+              const bonus = Math.round(0.15 * u.shield);
               const dmg = dealDmg(u, target, u.mult, "ultDamage", {
                 flatBonus: bonus,
               });
@@ -1737,7 +1948,7 @@
               for (const t of targets) {
                 const dmg = dealDmg(u, t, u.mult, "ultDamage");
                 let burned = false;
-                if (t.alive && Math.random() < 0.5) {
+                if (t.alive && Math.random() < 0.65) {
                   t.burnTurns = 2;
                   t.burnAtk = burnAtk;
                   t.burnElem = u.elem;
@@ -1757,7 +1968,7 @@
               const target = pickFrontOrAny(enemies, u.side);
               if (!target) break;
               const resolveKor = () => {
-                const cost = Math.min(u.hp - 1, Math.round(u.hp * 0.1));
+                const cost = Math.min(u.hp - 1, Math.round(u.hp * 0.08));
                 if (cost > 0) {
                   u.hp -= cost;
                   showFloatingNumber(u, cost, "damage");
@@ -1765,10 +1976,10 @@
                 const dmg1 = dealDmg(u, target, u.mult, "ultDamage");
                 let logMsg = `[T${turn}] ${u.name} ULT (-${cost} HP) -> ${target.name}: -${dmg1} HP`;
                 if (target.alive) {
-                  const dmg2 = dealDmg(u, target, 0.95, "ultDamage", {
-                    defIgnore: 0.35,
+                  const dmg2 = dealDmg(u, target, 1.0, "ultDamage", {
+                    defIgnore: 0.4,
                   });
-                  logMsg += ` + nhịp 2 -${dmg2} HP (bỏ qua 35% DEF)`;
+                  logMsg += ` + nhịp 2 -${dmg2} HP (bỏ qua 40% DEF)`;
                 }
                 log(logMsg);
               };
@@ -1863,6 +2074,149 @@
               continue;
             }
 
+            if (isUlt && u.skill === "magma_counter") {
+              const target = pickFrontOrAny(enemies, u.side);
+              if (!target) break;
+              if (window.playPyraUlt) {
+                await window.playPyraUlt(u, target);
+                if (runId !== battleRunId) return;
+              }
+              const gain = Math.round(u.maxHp * u.shieldPct);
+              const before = u.shield;
+              u.shield = Math.min(Math.round(u.maxHp * 0.3), u.shield + gain);
+              showFloatingNumber(u, u.shield - before, "shield");
+              const dmg = dealDmg(u, target, u.mult, "ultDamage");
+              if (target.alive) {
+                target.burnTurns = 2;
+                target.burnAtk = effectiveAtk(u);
+                target.burnElem = u.elem;
+              }
+              log(
+                `[T${turn}] ${u.name} ULT (+${u.shield - before} khiên) -> ${target.name}: -${dmg} HP (Đốt 2 lượt)`,
+              );
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "thorn_cleave") {
+              const front = enemies.filter((e) => e.alive && e.front);
+              const targets = (
+                front.length ? front : enemies.filter((e) => e.alive)
+              ).slice(0, 2);
+              if (!targets.length) break;
+              if (window.playFernUlt) {
+                await window.playFernUlt(u, targets);
+                if (runId !== battleRunId) return;
+              }
+              const healed = Math.min(
+                Math.round(u.maxHp * 0.08),
+                u.maxHp - u.hp,
+              );
+              u.hp += healed;
+              showFloatingNumber(u, healed, "heal");
+              for (const t of targets) {
+                if (!t.alive) continue;
+                const dmg = dealDmg(u, t, u.mult, "ultDamage");
+                log(
+                  `[T${turn}] ${u.name} ULT (+${healed} HP) -> ${t.name}: -${dmg} HP`,
+                );
+              }
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "frost_lance") {
+              const target = pickBackLowest(enemies, u.side);
+              if (!target) break;
+              const combo = target.burnTurns > 0 || target.atkDebuffTurns > 0;
+              const resolveTide = () => {
+                const dmg = dealDmg(
+                  u,
+                  target,
+                  combo ? u.mult * 1.25 : u.mult,
+                  "ultDamage",
+                );
+                if (target.alive) target.atkDebuffTurns = 1;
+                log(
+                  `[T${turn}] ${u.name} ULT${combo ? " (CỘNG HƯỞNG)" : ""} -> ${target.name}: -${dmg} HP (↓ATK)`,
+                );
+              };
+              if (window.playTideUlt) {
+                await window.playTideUlt(u, target, () => {
+                  resolveTide();
+                  draw();
+                });
+                if (runId !== battleRunId) return;
+              } else {
+                resolveTide();
+              }
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "quake_shatter") {
+              const front = enemies.filter((e) => e.alive && e.front);
+              const targets = front.length
+                ? front
+                : enemies.filter((e) => e.alive);
+              if (!targets.length) break;
+              if (window.playCragUlt) {
+                await window.playCragUlt(u, targets);
+                if (runId !== battleRunId) return;
+              }
+              for (const t of targets) {
+                if (!t.alive) continue;
+                const dmg = dealDmg(u, t, u.mult, "ultDamage", {
+                  defIgnore: 0.3,
+                });
+                if (t.alive) t.atkDebuffTurns = 1;
+                log(
+                  `[T${turn}] ${u.name} ULT -> ${t.name}: -${dmg} HP (xuyên 30% DEF, ↓ATK)`,
+                );
+              }
+              draw();
+              await battleWait(120);
+              if (runId !== battleRunId) return;
+              continue;
+            }
+
+            if (isUlt && u.skill === "stone_blessing") {
+              const targets = allies
+                .filter((a) => a.alive)
+                .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)
+                .slice(0, 2);
+              if (targets.length) {
+                if (window.playTerraUlt) {
+                  await window.playTerraUlt(u, targets);
+                  if (runId !== battleRunId) return;
+                }
+                const shieldGain = Math.round(u.maxHp * u.shieldPct);
+                const healAmt = Math.round(effectiveAtk(u) * u.heal);
+                for (const a of targets) {
+                  const cap = Math.round(a.maxHp * 0.3);
+                  const before = a.shield;
+                  a.shield = Math.min(cap, a.shield + shieldGain);
+                  showFloatingNumber(a, a.shield - before, "shield");
+                  const healed = Math.min(healAmt, a.maxHp - a.hp);
+                  a.hp += healed;
+                  showFloatingNumber(a, healed, "heal");
+                }
+                log(
+                  `[T${turn}] ${u.name} ULT -> khiên (+${shieldGain}) & hồi (+${healAmt} HP) cho ${targets.map((a) => a.name).join(", ")}`,
+                );
+                draw();
+                await battleWait(120);
+                if (runId !== battleRunId) return;
+                continue;
+              }
+            }
+
             if (isUlt && u.skill === "bastion_front") {
               const target = pickFrontOrAny(enemies, u.side);
               if (!target) break;
@@ -1872,7 +2226,7 @@
               }
               const gain = Math.round(u.maxHp * u.shieldPct);
               const shieldBefore = u.shield;
-              u.shield = Math.min(Math.round(u.maxHp * 0.5), u.shield + gain);
+              u.shield = Math.min(Math.round(u.maxHp * 0.3), u.shield + gain);
               const shieldGained = u.shield - shieldBefore;
               showFloatingNumber(u, shieldGained, "shield");
               const dmg = dealDmg(u, target, u.mult);
@@ -1967,6 +2321,21 @@
                 if (runId !== battleRunId) return;
               } else if (u.id === "kor" && !isUlt && window.playKorAttack) {
                 await window.playKorAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "pyra" && !isUlt && window.playPyraAttack) {
+                await window.playPyraAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "fern" && !isUlt && window.playFernAttack) {
+                await window.playFernAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "tide" && !isUlt && window.playTideAttack) {
+                await window.playTideAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "crag" && !isUlt && window.playCragAttack) {
+                await window.playCragAttack(u, target);
+                if (runId !== battleRunId) return;
+              } else if (u.id === "terra" && !isUlt && window.playTerraAttack) {
+                await window.playTerraAttack(u, target);
                 if (runId !== battleRunId) return;
               }
               if (!resolvedAtImpact) resolveAttack();
@@ -2387,7 +2756,7 @@
         ctx.fillRect(
           x,
           y + 75,
-          56 * Math.min(1, u.shield / (u.maxHp * 0.5)),
+          56 * Math.min(1, u.shield / (u.maxHp * 0.3)),
           4,
         );
 
@@ -2540,54 +2909,65 @@
 
         const portraitSlot = document.createElement("div");
         portraitSlot.className = "turn-order-portrait";
-        const face = document.createElement("img");
-        face.src = HERO_FACES[unit.id] || HERO_PORTRAITS[unit.id];
-        face.alt = "";
-        face.draggable = false;
-        portraitSlot.append(face);
+        const faceSrc = HERO_FACES[unit.id] || HERO_PORTRAITS[unit.id];
+        if (faceSrc) {
+          const face = document.createElement("img");
+          face.src = faceSrc;
+          face.alt = "";
+          face.draggable = false;
+          portraitSlot.append(face);
+        } else {
+          const canvasFace = createPixelPortraitCanvas(unit, 28);
+          canvasFace.style.width = "100%";
+          canvasFace.style.height = "100%";
+          portraitSlot.append(canvasFace);
+        }
         card.append(portraitSlot);
         return card;
       }
 
+      function createPixelPortraitCanvas(hero, size = 48) {
+        const fallback = document.createElement("canvas");
+        fallback.className = "hero-portrait";
+        fallback.width = size;
+        fallback.height = size;
+        fallback.setAttribute("aria-hidden", "true");
+        const portraitContext = fallback.getContext("2d");
+        const grid = SPRITES[hero.id] || SPRITES.kairo;
+        const scale = Math.max(1, Math.floor(size / 16));
+        const offsetX = Math.floor((size - grid[0].length * scale) / 2);
+        const offsetY = Math.floor((size - grid.length * scale) / 2);
+        for (let rowIndex = 0; rowIndex < grid.length; rowIndex++) {
+          for (let column = 0; column < grid[rowIndex].length; column++) {
+            const pixel = grid[rowIndex][column];
+            if (pixel === ".") continue;
+            portraitContext.fillStyle =
+              pixel === "A"
+                ? ACCENT_COLOR[hero.elem]
+                : pixel === "E"
+                  ? "#0b0e14"
+                  : ELEM_COLOR[hero.elem];
+            portraitContext.fillRect(
+              offsetX + column * scale,
+              offsetY + rowIndex * scale,
+              scale,
+              scale,
+            );
+          }
+        }
+        return fallback;
+      }
+
       function createHeroPortrait(hero) {
+        if (!HERO_PORTRAITS[hero.id]) {
+          return createPixelPortraitCanvas(hero, 48);
+        }
         const portrait = document.createElement("img");
         portrait.className = "hero-portrait";
         portrait.alt = "";
         portrait.draggable = false;
         portrait.onerror = () => {
-          const fallback = document.createElement("canvas");
-          fallback.className = portrait.className;
-          fallback.width = 48;
-          fallback.height = 48;
-          fallback.setAttribute("aria-hidden", "true");
-          const portraitContext = fallback.getContext("2d");
-          const grid = SPRITES[hero.id] || SPRITES.kairo;
-          const scale = 3;
-          const offsetX = Math.floor(
-            (fallback.width - grid[0].length * scale) / 2,
-          );
-          const offsetY = Math.floor(
-            (fallback.height - grid.length * scale) / 2,
-          );
-          for (let rowIndex = 0; rowIndex < grid.length; rowIndex++) {
-            for (let column = 0; column < grid[rowIndex].length; column++) {
-              const pixel = grid[rowIndex][column];
-              if (pixel === ".") continue;
-              portraitContext.fillStyle =
-                pixel === "A"
-                  ? ACCENT_COLOR[hero.elem]
-                  : pixel === "E"
-                    ? "#0b0e14"
-                    : ELEM_COLOR[hero.elem];
-              portraitContext.fillRect(
-                offsetX + column * scale,
-                offsetY + rowIndex * scale,
-                scale,
-                scale,
-              );
-            }
-          }
-          portrait.replaceWith(fallback);
+          portrait.replaceWith(createPixelPortraitCanvas(hero, 48));
         };
         portrait.src = HERO_PORTRAITS[hero.id];
         return portrait;
@@ -2985,25 +3365,40 @@
         zeph: "Controller",
         kor: "Bruiser",
         sylva: "Assassin",
+        pyra: "Tank",
+        fern: "Bruiser",
+        tide: "Carry",
+        crag: "Bruiser",
+        terra: "Healer",
       };
       const SKILL_LABEL = {
-        snipe_back: "ULT: Đơn xuyên hàng sau (1.75, ưu tiên %HP thấp)",
-        heal_lowest: "ULT: Hồi 1 đồng đội %HP thấp (1.35×ATK)",
-        bastion_front: "ULT: Khiên (+12% MaxHP, trần 50%) + đánh (1.20)",
-        shock_back2: "ULT: Tối đa 2 mục tiêu (ưu tiên sau) + giảm 20% ATK",
+        snipe_back: "ULT: Đơn xuyên hàng sau (1.88, ưu tiên %HP thấp)",
+        heal_lowest: "ULT: Hồi 1 đồng đội %HP thấp (1.78×ATK)",
+        bastion_front: "ULT: Khiên (+8% MaxHP, trần 30%) + đánh (1.05)",
+        shock_back2: "ULT: Tối đa 2 mục tiêu (1.36, ưu tiên sau) + giảm 20% ATK",
         cleave_execute:
-          "ULT: Đánh (1.50×ATK, hút 25% sát thương); hạ gục tràn sau (0.85)",
-        heal_team: "ULT: Hồi cả đội còn sống (0.65×ATK/tướng)",
+          "ULT: Đánh (1.52×ATK, hút 26% sát thương); hạ gục tràn sau (0.85)",
+        heal_team: "ULT: Hồi cả đội còn sống (0.70×ATK/tướng)",
         bastion_team:
-          "ULT: Khiên cả hàng trước (+14% MaxHP Bram, trần 50%) + đánh (0.85×ATK + 0.35×khiên)",
+          "ULT: Khiên cả hàng trước (+6% MaxHP Bram, trần 30%) + đánh (0.76×ATK + 0.15×khiên)",
         execute_lowest_hp:
-          "ULT: Khóa mục tiêu HP thấp nhất (1.55); <40% HP nhân 1.25",
+          "ULT: Khóa mục tiêu HP thấp nhất (1.56); <40% HP nhân 1.25",
         burn_back_all:
-          "ULT: Toàn bộ hàng sau (0.95); 50% Đốt 2 lượt (0.35×ATK, tính DEF)",
+          "ULT: Toàn bộ hàng sau (1.10); 65% Đốt 2 lượt (0.35×ATK, tính DEF)",
         double_pierce:
-          "ULT: Mất 10% HP hiện tại, đánh 2 nhịp (0.85 + 0.95 bỏ qua 35% DEF)",
+          "ULT: Mất 8% HP hiện tại, đánh 2 nhịp (0.91 + 1.00 bỏ qua 40% DEF)",
         twin_back:
-          "ULT: Ưu tiên hàng sau %HP thấp nhất, chém 2 nhịp (0.85×ATK/nhịp); hạ gục hồi 15% MaxHP",
+          "ULT: Ưu tiên hàng sau %HP thấp nhất, chém 2 nhịp (1.05×ATK/nhịp); hạ gục hồi 15% MaxHP",
+        magma_counter:
+          "ULT: Khiên dung nham (+8% MaxHP, trần 30%) + đánh hàng trước (1.15) & chắc chắn Đốt 2 lượt",
+        thorn_cleave:
+          "ULT: Đánh tối đa 2 mục tiêu hàng trước (1.02) + hồi 8% MaxHP bản thân",
+        frost_lance:
+          "ULT: Xuyên hàng sau %HP thấp (1.78); mục tiêu bị Đốt/↓ATK nhân 1.25; giảm 20% ATK",
+        quake_shatter:
+          "ULT: Toàn bộ hàng trước (1.02), bỏ qua 30% DEF & giảm 20% ATK",
+        stone_blessing:
+          "ULT: Khiên (+5% MaxHP Terra, trần 30%) & hồi (0.58×ATK) cho 2 đồng đội thấp %HP nhất",
       };
 
       const heroTooltip = document.getElementById("heroTooltip");
