@@ -383,6 +383,33 @@
             image-rendering: pixelated;
         }
 
+        .hero-chip-info {
+            display: grid;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .hero-chip-name {
+            font-weight: 700;
+        }
+
+        .hero-chip-icons {
+            display: flex;
+            gap: 4px;
+        }
+
+        .hero-trait-icon {
+            width: 17px;
+            height: 17px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            font-size: 10px;
+            line-height: 1;
+        }
+
         .hero-chip.selected {
             background: #1e2d4a;
             border-color: #60a5fa;
@@ -1532,29 +1559,22 @@
         }
 
         function drawUnit(u, x, y) {
-            ctx.fillStyle = "#111722";
-            ctx.fillRect(x, y, 56, 56);
             drawSprite(u, x, y);
-            ctx.fillStyle = FACTION_COLOR[u.faction] || "#8f9bb3";
-            ctx.fillRect(x + 4, y + 51, 48, 3);
-            ctx.strokeStyle = u.side === "A" ? "#ffffff" : "#ffd166";
-            ctx.lineWidth = 2;
-            ctx.strokeRect(x, y, 56, 56);
 
             ctx.fillStyle = "#111";
-            ctx.fillRect(x, y + 59, 56, 6);
+            ctx.fillRect(x, y + 67, 56, 6);
             ctx.fillStyle = "#4cd97b";
-            ctx.fillRect(x, y + 59, 56 * (u.hp / u.maxHp), 6);
+            ctx.fillRect(x, y + 67, 56 * (u.hp / u.maxHp), 6);
 
             ctx.fillStyle = "#111";
-            ctx.fillRect(x, y + 67, 56, 4);
+            ctx.fillRect(x, y + 75, 56, 4);
             ctx.fillStyle = "#7dd3fc";
-            ctx.fillRect(x, y + 67, 56 * Math.min(1, u.shield / (u.maxHp * 0.5)), 4);
+            ctx.fillRect(x, y + 75, 56 * Math.min(1, u.shield / (u.maxHp * 0.5)), 4);
 
             ctx.fillStyle = "#111";
-            ctx.fillRect(x, y + 74, 56, 4);
+            ctx.fillRect(x, y + 82, 56, 4);
             ctx.fillStyle = "#c084fc";
-            ctx.fillRect(x, y + 74, 56 * (u.energy / 100), 4);
+            ctx.fillRect(x, y + 82, 56 * (u.energy / 100), 4);
 
             ctx.fillStyle = "#fff";
             ctx.font = "bold 12px monospace";
@@ -1639,9 +1659,36 @@
                 btn.type = "button";
                 btn.className = "hero-chip" + (isSelected ? " selected" : "");
                 btn.setAttribute("aria-pressed", String(isSelected));
+                btn.title = `${FACTION_LABEL[r.faction] || r.faction} · ${ELEM_LABEL[r.elem] || r.elem}`;
                 const name = document.createElement("span");
+                name.className = "hero-chip-name";
                 name.textContent = r.name;
-                btn.append(createHeroPortrait(r), name);
+                const info = document.createElement("span");
+                info.className = "hero-chip-info";
+                const icons = document.createElement("span");
+                icons.className = "hero-chip-icons";
+                [
+                    {
+                        icon: ELEM_ICON[r.elem] || "•",
+                        label: ELEM_LABEL[r.elem] || r.elem,
+                        color: ELEM_COLOR[r.elem] || "#8f9bb3"
+                    },
+                    {
+                        icon: FACTION_ICON[r.faction] || "•",
+                        label: FACTION_LABEL[r.faction] || r.faction,
+                        color: FACTION_COLOR[r.faction] || "#8f9bb3"
+                    }
+                ].forEach(trait => {
+                    const badge = document.createElement("span");
+                    badge.className = "hero-trait-icon";
+                    badge.textContent = trait.icon;
+                    badge.title = trait.label;
+                    badge.setAttribute("aria-label", trait.label);
+                    badge.style.color = trait.color;
+                    icons.appendChild(badge);
+                });
+                info.append(name, icons);
+                btn.append(createHeroPortrait(r), info);
 
                 const ultCoefficient = r.heal > 0
                     ? `Hồi: ${r.heal}×ATK`
@@ -1737,19 +1784,6 @@
             ctx.fillText("ĐỘI B", ARENA_CENTER_X + (LANE_BACK_OFFSET + LANE_FRONT_OFFSET) / 2, 20);
 
             // Chỉ vẽ đúng 5 ô vị trí cố định cho mỗi đội (hàng trước 2 ô, hàng sau 3 ô)
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
-            ctx.lineWidth = 1;
-            ["A", "B"].forEach(side => {
-                ACTIVE_SLOTS.forEach(pos => {
-                    const front = pos < 5;
-                    const sx = side === "A"
-                        ? (front ? ARENA_CENTER_X - LANE_FRONT_OFFSET - 28 : ARENA_CENTER_X - LANE_BACK_OFFSET - 28)
-                        : (front ? ARENA_CENTER_X + LANE_FRONT_OFFSET - 28 : ARENA_CENTER_X + LANE_BACK_OFFSET - 28);
-                    const sy = UNIT_ROW_START + ((pos % 5) - 1) * UNIT_ROW_GAP + (front ? FRONT_ROW_OFFSET : 0);
-                    ctx.strokeRect(sx, sy, 56, 56);
-                });
-            });
-
             ctx.fillStyle = "#2e374a";
             ctx.beginPath();
             ctx.arc(ARENA_CENTER_X, canvas.height / 2, 42, 0, Math.PI * 2);
@@ -1763,6 +1797,24 @@
             ctx.textAlign = "left";
             ctx.textBaseline = "alphabetic";
 
+            ["A", "B"].forEach(side => {
+                const team = side === "A" ? teamA : teamB;
+                ACTIVE_SLOTS.forEach(pos => {
+                    const front = pos < 5;
+                    const sx = side === "A"
+                        ? (front ? ARENA_CENTER_X - LANE_FRONT_OFFSET - 28 : ARENA_CENTER_X - LANE_BACK_OFFSET - 28)
+                        : (front ? ARENA_CENTER_X + LANE_FRONT_OFFSET - 28 : ARENA_CENTER_X + LANE_BACK_OFFSET - 28);
+                    const sy = UNIT_ROW_START + ((pos % 5) - 1) * UNIT_ROW_GAP + (front ? FRONT_ROW_OFFSET : 0);
+                    const occupant = team.find(unit => unit.position === pos);
+                    ctx.beginPath();
+                    ctx.ellipse(sx + 28, sy + 55, 30, 10, 0, 0, Math.PI * 2);
+                    ctx.strokeStyle = occupant
+                        ? ELEM_COLOR[occupant.elem]
+                        : "rgba(255, 255, 255, 0.75)";
+                    ctx.lineWidth = occupant ? 3 : 2;
+                    ctx.stroke();
+                });
+            });
             teamA.forEach(u => drawUnit(u, unitX(u), unitY(u)));
             teamB.forEach(u => drawUnit(u, unitX(u), unitY(u)));
             drawFloatingNumbers();
@@ -1884,6 +1936,8 @@
         };
 
         const heroTooltip = document.getElementById("heroTooltip");
+        const ELEM_ICON = { Fire: "🔥", Leaf: "🍃", Earth: "⛰", Water: "💧" };
+        const FACTION_ICON = { Academy: "✦", Under: "☾", Anomaly: "◇" };
         function hideHeroTooltip() {
             heroTooltip.hidden = true;
         }
