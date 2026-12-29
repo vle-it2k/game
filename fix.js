@@ -26,7 +26,10 @@
         kor:   [199, 365],
         sylva: [199, 365],
         crag:  [199, 365],
-        fern:  [199, 365]
+        fern:  [199, 365],
+        pyra:  [199, 365],
+        tide:  [199, 365],
+        terra: [199, 365]
     };
 
     const CHAR_IMAGES = {
@@ -133,6 +136,30 @@
             ult:  "img/La_Fern/Fern_idle.gif",
             atkSheet: null,
             sheet:    null
+        },
+        pyra: {
+            A: document.getElementById("pyraImageA"), B: document.getElementById("pyraImageB"),
+            idle: "img/Lua_Pyra/Pyra_idle.gif",
+            atk:  "img/Lua_Pyra/Pyra_attack.gif",
+            ult:  "img/Lua_Pyra/Pyra_ult.gif",
+            atkSheet: "img/Lua_Pyra/Pyra_attack_spritesheet_560x400.png",
+            sheet:    "img/Lua_Pyra/Pyra_ult_spritesheet_560x400.png"
+        },
+        tide: {
+            A: document.getElementById("tideImageA"), B: document.getElementById("tideImageB"),
+            idle: "img/Nuoc_Tide/Tide_idle.gif",
+            atk:  "img/Nuoc_Tide/Tide_attack.gif",
+            ult:  "img/Nuoc_Tide/Tide_ult.gif",
+            atkSheet: "img/Nuoc_Tide/Tide_attack_spritesheet_560x400.png",
+            sheet:    "img/Nuoc_Tide/Tide_ult_spritesheet_560x400.png"
+        },
+        terra: {
+            A: document.getElementById("terraImageA"), B: document.getElementById("terraImageB"),
+            idle: "img/Dat_Terra/Terra_idle.gif",
+            atk:  "img/Dat_Terra/Terra_attack.gif",
+            ult:  "img/Dat_Terra/Terra_ult.gif",
+            atkSheet: "img/Dat_Terra/Terra_attack_spritesheet_560x400.png",
+            sheet:    "img/Dat_Terra/Terra_ult_spritesheet_560x400.png"
         }
     };
 

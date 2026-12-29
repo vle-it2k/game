@@ -939,6 +939,54 @@
                 aria-hidden="true"
                 hidden
               />
+              <img
+                id="pyraImageA"
+                class="character-image-overlay"
+                src="img/Lua_Pyra/Pyra_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="pyraImageB"
+                class="character-image-overlay"
+                src="img/Lua_Pyra/Pyra_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="tideImageA"
+                class="character-image-overlay"
+                src="img/Nuoc_Tide/Tide_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="tideImageB"
+                class="character-image-overlay"
+                src="img/Nuoc_Tide/Tide_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="terraImageA"
+                class="character-image-overlay"
+                src="img/Dat_Terra/Terra_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                id="terraImageB"
+                class="character-image-overlay"
+                src="img/Dat_Terra/Terra_idle.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
               <div id="kairoUltOverlay" class="kairo-ult-overlay" hidden>
                 <canvas
                   id="kairoUltCanvas"
@@ -1598,6 +1646,9 @@
         sylva: "img/La_Sylva/nv.png",
         crag: "img/Dat_Crag/Crag_idle.gif",
         fern: "img/La_Fern/Fern_idle.gif",
+        pyra: "img/Lua_Pyra/Pyra_idle.gif",
+        tide: "img/Nuoc_Tide/Tide_idle.gif",
+        terra: "img/Dat_Terra/Terra_idle.gif",
       };
       const HERO_FACES = {
         kairo: "img/Lua_Kairo/Kairo_face.png",
@@ -1613,6 +1664,9 @@
         sylva: "img/La_Sylva/Sylva_face.png",
         crag: "img/Dat_Crag/Crag_face.png",
         fern: "img/La_Fern/Fern_face.png",
+        pyra: "img/Lua_Pyra/Pyra_face.png",
+        tide: "img/Nuoc_Tide/Tide_face.png",
+        terra: "img/Dat_Terra/Terra_face.png",
       };
 
       function makeTeam(side, ids = null) {
@@ -3095,22 +3149,36 @@
         });
       }
 
+      const ARENA_BG = new Image();
+      let arenaBgReady = false;
+      ARENA_BG.onload = () => {
+        arenaBgReady = true;
+        if (typeof draw === "function") draw();
+      };
+      ARENA_BG.src = "img/bg_steppe.png";
+
       function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#111722";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.strokeStyle = "#222b3d";
-        ctx.lineWidth = 1;
-        for (let x = 20; x < canvas.width; x += 40) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, canvas.height);
-          ctx.stroke();
+        if (arenaBgReady && ARENA_BG.naturalWidth > 0) {
+          ctx.drawImage(ARENA_BG, 0, 0, canvas.width, canvas.height);
+          // Phủ nhẹ lớp tối dịu để nhân vật, thanh máu và hiệu ứng chiêu rõ nét hơn
+          ctx.fillStyle = "rgba(10, 18, 12, 0.22)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+          ctx.fillStyle = "#111722";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.strokeStyle = "#222b3d";
+          ctx.lineWidth = 1;
+          for (let x = 20; x < canvas.width; x += 40) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+          }
         }
 
         // Vạch giữa sân cân đối hai bên Đội A / Đội B
-        ctx.strokeStyle = "#313d57";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
         ctx.lineWidth = 2;
         ctx.setLineDash([8, 8]);
         ctx.beginPath();
@@ -3120,19 +3188,31 @@
         ctx.setLineDash([]);
 
         // Khung nhẹ đánh dấu 2 khu vực đội
-        ctx.fillStyle = "rgba(96, 165, 250, 0.04)";
+        ctx.fillStyle = "rgba(96, 165, 250, 0.08)";
         ctx.fillRect(88, 36, 236, canvas.height - 52);
-        ctx.fillStyle = "rgba(255, 209, 102, 0.04)";
+        ctx.fillStyle = "rgba(255, 209, 102, 0.08)";
         ctx.fillRect(canvas.width - 88 - 236, 36, 236, canvas.height - 52);
 
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = "#edf3ff";
         ctx.font = "bold 13px monospace";
+        ctx.fillStyle = "rgba(10, 18, 12, 0.55)";
+        ctx.fillText(
+          "ĐỘI A",
+          ARENA_CENTER_X - (LANE_BACK_OFFSET + LANE_FRONT_OFFSET) / 2 + 1,
+          21,
+        );
+        ctx.fillStyle = "#edf3ff";
         ctx.fillText(
           "ĐỘI A",
           ARENA_CENTER_X - (LANE_BACK_OFFSET + LANE_FRONT_OFFSET) / 2,
           20,
+        );
+        ctx.fillStyle = "rgba(10, 18, 12, 0.55)";
+        ctx.fillText(
+          "ĐỘI B",
+          ARENA_CENTER_X + (LANE_BACK_OFFSET + LANE_FRONT_OFFSET) / 2 + 1,
+          21,
         );
         ctx.fillStyle = "#ffd166";
         ctx.fillText(
@@ -3142,14 +3222,14 @@
         );
 
         // Chỉ vẽ đúng 5 ô vị trí cố định cho mỗi đội (hàng trước 2 ô, hàng sau 3 ô)
-        ctx.fillStyle = "#2e374a";
+        ctx.fillStyle = "rgba(28, 38, 30, 0.72)";
         ctx.beginPath();
         ctx.arc(ARENA_CENTER_X, canvas.height / 2, 42, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#465470";
+        ctx.strokeStyle = "rgba(255, 245, 210, 0.6)";
         ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.fillStyle = "#c3ccda";
+        ctx.fillStyle = "#fff8dc";
         ctx.font = "bold 22px monospace";
         ctx.fillText("VS", ARENA_CENTER_X, canvas.height / 2 + 1);
         ctx.textAlign = "left";
