@@ -795,22 +795,22 @@
         // - bastion_front: Rik tạo khiên (12% MaxHP, trần 50%) + đánh hàng trước
         // - shock_back2: Sora đánh 2 mục tiêu hàng sau (hoặc còn sống), giảm ATK địch 1 lượt
         // - cleave_execute: Vex đánh hàng trước, nếu hạ gục thì tràn sang hàng sau
-        // - heal_team: Lyra hồi máu cả đội còn sống (0.36 * ATK)
-        // - bastion_team: Bram tạo khiên cả hàng trước (+8% MaxHP của Bram, trần 50%), đánh theo 0.80*ATK + 0.25*shield
-        // - execute_lowest_hp: Nox khóa mục tiêu HP tuyệt đối thấp nhất (1.50); <40% HP nhân 1.25
-        // - burn_back_all: Zeph đánh toàn bộ hàng sau (0.72; hết sau mới đánh trước), 50% Đốt 2 lượt (0.25*ATK, có tính DEF)
-        // - double_pierce: Kor tự mất 10% HP hiện tại, đánh 2 nhịp cùng mục tiêu (0.80 + 0.85 bỏ qua 35% DEF)
+        // - heal_team: Lyra hồi máu cả đội còn sống (0.65 * ATK)
+        // - bastion_team: Bram tạo khiên cả hàng trước (+14% MaxHP của Bram, trần 50%), đánh theo 0.85*ATK + 0.35*shield
+        // - execute_lowest_hp: Nox khóa mục tiêu HP tuyệt đối thấp nhất (1.55); <40% HP nhân 1.25
+        // - burn_back_all: Zeph đánh toàn bộ hàng sau (0.95; hết sau mới đánh trước), 50% Đốt 2 lượt (0.35*ATK, có tính DEF)
+        // - double_pierce: Kor tự mất 10% HP hiện tại, đánh 2 nhịp cùng mục tiêu (0.85 + 0.95 bỏ qua 35% DEF)
         const ROSTER = [
-            { id: "kairo", name: "Kairo", elem: "Fire",  faction: "Academy", hp: 950,  atk: 125, def: 55,  front: false, mult: 1.75, heal: 0,    shieldPct: 0,    leach: 0,    skill: "snipe_back" },
-            { id: "mina",  name: "Mina",  elem: "Leaf",  faction: "Academy", hp: 1050, atk: 90,  def: 65,  front: false, mult: 1.15, heal: 1.35, shieldPct: 0,    leach: 0,    skill: "heal_lowest" },
-            { id: "rik",   name: "Rik",   elem: "Earth", faction: "Anomaly", hp: 1500, atk: 75,  def: 105, front: true,  mult: 1.20, heal: 0,    shieldPct: 0.12, leach: 0,    skill: "bastion_front" },
-            { id: "sora",  name: "Sora",  elem: "Water", faction: "Under",   hp: 1000, atk: 115, def: 60,  front: false, mult: 1.20, heal: 0,    shieldPct: 0,    leach: 0,    skill: "shock_back2" },
-            { id: "vex",   name: "Vex",   elem: "Fire",  faction: "Under",   hp: 1200, atk: 112, def: 75,  front: true,  mult: 1.50, heal: 0,    shieldPct: 0,    leach: 0.25, skill: "cleave_execute" },
-            { id: "lyra",  name: "Lyra",  elem: "Water", faction: "Academy", hp: 1020, atk: 95,  def: 65,  front: false, mult: 1.00, heal: 0.36, shieldPct: 0,    leach: 0,    skill: "heal_team" },
-            { id: "bram",  name: "Bram",  elem: "Leaf",  faction: "Anomaly", hp: 1460, atk: 75,  def: 100, front: true,  mult: 0.80, heal: 0,    shieldPct: 0.08, leach: 0,    skill: "bastion_team" },
-            { id: "nox",   name: "Nox",   elem: "Earth", faction: "Under",   hp: 960,  atk: 120, def: 58,  front: false, mult: 1.50, heal: 0,    shieldPct: 0,    leach: 0,    skill: "execute_lowest_hp" },
-            { id: "zeph",  name: "Zeph",  elem: "Fire",  faction: "Academy", hp: 1000, atk: 112, def: 60,  front: false, mult: 0.72, heal: 0,    shieldPct: 0,    leach: 0,    skill: "burn_back_all" },
-            { id: "kor",   name: "Kor",   elem: "Water", faction: "Anomaly", hp: 1220, atk: 105, def: 72,  front: true,  mult: 0.80, heal: 0,    shieldPct: 0,    leach: 0,    skill: "double_pierce" }
+            { id: "kairo", name: "Kairo", elem: "Fire",  faction: "Academy", hp: 950,  atk: 125, def: 55,  spd: 108, front: false, mult: 1.75, heal: 0,    shieldPct: 0,    leach: 0,    skill: "snipe_back" },
+            { id: "mina",  name: "Mina",  elem: "Leaf",  faction: "Academy", hp: 1050, atk: 90,  def: 65,  spd: 98,  front: false, mult: 1.15, heal: 1.35, shieldPct: 0,    leach: 0,    skill: "heal_lowest" },
+            { id: "rik",   name: "Rik",   elem: "Earth", faction: "Anomaly", hp: 1500, atk: 75,  def: 105, spd: 80,  front: true,  mult: 1.20, heal: 0,    shieldPct: 0.12, leach: 0,    skill: "bastion_front" },
+            { id: "sora",  name: "Sora",  elem: "Water", faction: "Under",   hp: 1000, atk: 115, def: 60,  spd: 104, front: false, mult: 1.20, heal: 0,    shieldPct: 0,    leach: 0,    skill: "shock_back2" },
+            { id: "vex",   name: "Vex",   elem: "Fire",  faction: "Under",   hp: 1200, atk: 112, def: 75,  spd: 94,  front: true,  mult: 1.50, heal: 0,    shieldPct: 0,    leach: 0.25, skill: "cleave_execute" },
+            { id: "lyra",  name: "Lyra",  elem: "Water", faction: "Academy", hp: 1020, atk: 95,  def: 65,  spd: 96,  front: false, mult: 1.00, heal: 0.65, shieldPct: 0,    leach: 0,    skill: "heal_team" },
+            { id: "bram",  name: "Bram",  elem: "Leaf",  faction: "Anomaly", hp: 1460, atk: 75,  def: 100, spd: 82,  front: true,  mult: 0.85, heal: 0,    shieldPct: 0.14, leach: 0,    skill: "bastion_team" },
+            { id: "nox",   name: "Nox",   elem: "Earth", faction: "Under",   hp: 960,  atk: 120, def: 58,  spd: 112, front: false, mult: 1.55, heal: 0,    shieldPct: 0,    leach: 0,    skill: "execute_lowest_hp" },
+            { id: "zeph",  name: "Zeph",  elem: "Fire",  faction: "Academy", hp: 1000, atk: 112, def: 60,  spd: 100, front: false, mult: 0.95, heal: 0,    shieldPct: 0,    leach: 0,    skill: "burn_back_all" },
+            { id: "kor",   name: "Kor",   elem: "Water", faction: "Anomaly", hp: 1220, atk: 105, def: 72,  spd: 90,  front: true,  mult: 0.85, heal: 0,    shieldPct: 0,    leach: 0,    skill: "double_pierce" }
         ];
         const HERO_PORTRAITS = {
             kairo: "img/Lua_Kairo/Kairo_idle.gif",
@@ -879,6 +879,16 @@
             return makeTeam("A", ids);
         }
 
+        function createFreshTeam(previousTeam, side) {
+            const ids = previousTeam.map(unit => unit.id);
+            const freshTeam = side === "A" ? makeTeamA(ids) : makeTeam(side, ids);
+            return freshTeam.map((unit, index) => ({
+                ...unit,
+                position: previousTeam[index].position,
+                front: previousTeam[index].front
+            }));
+        }
+
         window.GAME_SPEED = 1;
         const battleWait = ms => new Promise(r => setTimeout(r, ms / (window.GAME_SPEED || 1)));
         let teamA = makeTeamA(["rik", "vex", "kairo", "mina", "sora"]);
@@ -938,6 +948,7 @@
             defUnit.hp = Math.max(0, defUnit.hp - dmg);
             defUnit.damageTaken += dmg;
             showFloatingNumber(defUnit, dmg, floatingType);
+            if ((dmg > 0 || absorbed > 0) && defUnit.hp > 0) window.playHitReaction?.(defUnit);
             if (defUnit.hp === 0) defUnit.alive = false;
             return dmg;
         }
@@ -951,11 +962,19 @@
         async function runBattle() {
             if (running) return;
             const runId = ++battleRunId;
+            teamA = createFreshTeam(teamA, "A");
+            teamB = createFreshTeam(teamB, "B");
             running = true;
+            document.getElementById("btnImport").disabled = true;
             document.getElementById("battleStatus").textContent = "Đang đấu";
             logEl.innerHTML = "";
+            draw();
 
-            const order = [...teamA, ...teamB];
+            const firstSide = Math.random() < 0.5 ? "A" : "B";
+            const order = [...teamA, ...teamB].sort((left, right) =>
+                right.spd - left.spd ||
+                (left.side === right.side ? 0 : left.side === firstSide ? -1 : 1)
+            );
             const maxTurns = 60; // Giữ nguyên 60 lượt để so sánh mức giảm thực tế
             let turn = 0;
 
@@ -966,7 +985,7 @@
                     if (!u.alive) continue;
                     if (u.burnTurns > 0) {
                         u.burnTurns--;
-                        const burnDmg = dealDmg(u, u, 0.25, "damage", {
+                        const burnDmg = dealDmg(u, u, 0.35, "damage", {
                             atkOverride: u.burnAtk,
                             elemOverride: u.burnElem
                         });
@@ -1028,7 +1047,7 @@
                             const gained = a.shield - before;
                             showFloatingNumber(a, gained, "shield");
                         }
-                        const bonus = Math.round(0.25 * u.shield);
+                        const bonus = Math.round(0.35 * u.shield);
                         const dmg = dealDmg(u, target, u.mult, "ultDamage", { flatBonus: bonus });
                         log(`[T${turn}] ${u.name} ULT (+${gain} khiên hàng trước) -> ${target.name}: -${dmg} HP`);
                         draw();
@@ -1096,7 +1115,7 @@
                             const dmg1 = dealDmg(u, target, u.mult, "ultDamage");
                             let logMsg = `[T${turn}] ${u.name} ULT (-${cost} HP) -> ${target.name}: -${dmg1} HP`;
                             if (target.alive) {
-                                const dmg2 = dealDmg(u, target, 0.85, "ultDamage", { defIgnore: 0.35 });
+                                const dmg2 = dealDmg(u, target, 0.95, "ultDamage", { defIgnore: 0.35 });
                                 logMsg += ` + nhịp 2 -${dmg2} HP (bỏ qua 35% DEF)`;
                             }
                             log(logMsg);
@@ -1268,6 +1287,7 @@
             log(`<b>Kết quả: ${resultText}</b>`);
             document.getElementById("battleStatus").textContent = resultText;
             running = false;
+            document.getElementById("btnImport").disabled = false;
         }
 
         const canvas = document.getElementById("game");
@@ -1928,11 +1948,11 @@
             bastion_front: "ULT: Khiên (+12% MaxHP, trần 50%) + đánh (1.20)",
             shock_back2: "ULT: Tối đa 2 mục tiêu (ưu tiên sau) + giảm 20% ATK",
             cleave_execute: "ULT: Đánh (1.50×ATK, hút 25% sát thương); hạ gục tràn sau (0.85)",
-            heal_team: "ULT: Hồi cả đội còn sống (0.36×ATK/tướng)",
-            bastion_team: "ULT: Khiên cả hàng trước (+8% MaxHP Bram, trần 50%) + đánh (0.80×ATK + 0.25×khiên)",
-            execute_lowest_hp: "ULT: Khóa mục tiêu HP thấp nhất (1.50); <40% HP nhân 1.25",
-            burn_back_all: "ULT: Toàn bộ hàng sau (0.72); 50% Đốt 2 lượt (0.25×ATK, tính DEF)",
-            double_pierce: "ULT: Mất 10% HP hiện tại, đánh 2 nhịp (0.80 + 0.85 bỏ qua 35% DEF)"
+            heal_team: "ULT: Hồi cả đội còn sống (0.65×ATK/tướng)",
+            bastion_team: "ULT: Khiên cả hàng trước (+14% MaxHP Bram, trần 50%) + đánh (0.85×ATK + 0.35×khiên)",
+            execute_lowest_hp: "ULT: Khóa mục tiêu HP thấp nhất (1.55); <40% HP nhân 1.25",
+            burn_back_all: "ULT: Toàn bộ hàng sau (0.95); 50% Đốt 2 lượt (0.35×ATK, tính DEF)",
+            double_pierce: "ULT: Mất 10% HP hiện tại, đánh 2 nhịp (0.85 + 0.95 bỏ qua 35% DEF)"
         };
 
         const heroTooltip = document.getElementById("heroTooltip");
@@ -1986,6 +2006,7 @@
                 `<div class="hero-tooltip-stat"><span>HP</span><strong>${hero.hp}</strong></div>` +
                 `<div class="hero-tooltip-stat"><span>ATK</span><strong>${hero.atk}</strong></div>` +
                 `<div class="hero-tooltip-stat"><span>DEF</span><strong>${hero.def}</strong></div>` +
+                `<div class="hero-tooltip-stat"><span>Tốc</span><strong>${hero.spd}</strong></div>` +
                 `</div>` +
                 `<div class="hero-tooltip-details">` +
                 `<div>Đòn thường: 1×ATK</div>` +
@@ -2029,7 +2050,7 @@
                 `<span class="unit-badge" style="background:${factionColor}">${FACTION_LABEL[u.faction] || u.faction}</span>` +
                 `</div>` +
                 `<div class="unit-tooltip-muted">${roleText}${u.alive ? "" : " · Đã hạ gục"}</div>` +
-                `<div>HP: ${u.hp}/${u.maxHp} · ATK: ${atkText} · DEF: ${u.def}</div>` +
+                `<div>HP: ${u.hp}/${u.maxHp} · ATK: ${atkText} · DEF: ${u.def} · Tốc: ${u.spd}</div>` +
                 `<div>Khiên: ${u.shield} · NL: ${u.energy}/100</div>` +
                 debuffLine +
                 `<div class="unit-tooltip-muted">${SKILL_LABEL[u.skill] || u.skill}</div>`;
@@ -2073,10 +2094,11 @@
         document.getElementById("btnReset").onclick = () => {
             battleRunId++;
             running = false;
+            document.getElementById("btnImport").disabled = false;
             if (finishKairoUltimate) finishKairoUltimate();
             floatingNumbers.length = 0;
-            teamA = makeTeamA(teamA.map(x => x.id));
-            teamB = makeTeam("B", teamB.map(x => x.id));
+            teamA = createFreshTeam(teamA, "A");
+            teamB = createFreshTeam(teamB, "B");
             logEl.innerHTML = "";
             document.getElementById("battleStatus").textContent = "Sẵn sàng";
             draw();
@@ -2087,6 +2109,7 @@
             prompt("Mã đội A (đã thử copy):", code);
         };
         document.getElementById("btnImport").onclick = () => {
+            if (running) return;
             try {
                 const raw = atob(document.getElementById("codeInput").value.trim());
                 const ids = raw.split(",").map(s => s.trim().toLowerCase()).filter(Boolean).slice(0, 5);

@@ -211,6 +211,7 @@
     let activeUltId = 0;
     let effects = [];
     const activeAttackSprites = new Map();
+    const hitAnimations = new WeakMap();
     let lastTickTime = 0;
     let tickRunning = false;
 
@@ -282,6 +283,32 @@
         effects.push({ elapsed: 0, duration, paint });
         ensureTick();
     }
+
+    window.playHitReaction = unit => {
+        const img = CHAR_IMAGES[unit.id]?.[unit.side];
+        if (img && typeof img.animate === "function") {
+            hitAnimations.get(img)?.cancel();
+            const animation = img.animate([
+                { offset: 0, translate: "0 0", filter: "none" },
+                { offset: 0.16, translate: "0 -8px", filter: "brightness(0) invert(1)" },
+                { offset: 0.44, translate: "0 -8px", filter: "brightness(0) invert(1)" },
+                { offset: 1, translate: "0 0", filter: "none" }
+            ], { duration: 230, easing: "ease-out" });
+            hitAnimations.set(img, animation);
+            animation.onfinish = () => {
+                if (hitAnimations.get(img) === animation) hitAnimations.delete(img);
+            };
+        }
+
+        const c = center(unit);
+        addEffect(220, p => {
+            for (let i = 0; i < 8; i++) {
+                const angle = i * Math.PI / 4;
+                const distance = 9 + p * 25;
+                square(c.x + Math.cos(angle) * distance, c.y + Math.sin(angle) * distance, 5 - p * 2, "#fff");
+            }
+        });
+    };
 
     function frameAtTime(t, durs) {
         let idx = 0, sum = durs[0];
