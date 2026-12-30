@@ -11,7 +11,7 @@
         .character-image-overlay { object-fit: fill; max-width: none; }`;
     document.head.appendChild(style);
 
-    const SCALE = 1 / 6;
+    const SCALE = 1 / 4.8;
     const FOOT_Y_OFFSET = 55;
     const PIVOT = {
         kairo: [199, 365],
@@ -1725,8 +1725,10 @@
     // ===== 14. TIDE (Nước • Hội ngầm • Carry): Bắn băng + ULT LAO BĂNG XUYÊN HÀNG SAU =====
     window.playTideAttack = async (unit, target) => {
         const run = generation;
+        await playSpritesheetAttack("tide", unit, 280);
         if (!target || run !== generation) return;
         const from = center(unit), to = center(target);
+        from.x += unit.side === "A" ? 20 : -20;
         addEffect(240, p => {
             for (let i = 4; i >= 0; i--) {
                 const q = Math.max(0, p - i * 0.06);
@@ -1736,6 +1738,13 @@
             }
         });
         await wait(240);
+        if (run !== generation) return;
+        addEffect(220, p => {
+            for (let i = 0; i < 10; i++) {
+                const a = i * (Math.PI / 5), r = 6 + p * 26;
+                square(to.x + Math.cos(a) * r, to.y + Math.sin(a) * r, p < 0.6 ? 6 : 3, i % 2 ? "#38bdf8" : "#e0f2fe");
+            }
+        });
     };
 
     window.playTideUlt = async (unit, target, onImpact) => {
@@ -1828,8 +1837,10 @@
     // ===== 16. TERRA (Đất • Dị thể • Healer/Support): Ném sỏi + ULT KHIÊN & HỒI 2 ĐỒNG ĐỘI =====
     window.playTerraAttack = async (unit, target) => {
         const run = generation;
+        await playSpritesheetAttack("terra", unit, 280);
         if (!target || run !== generation) return;
         const from = center(unit), to = center(target);
+        from.x += unit.side === "A" ? 18 : -18;
         addEffect(240, p => {
             const x = from.x + (to.x - from.x) * p;
             const y = from.y + (to.y - from.y) * p - Math.sin(p * Math.PI) * 32;

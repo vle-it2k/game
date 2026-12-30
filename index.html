@@ -107,13 +107,12 @@
 
       .game-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 260px;
+        grid-template-columns: minmax(0, 1fr);
         gap: 14px;
         align-items: stretch;
       }
 
-      .arena-panel,
-      .log-panel {
+      .arena-panel {
         background: #171c27;
         border: 1px solid #293247;
         border-radius: 12px;
@@ -265,21 +264,121 @@
       }
 
       .speed-toggle {
-        min-height: 30px;
-        padding: 4px 12px;
-        font-size: 12px;
-        border-radius: 999px;
+        min-height: 28px;
+        padding: 4px 10px;
+        font: 700 11px/1 monospace;
+        border-radius: 6px;
         white-space: nowrap;
-        background: #1f2737;
-        border: 1px solid #3c4863;
-        color: #d6deed;
+        background: rgba(13, 16, 23, 0.86);
+        border: 1px solid #4b5a78;
+        color: #e2e8f0;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        transition:
+          background 140ms ease,
+          border-color 140ms ease,
+          transform 100ms ease;
+      }
+
+      .speed-toggle:hover:not(:disabled) {
+        border-color: #93c5fd;
+        background: rgba(24, 33, 49, 0.95);
+      }
+
+      .speed-toggle:active:not(:disabled) {
+        transform: scale(0.95);
+      }
+
+      .speed-toggle:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
       }
 
       .speed-toggle.active {
         border-color: #f6c453;
-        background: #9f6716;
+        background: rgba(159, 103, 22, 0.94);
         color: #fff8df;
-        box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.22);
+        box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.25);
+      }
+
+      .battle-controls {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 25;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: stretch;
+        min-width: 56px;
+      }
+
+      .skip-btn {
+        border-color: #64748b;
+        color: #f8fafc;
+      }
+
+      .skip-btn:hover:not(:disabled) {
+        border-color: #fca5a5;
+        background: rgba(127, 29, 29, 0.9);
+      }
+
+      .battle-result {
+        position: absolute;
+        inset: 0;
+        z-index: 22;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: rgba(8, 12, 18, 0.68);
+        text-align: center;
+        cursor: pointer;
+        border-radius: 8px;
+      }
+
+      .battle-result[hidden] {
+        display: none;
+      }
+
+      .battle-result-title {
+        font: 900 58px/1 monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        animation: battle-countdown-pop 520ms steps(6, end) both;
+      }
+
+      .battle-result.is-victory .battle-result-title {
+        color: #fde047;
+        text-shadow:
+          0 4px 0 #78350f,
+          0 0 24px rgba(250, 204, 21, 0.72);
+      }
+
+      .battle-result.is-defeat .battle-result-title {
+        color: #f87171;
+        text-shadow:
+          0 4px 0 #450a0a,
+          0 0 24px rgba(239, 68, 68, 0.72);
+      }
+
+      .battle-result.is-draw .battle-result-title {
+        color: #93c5fd;
+        text-shadow:
+          0 4px 0 #1e3a8a,
+          0 0 24px rgba(96, 165, 250, 0.65);
+      }
+
+      .battle-result-sub {
+        color: #e2e8f0;
+        font: 700 14px monospace;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+      }
+
+      .battle-result-hint {
+        color: #94a3b8;
+        font: 600 11px monospace;
       }
 
       canvas {
@@ -720,16 +819,28 @@
               <p class="formation-help">
                 Kéo thả thành viên Đội A để đổi vị trí. Đội B cố định.
               </p>
-              <button
-                id="btnSpeed"
-                class="speed-toggle"
-                type="button"
-                aria-pressed="false"
-              >
-                Tốc độ: 1x
-              </button>
             </div>
             <div class="battle-stage">
+              <div class="battle-controls" aria-label="Điều khiển trận đấu">
+                <button
+                  id="btnSpeed"
+                  class="speed-toggle"
+                  type="button"
+                  aria-pressed="false"
+                  title="Đổi tốc độ 1x / 2x"
+                >
+                  1x
+                </button>
+                <button
+                  id="btnSkip"
+                  class="speed-toggle skip-btn"
+                  type="button"
+                  title="Bỏ qua hoạt ảnh và kết thúc nhanh trận đấu"
+                  disabled
+                >
+                  Skip
+                </button>
+              </div>
               <canvas id="game" width="760" height="560"></canvas>
               <img
                 id="kairoIdleA"
@@ -1007,6 +1118,20 @@
                   >3</strong
                 >
               </div>
+              <div
+                id="battleResult"
+                class="battle-result"
+                role="status"
+                aria-live="assertive"
+                title="Bấm để đóng"
+                hidden
+              >
+                <strong id="battleResultTitle" class="battle-result-title"
+                  >VICTORY</strong
+                >
+                <span id="battleResultSub" class="battle-result-sub"></span>
+                <span class="battle-result-hint">Bấm để đóng</span>
+              </div>
               <div id="unitTooltip" class="unit-tooltip" hidden></div>
               <div id="turnOrder" class="turn-order" aria-label="Thứ tự ra trận">
                 <span class="turn-order-next">Next</span>
@@ -1019,14 +1144,6 @@
           </div>
           <div id="teamAPicker" class="team-picker"></div>
         </article>
-
-        <aside class="log-panel">
-          <div class="panel-heading">
-            <span>Nhật ký</span>
-            <span>LIVE</span>
-          </div>
-          <div id="log"></div>
-        </aside>
       </section>
       <div
         id="heroTooltip"
@@ -1358,22 +1475,22 @@
       }
 
       // SkillRule:
-      // - snipe_back: Kairo ưu tiên bắn xuyên hàng sau (1.88, máu thấp nhất)
+      // - snipe_back: Kairo ưu tiên bắn xuyên hàng sau (2.02, máu thấp nhất)
       // - heal_lowest: Mina hồi máu đồng đội thấp % HP nhất (1.78×ATK)
-      // - bastion_front: Rik tạo khiên (+8% MaxHP, trần 30%) + đánh hàng trước (1.05)
-      // - shock_back2: Sora đánh 2 mục tiêu hàng sau (1.36, hoặc còn sống), giảm 20% ATK địch 1 lượt
-      // - cleave_execute: Vex đánh hàng trước (1.52, hút 26% sát thương), nếu hạ gục thì tràn sang hàng sau (0.85)
-      // - heal_team: Lyra hồi máu cả đội còn sống (0.70×ATK)
-      // - bastion_team: Bram tạo khiên cả hàng trước (+6% MaxHP của Bram, trần 30%), đánh theo 0.76×ATK + 0.15×khiên
-      // - execute_lowest_hp: Nox khóa mục tiêu HP tuyệt đối thấp nhất (1.56); <40% HP nhân 1.25
-      // - burn_back_all: Zeph đánh toàn bộ hàng sau (1.10; hết sau mới đánh trước), 65% Đốt 2 lượt (0.35×ATK, có tính DEF)
-      // - double_pierce: Kor tự mất 8% HP hiện tại, đánh 2 nhịp cùng mục tiêu (0.91 + 1.00 bỏ qua 40% DEF)
-      // - twin_back: Sylva ưu tiên địch hàng sau có %HP thấp nhất, chém 2 nhịp (1.05×ATK); hạ gục hồi 15% MaxHP
-      // - magma_counter: Pyra tạo khiên dung nham (+8% MaxHP, trần 30%), đánh hàng trước (1.15) + chắc chắn Đốt 2 lượt (0.35×ATK)
-      // - thorn_cleave: Fern đánh tối đa 2 mục tiêu hàng trước (1.02) + hồi 8% MaxHP bản thân
-      // - frost_lance: Tide phóng lao băng xuyên hàng sau %HP thấp (1.78); nếu mục tiêu đang bị Đốt/↓ATK nhân 1.25; giảm 20% ATK 1 lượt
-      // - quake_shatter: Crag đánh toàn bộ hàng trước (1.02), bỏ qua 30% DEF và giảm 20% ATK 1 lượt
-      // - stone_blessing: Terra tạo khiên đất (+5% MaxHP Terra, trần 30%) + hồi máu (0.58×ATK) cho 2 đồng đội thấp %HP nhất
+      // - bastion_front: Rik tạo khiên (+10% MaxHP, trần 30%) + đánh hàng trước (1.10)
+      // - shock_back2: Sora đánh 2 mục tiêu (1.26, ưu tiên hàng sau), giảm 20% ATK địch 1 lượt
+      // - cleave_execute: Vex đánh hàng trước (1.62, hút 26% sát thương), nếu hạ gục thì tràn sang hàng sau (0.85)
+      // - heal_team: Lyra hồi máu cả đội còn sống (0.75×ATK)
+      // - bastion_team: Bram tạo khiên cả hàng trước (+7% MaxHP của Bram, trần 30%), đánh theo 0.80×ATK + 0.15×khiên
+      // - execute_lowest_hp: Nox khóa mục tiêu HP tuyệt đối thấp nhất (1.60); <40% HP nhân 1.25
+      // - burn_back_all: Zeph đánh toàn bộ hàng sau (1.25; hết sau mới đánh trước), 65% Đốt 2 lượt (0.35×ATK, có tính DEF)
+      // - double_pierce: Kor tự mất 8% HP hiện tại, đánh 2 nhịp cùng mục tiêu (1.11 + 1.00 bỏ qua 40% DEF)
+      // - twin_back: Sylva ưu tiên địch hàng sau có %HP thấp nhất, chém 2 nhịp (1.07×ATK); hạ gục hồi 15% MaxHP
+      // - magma_counter: Pyra tạo khiên dung nham (+8% MaxHP, trần 30%), đánh hàng trước (1.18) + chắc chắn Đốt 2 lượt (0.35×ATK)
+      // - thorn_cleave: Fern đánh toàn bộ hàng trước (hết trước đánh tối đa 2 hàng sau) (0.95) + hồi 8% MaxHP bản thân
+      // - frost_lance: Tide phóng lao băng xuyên hàng sau %HP thấp (1.70); nếu mục tiêu đang bị Đốt/↓ATK nhân 1.25; luôn giảm 20% ATK 1 lượt
+      // - quake_shatter: Crag đánh toàn bộ hàng trước (hết trước đánh cả hàng sau) (0.96), bỏ qua 30% DEF và giảm 20% ATK 1 lượt
+      // - stone_blessing: Terra tạo khiên đất (+5% MaxHP Terra, trần 30%) + hồi máu (0.55×ATK) cho 2 đồng đội thấp %HP nhất
       const ROSTER = [
         {
           id: "kairo",
@@ -1385,7 +1502,7 @@
           def: 60,
           spd: 109,
           front: false,
-          mult: 1.88,
+          mult: 2.02,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1417,9 +1534,9 @@
           def: 83,
           spd: 80,
           front: true,
-          mult: 1.05,
+          mult: 1.1,
           heal: 0,
-          shieldPct: 0.09,
+          shieldPct: 0.1,
           leach: 0,
           skill: "bastion_front",
         },
@@ -1429,11 +1546,11 @@
           elem: "Water",
           faction: "Under",
           hp: 1060,
-          atk: 125,
+          atk: 120,
           def: 67,
           spd: 105,
           front: false,
-          mult: 1.38,
+          mult: 1.26,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1449,7 +1566,7 @@
           def: 75,
           spd: 95,
           front: true,
-          mult: 1.54,
+          mult: 1.62,
           heal: 0,
           shieldPct: 0,
           leach: 0.26,
@@ -1461,12 +1578,12 @@
           elem: "Water",
           faction: "Academy",
           hp: 1025,
-          atk: 96,
+          atk: 97,
           def: 65,
           spd: 96,
           front: false,
           mult: 1.0,
-          heal: 0.7,
+          heal: 0.75,
           shieldPct: 0,
           leach: 0,
           skill: "heal_team",
@@ -1477,13 +1594,13 @@
           elem: "Leaf",
           faction: "Anomaly",
           hp: 1230,
-          atk: 69,
+          atk: 71,
           def: 77,
           spd: 80,
           front: true,
-          mult: 0.76,
+          mult: 0.8,
           heal: 0,
-          shieldPct: 0.06,
+          shieldPct: 0.07,
           leach: 0,
           skill: "bastion_team",
         },
@@ -1497,7 +1614,7 @@
           def: 57,
           spd: 111,
           front: false,
-          mult: 1.56,
+          mult: 1.6,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1513,7 +1630,7 @@
           def: 62,
           spd: 100,
           front: false,
-          mult: 1.1,
+          mult: 1.25,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1529,7 +1646,7 @@
           def: 76,
           spd: 92,
           front: true,
-          mult: 0.95,
+          mult: 1.11,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1545,7 +1662,7 @@
           def: 60,
           spd: 108,
           front: false,
-          mult: 1.02,
+          mult: 1.07,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1561,7 +1678,7 @@
           def: 78,
           spd: 84,
           front: true,
-          mult: 1.15,
+          mult: 1.18,
           heal: 0,
           shieldPct: 0.08,
           leach: 0,
@@ -1573,11 +1690,11 @@
           elem: "Leaf",
           faction: "Academy",
           hp: 1165,
-          atk: 104,
+          atk: 102,
           def: 70,
           spd: 93,
           front: true,
-          mult: 1.02,
+          mult: 0.95,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1593,7 +1710,7 @@
           def: 62,
           spd: 111,
           front: false,
-          mult: 1.78,
+          mult: 1.7,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1605,11 +1722,11 @@
           elem: "Earth",
           faction: "Academy",
           hp: 1230,
-          atk: 105,
+          atk: 102,
           def: 77,
           spd: 88,
           front: true,
-          mult: 1.02,
+          mult: 0.96,
           heal: 0,
           shieldPct: 0,
           leach: 0,
@@ -1626,7 +1743,7 @@
           spd: 97,
           front: false,
           mult: 1.0,
-          heal: 0.58,
+          heal: 0.55,
           shieldPct: 0.05,
           leach: 0,
           skill: "stone_blessing",
@@ -1739,8 +1856,23 @@
       }
 
       window.GAME_SPEED = 1;
-      const battleWait = (ms) =>
-        new Promise((r) => setTimeout(r, ms / (window.GAME_SPEED || 1)));
+      let skipBattle = false;
+      const activeWaitResolvers = new Set();
+      const battleWait = (ms) => {
+        if (skipBattle) return Promise.resolve();
+        return new Promise((resolve) => {
+          const done = () => {
+            clearTimeout(timer);
+            activeWaitResolvers.delete(done);
+            resolve();
+          };
+          const timer = setTimeout(done, ms / (window.GAME_SPEED || 1));
+          activeWaitResolvers.add(done);
+        });
+      };
+      const flushBattleWaits = () => {
+        for (const done of Array.from(activeWaitResolvers)) done();
+      };
       let teamA = makeTeamA(["rik", "vex", "kairo", "mina", "sora"]);
       let teamB = makeTeam("B");
       let running = false;
@@ -1751,7 +1883,34 @@
       const battleCountdownValue = document.getElementById(
         "battleCountdownValue",
       );
+      const battleResult = document.getElementById("battleResult");
+      const battleResultTitle = document.getElementById("battleResultTitle");
+      const battleResultSub = document.getElementById("battleResultSub");
+      const btnSkip = document.getElementById("btnSkip");
+      const hideBattleResult = () => {
+        battleResult.hidden = true;
+        battleResult.classList.remove("is-victory", "is-defeat", "is-draw");
+      };
+      const showBattleResult = (outcome, turn) => {
+        battleResult.classList.remove("is-victory", "is-defeat", "is-draw");
+        if (outcome === "A") {
+          battleResult.classList.add("is-victory");
+          battleResultTitle.textContent = "VICTORY";
+          battleResultSub.textContent = `Team A wins • Turn ${turn}`;
+        } else if (outcome === "B") {
+          battleResult.classList.add("is-defeat");
+          battleResultTitle.textContent = "DEFEAT";
+          battleResultSub.textContent = `Team B wins • Turn ${turn}`;
+        } else {
+          battleResult.classList.add("is-draw");
+          battleResultTitle.textContent = "DRAW";
+          battleResultSub.textContent = `Turn ${turn}`;
+        }
+        battleResult.hidden = false;
+      };
+      battleResult.onclick = hideBattleResult;
       const log = (msg) => {
+        if (!logEl) return;
         logEl.innerHTML += msg + "<br>";
         logEl.scrollTop = logEl.scrollHeight;
       };
@@ -1823,9 +1982,14 @@
       }
 
       async function showBattleCountdown(runId) {
+        if (skipBattle) {
+          battleCountdown.hidden = true;
+          return true;
+        }
         battleCountdown.hidden = false;
         for (const label of ["3", "2", "1", "BẮT ĐẦU!"]) {
           if (runId !== battleRunId) return false;
+          if (skipBattle) break;
           battleCountdownValue.textContent = label;
           battleCountdownValue.classList.toggle(
             "is-start",
@@ -1844,12 +2008,15 @@
       async function runBattle() {
         if (running) return;
         const runId = ++battleRunId;
+        skipBattle = false;
+        hideBattleResult();
         teamA = createFreshTeam(teamA, "A");
         teamB = createFreshTeam(teamB, "B");
         running = true;
+        btnSkip.disabled = false;
         document.getElementById("btnImport").disabled = true;
         document.getElementById("battleStatus").textContent = "Chuẩn bị";
-        logEl.innerHTML = "";
+        if (logEl) logEl.innerHTML = "";
         draw();
 
         if (!(await showBattleCountdown(runId)) || runId !== battleRunId)
@@ -1881,24 +2048,25 @@
             if (runId !== battleRunId) return;
             if (!u.alive) continue;
             currentTurnUnit = u;
-            renderTurnOrder();
-            draw();
+            if (!skipBattle) {
+              renderTurnOrder();
+              draw();
+            }
             if (u.burnTurns > 0) {
               u.burnTurns--;
-              const burnDmg = dealDmg(u, u, 0.35, "damage", {
+              const burnDmg = dealDmg(u, u, 0.35, "burn", {
                 atkOverride: u.burnAtk,
                 elemOverride: u.burnElem,
               });
               log(`[T${turn}] ${u.name} dính Đốt: -${burnDmg} HP`);
-              draw();
+              if (!skipBattle) draw();
               if (!u.alive) {
                 await battleWait(120);
                 if (runId !== battleRunId) return;
                 continue;
               }
             }
-            if (u.atkDebuffTurns > 0) u.atkDebuffTurns--;
-
+            try {
             const allies = u.side === "A" ? teamA : teamB;
             const enemies = u.side === "A" ? teamB : teamA;
             if (!enemies.some((e) => e.alive)) break;
@@ -1910,7 +2078,7 @@
             if (isUlt && u.skill === "heal_team") {
               const aliveAllies = allies.filter((a) => a.alive);
               if (aliveAllies.length) {
-                if (window.playLyraUlt) {
+                if (!skipBattle && window.playLyraUlt) {
                   await window.playLyraUlt(u, aliveAllies);
                   if (runId !== battleRunId) return;
                 }
@@ -1920,12 +2088,12 @@
                   const healed = Math.min(amt, a.maxHp - a.hp);
                   a.hp += healed;
                   totalHealed += healed;
-                  showFloatingNumber(a, healed, "heal");
+                  if (!skipBattle) showFloatingNumber(a, healed, "heal");
                 }
                 log(
                   `[T${turn}] ${u.name} ULT -> hồi cả đội (+${amt}/tướng, tổng +${totalHealed} HP)`,
                 );
-                draw();
+                if (!skipBattle) draw();
                 await battleWait(120);
                 if (runId !== battleRunId) return;
                 continue;
@@ -1937,7 +2105,7 @@
               if (!target) break;
               const frontAllies = allies.filter((a) => a.alive && a.front);
               const shieldTargets = frontAllies.length ? frontAllies : [u];
-              if (window.playBramUlt) {
+              if (!skipBattle && window.playBramUlt) {
                 await window.playBramUlt(u, target, shieldTargets);
                 if (runId !== battleRunId) return;
               }
@@ -1947,7 +2115,7 @@
                 const before = a.shield;
                 a.shield = Math.min(cap, a.shield + gain);
                 const gained = a.shield - before;
-                showFloatingNumber(a, gained, "shield");
+                if (!skipBattle) showFloatingNumber(a, gained, "shield");
               }
               const bonus = Math.round(0.15 * u.shield);
               const dmg = dealDmg(u, target, u.mult, "ultDamage", {
@@ -1956,7 +2124,7 @@
               log(
                 `[T${turn}] ${u.name} ULT (+${gain} khiên hàng trước) -> ${target.name}: -${dmg} HP`,
               );
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -1973,16 +2141,16 @@
                   `[T${turn}] ${u.name} ULT${lowHp ? " (HÀNH QUYẾT)" : ""} -> ${target.name}: -${dmg} HP`,
                 );
               };
-              if (window.playNoxUlt) {
+              if (!skipBattle && window.playNoxUlt) {
                 await window.playNoxUlt(u, target, () => {
                   resolveNox();
-                  draw();
+                  if (!skipBattle) draw();
                 });
                 if (runId !== battleRunId) return;
               } else {
                 resolveNox();
               }
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -1994,7 +2162,7 @@
                 ? back
                 : enemies.filter((e) => e.alive);
               if (!targets.length) break;
-              if (window.playZephUlt) {
+              if (!skipBattle && window.playZephUlt) {
                 await window.playZephUlt(u, targets);
                 if (runId !== battleRunId) return;
               }
@@ -2012,7 +2180,7 @@
                   `[T${turn}] ${u.name} ULT -> ${t.name}: -${dmg} HP${burned ? " (Đốt 2 lượt)" : ""}`,
                 );
               }
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -2025,7 +2193,7 @@
                 const cost = Math.min(u.hp - 1, Math.round(u.hp * 0.08));
                 if (cost > 0) {
                   u.hp -= cost;
-                  showFloatingNumber(u, cost, "damage");
+                  if (!skipBattle) showFloatingNumber(u, cost, "damage");
                 }
                 const dmg1 = dealDmg(u, target, u.mult, "ultDamage");
                 let logMsg = `[T${turn}] ${u.name} ULT (-${cost} HP) -> ${target.name}: -${dmg1} HP`;
@@ -2037,16 +2205,16 @@
                 }
                 log(logMsg);
               };
-              if (window.playKorUlt) {
+              if (!skipBattle && window.playKorUlt) {
                 await window.playKorUlt(u, target, () => {
                   resolveKor();
-                  draw();
+                  if (!skipBattle) draw();
                 });
                 if (runId !== battleRunId) return;
               } else {
                 resolveKor();
               }
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -2066,21 +2234,21 @@
                   healedOnKill = true;
                   healed = Math.min(Math.round(u.maxHp * 0.15), u.maxHp - u.hp);
                   u.hp += healed;
-                  showFloatingNumber(u, healed, "heal");
+                  if (!skipBattle) showFloatingNumber(u, healed, "heal");
                 }
                 log(
                   `[T${turn}] ${u.name} ULT nhịp ${hits} -> ${target.name}: -${dmg} HP${healedOnKill ? ` (hạ gục, hồi ${healed} HP)` : ""}`,
                 );
-                draw();
+                if (!skipBattle) draw();
               };
-              if (window.playSylvaUlt) {
+              if (!skipBattle && window.playSylvaUlt) {
                 await window.playSylvaUlt(u, target, resolveSylvaHit);
                 if (runId !== battleRunId) return;
               } else {
                 resolveSylvaHit();
                 if (target.alive) resolveSylvaHit();
               }
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -2091,16 +2259,18 @@
                 .filter((a) => a.alive)
                 .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
               if (low) {
-                await window.playMinaUlt(u, low);
-                if (runId !== battleRunId) return;
+                if (!skipBattle && window.playMinaUlt) {
+                  await window.playMinaUlt(u, low);
+                  if (runId !== battleRunId) return;
+                }
                 const amt = Math.round(effectiveAtk(u) * u.heal);
                 const healed = Math.min(amt, low.maxHp - low.hp);
                 low.hp += healed;
-                showFloatingNumber(low, healed, "heal");
+                if (!skipBattle) showFloatingNumber(low, healed, "heal");
                 log(
                   `[T${turn}] ${u.name} ULT -> hồi ${healed} HP cho ${low.name}`,
                 );
-                draw();
+                if (!skipBattle) draw();
                 await battleWait(120);
                 if (runId !== battleRunId) return;
                 continue;
@@ -2110,7 +2280,7 @@
             if (isUlt && u.skill === "shock_back2") {
               const targets = pickMultiBack(enemies, u.side, 2);
               if (!targets.length) break;
-              if (window.playSoraUlt) {
+              if (!skipBattle && window.playSoraUlt) {
                 await window.playSoraUlt(u, targets);
                 if (runId !== battleRunId) return;
               }
@@ -2122,7 +2292,7 @@
                   `[T${turn}] ${u.name} ULT -> ${t.name}: -${dmg} HP (giảm ATK)`,
                 );
               }
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -2131,14 +2301,14 @@
             if (isUlt && u.skill === "magma_counter") {
               const target = pickFrontOrAny(enemies, u.side);
               if (!target) break;
-              if (window.playPyraUlt) {
+              if (!skipBattle && window.playPyraUlt) {
                 await window.playPyraUlt(u, target);
                 if (runId !== battleRunId) return;
               }
               const gain = Math.round(u.maxHp * u.shieldPct);
               const before = u.shield;
               u.shield = Math.min(Math.round(u.maxHp * 0.3), u.shield + gain);
-              showFloatingNumber(u, u.shield - before, "shield");
+              if (!skipBattle) showFloatingNumber(u, u.shield - before, "shield");
               const dmg = dealDmg(u, target, u.mult, "ultDamage");
               if (target.alive) {
                 target.burnTurns = 2;
@@ -2148,7 +2318,7 @@
               log(
                 `[T${turn}] ${u.name} ULT (+${u.shield - before} khiên) -> ${target.name}: -${dmg} HP (Đốt 2 lượt)`,
               );
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -2160,7 +2330,7 @@
                 front.length ? front : enemies.filter((e) => e.alive)
               ).slice(0, 2);
               if (!targets.length) break;
-              if (window.playFernUlt) {
+              if (!skipBattle && window.playFernUlt) {
                 await window.playFernUlt(u, targets);
                 if (runId !== battleRunId) return;
               }
@@ -2169,7 +2339,7 @@
                 u.maxHp - u.hp,
               );
               u.hp += healed;
-              showFloatingNumber(u, healed, "heal");
+              if (!skipBattle) showFloatingNumber(u, healed, "heal");
               for (const t of targets) {
                 if (!t.alive) continue;
                 const dmg = dealDmg(u, t, u.mult, "ultDamage");
@@ -2177,7 +2347,7 @@
                   `[T${turn}] ${u.name} ULT (+${healed} HP) -> ${t.name}: -${dmg} HP`,
                 );
               }
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -2199,16 +2369,16 @@
                   `[T${turn}] ${u.name} ULT${combo ? " (CỘNG HƯỞNG)" : ""} -> ${target.name}: -${dmg} HP (↓ATK)`,
                 );
               };
-              if (window.playTideUlt) {
+              if (!skipBattle && window.playTideUlt) {
                 await window.playTideUlt(u, target, () => {
                   resolveTide();
-                  draw();
+                  if (!skipBattle) draw();
                 });
                 if (runId !== battleRunId) return;
               } else {
                 resolveTide();
               }
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -2220,7 +2390,7 @@
                 ? front
                 : enemies.filter((e) => e.alive);
               if (!targets.length) break;
-              if (window.playCragUlt) {
+              if (!skipBattle && window.playCragUlt) {
                 await window.playCragUlt(u, targets);
                 if (runId !== battleRunId) return;
               }
@@ -2234,7 +2404,7 @@
                   `[T${turn}] ${u.name} ULT -> ${t.name}: -${dmg} HP (xuyên 30% DEF, ↓ATK)`,
                 );
               }
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -2246,7 +2416,7 @@
                 .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)
                 .slice(0, 2);
               if (targets.length) {
-                if (window.playTerraUlt) {
+                if (!skipBattle && window.playTerraUlt) {
                   await window.playTerraUlt(u, targets);
                   if (runId !== battleRunId) return;
                 }
@@ -2256,15 +2426,15 @@
                   const cap = Math.round(a.maxHp * 0.3);
                   const before = a.shield;
                   a.shield = Math.min(cap, a.shield + shieldGain);
-                  showFloatingNumber(a, a.shield - before, "shield");
+                  if (!skipBattle) showFloatingNumber(a, a.shield - before, "shield");
                   const healed = Math.min(healAmt, a.maxHp - a.hp);
                   a.hp += healed;
-                  showFloatingNumber(a, healed, "heal");
+                  if (!skipBattle) showFloatingNumber(a, healed, "heal");
                 }
                 log(
                   `[T${turn}] ${u.name} ULT -> khiên (+${shieldGain}) & hồi (+${healAmt} HP) cho ${targets.map((a) => a.name).join(", ")}`,
                 );
-                draw();
+                if (!skipBattle) draw();
                 await battleWait(120);
                 if (runId !== battleRunId) return;
                 continue;
@@ -2274,7 +2444,7 @@
             if (isUlt && u.skill === "bastion_front") {
               const target = pickFrontOrAny(enemies, u.side);
               if (!target) break;
-              if (window.playRikUlt) {
+              if (!skipBattle && window.playRikUlt) {
                 await window.playRikUlt(u, target);
                 if (runId !== battleRunId) return;
               }
@@ -2282,12 +2452,12 @@
               const shieldBefore = u.shield;
               u.shield = Math.min(Math.round(u.maxHp * 0.3), u.shield + gain);
               const shieldGained = u.shield - shieldBefore;
-              showFloatingNumber(u, shieldGained, "shield");
+              if (!skipBattle) showFloatingNumber(u, shieldGained, "shield");
               const dmg = dealDmg(u, target, u.mult);
               log(
                 `[T${turn}] ${u.name} ULT (+${shieldGained} khiên) -> ${target.name}: -${dmg} HP`,
               );
-              draw();
+              if (!skipBattle) draw();
               await battleWait(120);
               if (runId !== battleRunId) return;
               continue;
@@ -2319,76 +2489,76 @@
               );
             };
 
-            if (isUlt && u.id === "kairo") {
+            if (!skipBattle && isUlt && u.id === "kairo") {
               await playKairoUltimate(
                 u,
                 enemies,
                 () => {
                   resolveAttack();
                   kairoUltOverlay.classList.add("impact");
-                  draw();
+                  if (!skipBattle) draw();
                 },
                 target,
               );
               if (runId !== battleRunId) return;
-            } else if (isUlt && u.id === "vex" && window.playVexUlt) {
+            } else if (!skipBattle && isUlt && u.id === "vex" && window.playVexUlt) {
               await window.playVexUlt(u, target, () => {
                 resolveAttack();
-                draw();
+                if (!skipBattle) draw();
               });
               if (runId !== battleRunId) return;
             } else {
               let resolvedAtImpact = false;
-              if (u.id === "sylva" && !isUlt && window.playSylvaAttack) {
+              if (!skipBattle && u.id === "sylva" && !isUlt && window.playSylvaAttack) {
                 await window.playSylvaAttack(u, target, () => {
                   resolvedAtImpact = true;
                   resolveAttack();
-                  draw();
+                  if (!skipBattle) draw();
                 });
                 if (runId !== battleRunId) return;
-              } else if (u.id === "kairo" && !isUlt) {
+              } else if (!skipBattle && u.id === "kairo" && !isUlt) {
                 await animateKairoBasicAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "mina" && !isUlt) {
+              } else if (!skipBattle && u.id === "mina" && !isUlt) {
                 await window.playMinaAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "rik" && !isUlt && window.playRikAttack) {
+              } else if (!skipBattle && u.id === "rik" && !isUlt && window.playRikAttack) {
                 await window.playRikAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "sora" && !isUlt && window.playSoraAttack) {
+              } else if (!skipBattle && u.id === "sora" && !isUlt && window.playSoraAttack) {
                 await window.playSoraAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "vex" && !isUlt && window.playVexAttack) {
+              } else if (!skipBattle && u.id === "vex" && !isUlt && window.playVexAttack) {
                 await window.playVexAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "lyra" && !isUlt && window.playLyraAttack) {
+              } else if (!skipBattle && u.id === "lyra" && !isUlt && window.playLyraAttack) {
                 await window.playLyraAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "bram" && !isUlt && window.playBramAttack) {
+              } else if (!skipBattle && u.id === "bram" && !isUlt && window.playBramAttack) {
                 await window.playBramAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "nox" && !isUlt && window.playNoxAttack) {
+              } else if (!skipBattle && u.id === "nox" && !isUlt && window.playNoxAttack) {
                 await window.playNoxAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "zeph" && !isUlt && window.playZephAttack) {
+              } else if (!skipBattle && u.id === "zeph" && !isUlt && window.playZephAttack) {
                 await window.playZephAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "kor" && !isUlt && window.playKorAttack) {
+              } else if (!skipBattle && u.id === "kor" && !isUlt && window.playKorAttack) {
                 await window.playKorAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "pyra" && !isUlt && window.playPyraAttack) {
+              } else if (!skipBattle && u.id === "pyra" && !isUlt && window.playPyraAttack) {
                 await window.playPyraAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "fern" && !isUlt && window.playFernAttack) {
+              } else if (!skipBattle && u.id === "fern" && !isUlt && window.playFernAttack) {
                 await window.playFernAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "tide" && !isUlt && window.playTideAttack) {
+              } else if (!skipBattle && u.id === "tide" && !isUlt && window.playTideAttack) {
                 await window.playTideAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "crag" && !isUlt && window.playCragAttack) {
+              } else if (!skipBattle && u.id === "crag" && !isUlt && window.playCragAttack) {
                 await window.playCragAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (u.id === "terra" && !isUlt && window.playTerraAttack) {
+              } else if (!skipBattle && u.id === "terra" && !isUlt && window.playTerraAttack) {
                 await window.playTerraAttack(u, target);
                 if (runId !== battleRunId) return;
               }
@@ -2398,7 +2568,7 @@
             if (isUlt && u.skill === "cleave_execute" && !target.alive) {
               const backTarget = pickBackLowest(enemies, u.side);
               if (backTarget) {
-                if (window.playVexExecute) {
+                if (!skipBattle && window.playVexExecute) {
                   await window.playVexExecute(target, backTarget);
                   if (runId !== battleRunId) return;
                 }
@@ -2409,9 +2579,12 @@
               }
             }
 
-            draw();
+            if (!skipBattle) draw();
             await battleWait(120);
             if (runId !== battleRunId) return;
+            } finally {
+              if (u.atkDebuffTurns > 0) u.atkDebuffTurns--;
+            }
           }
         }
 
@@ -2419,26 +2592,40 @@
         const aAlive = teamA.some((u) => u.alive);
         const bAlive = teamB.some((u) => u.alive);
         let resultText;
-        if (aAlive && !bAlive) resultText = `Đội A thắng (T${turn})`;
-        else if (bAlive && !aAlive) resultText = `Đội B thắng (T${turn})`;
-        else {
+        let outcome;
+        if (aAlive && !bAlive) {
+          outcome = "A";
+          resultText = `VICTORY (T${turn})`;
+        } else if (bAlive && !aAlive) {
+          outcome = "B";
+          resultText = `DEFEAT (T${turn})`;
+        } else {
           const rA = hpRatio(teamA);
           const rB = hpRatio(teamB);
-          if (Math.abs(rA - rB) < 0.0001) resultText = `Hòa (T${turn})`;
-          else
-            resultText =
-              rA > rB
-                ? `Đội A thắng %HP (T${turn})`
-                : `Đội B thắng %HP (T${turn})`;
+          if (Math.abs(rA - rB) < 0.0001) {
+            outcome = "D";
+            resultText = `DRAW (T${turn})`;
+          } else if (rA > rB) {
+            outcome = "A";
+            resultText = `VICTORY %HP (T${turn})`;
+          } else {
+            outcome = "B";
+            resultText = `DEFEAT %HP (T${turn})`;
+          }
         }
 
+        if (skipBattle) floatingNumbers.length = 0;
+        skipBattle = false;
         log(`<b>Kết quả: ${resultText}</b>`);
         document.getElementById("battleStatus").textContent = resultText;
         running = false;
+        btnSkip.disabled = true;
         battleTurnOrder = [];
         battleTurnNumber = 0;
         currentTurnUnit = null;
         renderTurnOrder();
+        draw();
+        showBattleResult(outcome, turn);
         document.getElementById("btnImport").disabled = false;
       }
 
@@ -2498,10 +2685,41 @@
       const KAIRO_ULT_THROW_RATE = 4;
       const KAIRO_ULT_EXPLOSION_RATE = 2;
       const FLOATING_NUMBER_STYLE = {
-        damage: { prefix: "-", color: "#ff5a4f" },
-        ultDamage: { prefix: "-", color: "#fde047", size: 24, duration: 1800 },
-        heal: { prefix: "+", color: "#4cd97b" },
-        shield: { prefix: "+", color: "#7dd3fc" },
+        damage: {
+          prefix: "-",
+          color: "#ff5252",
+          stroke: "#2b0909",
+          size: 22,
+          duration: 1050,
+        },
+        burn: {
+          prefix: "-",
+          color: "#ff9800",
+          stroke: "#431407",
+          size: 20,
+          duration: 1100,
+        },
+        ultDamage: {
+          prefix: "-",
+          color: "#fde047",
+          stroke: "#422006",
+          size: 29,
+          duration: 1650,
+        },
+        heal: {
+          prefix: "+",
+          color: "#4ade80",
+          stroke: "#052e16",
+          size: 22,
+          duration: 1050,
+        },
+        shield: {
+          prefix: "+",
+          color: "#38bdf8",
+          stroke: "#082f49",
+          size: 21,
+          duration: 1050,
+        },
       };
       const floatingNumbers = [];
       let animationFramePending = false;
@@ -2749,7 +2967,7 @@
 
       function showFloatingNumber(unit, amount, type) {
         if (amount <= 0) return;
-        const style = FLOATING_NUMBER_STYLE[type];
+        const style = FLOATING_NUMBER_STYLE[type] || FLOATING_NUMBER_STYLE.damage;
         const now = performance.now();
         const stack = floatingNumbers.filter(
           (number) => number.unit === unit && number.elapsed < number.duration,
@@ -2758,11 +2976,12 @@
           unit,
           text: `${style.prefix}${amount}`,
           color: style.color,
-          size: style.size || 18,
+          stroke: style.stroke || "#111722",
+          size: style.size || 22,
           duration: style.duration || FLOATING_NUMBER_DURATION,
           elapsed: 0,
           lastAt: now,
-          offsetX: ((stack % 3) - 1) * 14,
+          offsetX: ((stack % 3) - 1) * 16,
         });
       }
 
@@ -2781,14 +3000,15 @@
           }
 
           const x = unitX(number.unit) + 28 + number.offsetX;
-          const y = unitY(number.unit) + 28 - progress * 42;
+          const y = unitY(number.unit) + 6 - progress * 48;
           ctx.save();
-          ctx.globalAlpha = 1 - progress;
-          ctx.font = `bold ${number.size}px monospace`;
+          ctx.globalAlpha = progress < 0.72 ? 1 : (1 - progress) / 0.28;
+          ctx.font = `900 ${number.size}px monospace`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "#111722";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 4.5;
+          ctx.strokeStyle = number.stroke;
           ctx.strokeText(number.text, x, y);
           ctx.fillStyle = number.color;
           ctx.fillText(number.text, x, y);
@@ -2824,8 +3044,8 @@
         ctx.textAlign = "center";
         ctx.lineWidth = 3;
         ctx.strokeStyle = "#111722";
-        ctx.strokeText(u.name, x + 28, y - 10);
-        ctx.fillText(u.name, x + 28, y - 10);
+        ctx.strokeText(u.name, x + 28, y - 24);
+        ctx.fillText(u.name, x + 28, y - 24);
 
         if (u.alive && (u.atkDebuffTurns > 0 || u.burnTurns > 0)) {
           const badges = [];
@@ -2849,12 +3069,12 @@
           ctx.font = "bold 9px monospace";
           for (const b of badges) {
             ctx.fillStyle = b.bg;
-            ctx.fillRect(bx, y - 34, b.w, 14);
+            ctx.fillRect(bx, y - 48, b.w, 14);
             ctx.strokeStyle = b.border;
             ctx.lineWidth = 1;
-            ctx.strokeRect(bx, y - 34, b.w, 14);
+            ctx.strokeRect(bx, y - 48, b.w, 14);
             ctx.fillStyle = "#ffffff";
-            ctx.fillText(b.text, bx + b.w / 2, y - 24);
+            ctx.fillText(b.text, bx + b.w / 2, y - 38);
             bx += b.w + 3;
           }
         }
@@ -3187,12 +3407,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Khung nhẹ đánh dấu 2 khu vực đội
-        ctx.fillStyle = "rgba(96, 165, 250, 0.08)";
-        ctx.fillRect(88, 36, 236, canvas.height - 52);
-        ctx.fillStyle = "rgba(255, 209, 102, 0.08)";
-        ctx.fillRect(canvas.width - 88 - 236, 36, 236, canvas.height - 52);
-
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.font = "bold 13px monospace";
@@ -3452,33 +3666,33 @@
         terra: "Healer",
       };
       const SKILL_LABEL = {
-        snipe_back: "ULT: Đơn xuyên hàng sau (1.88, ưu tiên %HP thấp)",
+        snipe_back: "ULT: Đơn xuyên hàng sau (2.02, ưu tiên %HP thấp)",
         heal_lowest: "ULT: Hồi 1 đồng đội %HP thấp (1.78×ATK)",
-        bastion_front: "ULT: Khiên (+8% MaxHP, trần 30%) + đánh (1.05)",
-        shock_back2: "ULT: Tối đa 2 mục tiêu (1.36, ưu tiên sau) + giảm 20% ATK",
+        bastion_front: "ULT: Khiên (+10% MaxHP, trần 30%) + đánh (1.10)",
+        shock_back2: "ULT: Tối đa 2 mục tiêu (1.26, ưu tiên sau) + giảm 20% ATK",
         cleave_execute:
-          "ULT: Đánh (1.52×ATK, hút 26% sát thương); hạ gục tràn sau (0.85)",
-        heal_team: "ULT: Hồi cả đội còn sống (0.70×ATK/tướng)",
+          "ULT: Đánh (1.62×ATK, hút 26% sát thương); hạ gục tràn sau (0.85)",
+        heal_team: "ULT: Hồi cả đội còn sống (0.75×ATK/tướng)",
         bastion_team:
-          "ULT: Khiên cả hàng trước (+6% MaxHP Bram, trần 30%) + đánh (0.76×ATK + 0.15×khiên)",
+          "ULT: Khiên cả hàng trước (+7% MaxHP Bram, trần 30%) + đánh (0.80×ATK + 0.15×khiên)",
         execute_lowest_hp:
-          "ULT: Khóa mục tiêu HP thấp nhất (1.56); <40% HP nhân 1.25",
+          "ULT: Khóa mục tiêu HP thấp nhất (1.60); <40% HP nhân 1.25",
         burn_back_all:
-          "ULT: Toàn bộ hàng sau (1.10); 65% Đốt 2 lượt (0.35×ATK, tính DEF)",
+          "ULT: Toàn bộ hàng sau (hết sau đánh trước) (1.25); 65% Đốt 2 lượt (0.35×ATK, tính DEF)",
         double_pierce:
-          "ULT: Mất 8% HP hiện tại, đánh 2 nhịp (0.91 + 1.00 bỏ qua 40% DEF)",
+          "ULT: Mất 8% HP hiện tại, đánh 2 nhịp (1.11 + 1.00 bỏ qua 40% DEF)",
         twin_back:
-          "ULT: Ưu tiên hàng sau %HP thấp nhất, chém 2 nhịp (1.05×ATK/nhịp); hạ gục hồi 15% MaxHP",
+          "ULT: Ưu tiên hàng sau %HP thấp nhất, chém 2 nhịp (1.07×ATK/nhịp); hạ gục hồi 15% MaxHP",
         magma_counter:
-          "ULT: Khiên dung nham (+8% MaxHP, trần 30%) + đánh hàng trước (1.15) & chắc chắn Đốt 2 lượt",
+          "ULT: Khiên dung nham (+8% MaxHP, trần 30%) + đánh hàng trước (1.18) & chắc chắn Đốt 2 lượt",
         thorn_cleave:
-          "ULT: Đánh tối đa 2 mục tiêu hàng trước (1.02) + hồi 8% MaxHP bản thân",
+          "ULT: Toàn bộ hàng trước (hết trước đánh tối đa 2 sau) (0.95) + hồi 8% MaxHP bản thân",
         frost_lance:
-          "ULT: Xuyên hàng sau %HP thấp (1.78); mục tiêu bị Đốt/↓ATK nhân 1.25; giảm 20% ATK",
+          "ULT: Xuyên hàng sau %HP thấp (1.70); mục tiêu đang Đốt/↓ATK nhân 1.25; luôn giảm 20% ATK",
         quake_shatter:
-          "ULT: Toàn bộ hàng trước (1.02), bỏ qua 30% DEF & giảm 20% ATK",
+          "ULT: Toàn bộ hàng trước (hết trước đánh cả hàng sau) (0.96), bỏ qua 30% DEF & giảm 20% ATK",
         stone_blessing:
-          "ULT: Khiên (+5% MaxHP Terra, trần 30%) & hồi (0.58×ATK) cho 2 đồng đội thấp %HP nhất",
+          "ULT: Khiên (+5% MaxHP Terra, trần 30%) & hồi (0.55×ATK) cho 2 đồng đội thấp %HP nhất",
       };
 
       const heroTooltip = document.getElementById("heroTooltip");
@@ -3635,19 +3849,31 @@
         window.GAME_SPEED = next;
         btnSpeed.classList.toggle("active", next === 2);
         btnSpeed.setAttribute("aria-pressed", String(next === 2));
-        btnSpeed.textContent = `Tốc độ: ${next}x`;
+        btnSpeed.textContent = `${next}x`;
+      };
+      btnSkip.onclick = () => {
+        if (!running || skipBattle) return;
+        skipBattle = true;
+        btnSkip.disabled = true;
+        battleCountdown.hidden = true;
+        if (finishKairoUltimate) finishKairoUltimate();
+        flushBattleWaits();
       };
       document.getElementById("btnFight").onclick = runBattle;
       document.getElementById("btnReset").onclick = () => {
         battleRunId++;
         running = false;
+        skipBattle = false;
+        flushBattleWaits();
+        btnSkip.disabled = true;
+        hideBattleResult();
         document.getElementById("btnImport").disabled = false;
         battleCountdown.hidden = true;
         if (finishKairoUltimate) finishKairoUltimate();
         floatingNumbers.length = 0;
         teamA = createFreshTeam(teamA, "A");
         teamB = createFreshTeam(teamB, "B");
-        logEl.innerHTML = "";
+        if (logEl) logEl.innerHTML = "";
         document.getElementById("battleStatus").textContent = "Sẵn sàng";
         draw();
       };
