@@ -1588,6 +1588,590 @@
           font-size: 21px;
         }
       }
+      .hero-gallery-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        display: flex;
+        flex-direction: column;
+        background:
+          radial-gradient(circle at top right, rgba(77, 166, 255, 0.14), transparent 34rem),
+          radial-gradient(circle at bottom left, rgba(192, 132, 252, 0.1), transparent 30rem),
+          #0c1018;
+        color: #eef2f7;
+      }
+
+      .hero-gallery-screen[hidden] {
+        display: none;
+      }
+
+      .hero-gallery-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px clamp(16px, 4vw, 36px);
+        background: rgba(15, 21, 32, 0.92);
+        border-bottom: 1px solid #293247;
+      }
+
+      .hero-gallery-title {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+
+      .hero-gallery-title h2 {
+        margin: 0;
+        font-size: clamp(18px, 2.5vw, 24px);
+        letter-spacing: 0.04em;
+      }
+
+      .hero-gallery-title span {
+        color: #8f9bb3;
+        font-size: 12px;
+      }
+
+      .hero-gallery-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px clamp(16px, 4vw, 36px);
+        background: #111622;
+        border-bottom: 1px solid #222b3d;
+      }
+
+      .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .filter-chip {
+        min-height: 30px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: #1a2130;
+        border: 1px solid #2f3b54;
+        color: #b7c4d9;
+      }
+
+      .filter-chip.active {
+        background: #223b63;
+        border-color: #60a5fa;
+        color: #ffffff;
+      }
+
+      .hero-gallery-body {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.65fr);
+        gap: 16px;
+        padding: 16px clamp(16px, 4vw, 36px) 24px;
+        overflow: hidden;
+      }
+
+      .hero-gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+        gap: 10px;
+        align-content: start;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .gallery-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 8px;
+        border-radius: 12px;
+        background: #151b28;
+        border: 1px solid #2a344b;
+        color: #dce6f5;
+        cursor: pointer;
+        transition: 140ms ease;
+      }
+
+      .gallery-card:hover {
+        border-color: #60a5fa;
+        background: #1b2436;
+      }
+
+      .gallery-card.selected {
+        border-color: #fde047;
+        background: #1f2b40;
+        box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.25);
+      }
+
+      .gallery-card-media {
+        position: relative;
+        width: 64px;
+        height: 64px;
+      }
+
+      .gallery-card-lv {
+        position: absolute;
+        left: 2px;
+        bottom: 2px;
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: rgba(8, 12, 20, 0.88);
+        border: 1px solid #3c4d6e;
+        color: #f8fafc;
+        font-size: 9px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .gallery-card-stars {
+        font-size: 10px;
+        letter-spacing: 1px;
+        color: #facc15;
+        line-height: 1;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      }
+
+      .hero-detail-level-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #0f141f;
+        border: 1px solid #263147;
+      }
+
+      .hero-detail-lv {
+        font-size: 14px;
+        font-weight: 800;
+        color: #93c5fd;
+      }
+
+      .hero-detail-stars {
+        font-size: 16px;
+        letter-spacing: 2px;
+        color: #facc15;
+        text-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+      }
+
+      .gallery-card img,
+      .gallery-card canvas {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        object-position: 50% 25%;
+        border-radius: 8px;
+        background: #0b0e14;
+        image-rendering: pixelated;
+      }
+
+      .gallery-card-name {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .gallery-card-meta {
+        display: flex;
+        gap: 4px;
+        font-size: 10px;
+      }
+
+      .hero-detail-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 18px;
+        border-radius: 14px;
+        background: #151b28;
+        border: 1px solid #2a344b;
+        overflow-y: auto;
+      }
+
+      .hero-detail-preview {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 190px;
+        padding: 14px;
+        border-radius: 12px;
+        background: radial-gradient(circle at center, rgba(77, 166, 255, 0.16), #0d121c 72%);
+        border: 1px solid #263147;
+      }
+
+      .hero-detail-preview img,
+      .hero-detail-preview canvas {
+        width: 140px;
+        height: 140px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .hero-detail-name {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      .hero-detail-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .hero-detail-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .hero-stat-box {
+        padding: 10px;
+        border-radius: 10px;
+        background: #0f141f;
+        border: 1px solid #263147;
+      }
+
+      .hero-stat-box span {
+        display: block;
+        color: #8f9bb3;
+        font-size: 11px;
+      }
+
+      .hero-stat-box strong {
+        font-size: 16px;
+        color: #f8fbff;
+      }
+
+      .hero-skill-box {
+        padding: 12px;
+        border-radius: 10px;
+        background: #0f141f;
+        border: 1px solid #263147;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #cfd8ea;
+      }
+
+      .hero-skill-box strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #fde047;
+      }
+
+
+      .tower-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 1060;
+        display: flex;
+        flex-direction: column;
+        background:
+          radial-gradient(circle at top left, rgba(250, 204, 21, 0.12), transparent 32rem),
+          radial-gradient(circle at bottom right, rgba(77, 166, 255, 0.12), transparent 30rem),
+          #0b0f17;
+        color: #eef2f7;
+      }
+      .tower-screen[hidden] {
+        display: none;
+      }
+      .tower-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+        padding: 18px clamp(16px, 4vw, 36px) 28px;
+        overflow-y: auto;
+        align-content: start;
+      }
+      .tower-card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px;
+        border-radius: 12px;
+        background: #151b28;
+        border: 1px solid #2b364d;
+        transition: 140ms ease;
+      }
+      .tower-card:hover {
+        border-color: #facc15;
+        background: #1a2335;
+      }
+      .tower-card.cleared {
+        border-color: #4cd97b;
+      }
+      .tower-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .tower-card-num {
+        font-size: 15px;
+        font-weight: 800;
+        color: #fde047;
+      }
+      .tower-card-meta {
+        font-size: 12px;
+        color: #9fb0c8;
+      }
+      .tower-card-heroes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .tower-hero-pill {
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: #0d121c;
+        border: 1px solid #29344b;
+        font-size: 11px;
+        color: #dce6f5;
+      }
+      .admin-controls-box {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+        padding: 8px;
+        border-radius: 8px;
+        background: rgba(245, 158, 11, 0.08);
+        border: 1px dashed rgba(245, 158, 11, 0.5);
+      }
+      .admin-controls-box button {
+        min-height: 28px;
+        padding: 4px 8px;
+        font-size: 11px;
+        border-color: #d97706;
+        background: #291d0e;
+        color: #fde68a;
+      }
+      .admin-controls-box button:hover {
+        background: #3d2b13;
+      }
+      .admin-toggle-btn {
+        min-height: 32px;
+        padding: 4px 10px;
+        font-size: 12px;
+        border-color: #f59e0b;
+        background: #1f170c;
+        color: #fde68a;
+      }
+      .admin-toggle-btn.active {
+        background: #b45309;
+        color: #fff;
+      }
+      .mode-badge {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #1e3a5f;
+        border: 1px solid #60a5fa;
+        color: #dbeafe;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .next-wave-btn {
+        border-color: #4cd97b;
+        background: #14532d;
+        color: #dcfce7;
+      }
+      .next-wave-btn:hover {
+        background: #166534;
+      }
+
+      @media (max-width: 780px) {
+        .hero-gallery-body {
+          grid-template-columns: 1fr;
+        }
+      }
+    
+      .tower-stage-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px clamp(16px, 4vw, 36px);
+        overflow: hidden;
+      }
+      .tower-stack {
+        width: min(560px, 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        transition: transform 520ms cubic-bezier(0.22, 0.9, 0.25, 1), opacity 420ms ease;
+      }
+      .tower-stack.pull-down {
+        animation: tower-pull-down 620ms cubic-bezier(0.2, 0.88, 0.25, 1);
+      }
+      @keyframes tower-pull-down {
+        0% {
+          transform: translateY(-76px);
+          opacity: 0.45;
+        }
+        100% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      .tower-floor-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 18px 20px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #182235, #0f1522);
+        border: 1px solid #354769;
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+      }
+      .tower-floor-card.is-upper-locked {
+        opacity: 0.52;
+        filter: grayscale(0.65) brightness(0.65);
+        border-style: dashed;
+      }
+      .tower-floor-card.is-cleared {
+        filter: brightness(0.55) saturate(0.55);
+        border-color: #facc15;
+        background: linear-gradient(145deg, #14171f, #090b10);
+      }
+      .tower-floor-card.is-boss {
+        border-color: #f97316;
+        box-shadow: 0 0 26px rgba(249, 115, 22, 0.28);
+      }
+      .tower-floor-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .tower-floor-stars {
+        color: #facc15;
+        font-size: 16px;
+        letter-spacing: 2px;
+      }
+      .tower-roster-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+      }
+      .tower-unit-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 78px;
+        padding: 6px;
+        border-radius: 10px;
+        background: #0d121c;
+        border: 1px solid #2b3852;
+        font-size: 11px;
+      }
+      .tower-unit-tile img {
+        width: 52px;
+        height: 52px;
+        object-fit: cover;
+        object-position: 50% 20%;
+        border-radius: 6px;
+        image-rendering: pixelated;
+      }
+      .tower-unit-tile.boss-tile {
+        width: 148px;
+        padding: 12px;
+        border-color: #fb923c;
+        background: radial-gradient(circle at top, rgba(249, 115, 22, 0.25), #0d121c 75%);
+      }
+      .tower-unit-tile.boss-tile img {
+        width: 108px;
+        height: 108px;
+      }
+      .tower-nav-pager {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+    </style>
+  <style>
+      .tw-view { width: min(100%, 960px, calc((100vh - 190px) * 1.06)); min-width: min(100%, 560px); margin: 0 auto; overflow: hidden; border-radius: 6px; }
+      .tw-floor { position: relative; aspect-ratio: 512 / 160; background-size: 400% 100%; image-rendering: pixelated; animation: tw-torch .55s steps(4) infinite; }
+      @keyframes tw-torch { to { background-position-x: 133.3333%; } }
+      .tw-slot { position: absolute; bottom: 8%; width: 17%; height: 70%; transform: translateX(-50%); }
+      .tw-slot i { position: absolute; left: 12%; right: 12%; bottom: 0; height: 13%; border-radius: 50%; background: #5d4a3c; border: 2px solid #140e14; box-shadow: inset 0 3px #d8bd8c; }
+      .tw-slot img { position: absolute; bottom: 7%; width: 100%; height: 88%; object-fit: contain; object-position: bottom; image-rendering: pixelated; }
+      .tw-slot.boss { width: 23%; height: 86%; }
+      .tw-name, .tw-btn, .tw-stars { position: absolute; z-index: 2; top: 4%; }
+      .tw-name { left: 5%; font-weight: 800; font-size: clamp(10px, 1.6vw, 15px); color: #ffe9a8; text-shadow: 2px 2px #140e14; }
+      .tw-name small { display: block; color: #e3e8f5; }
+      .tw-floor .tw-btn { right: 5%; min-height: 0; padding: .4em 1em; background: #b87925; border: 2px solid #140e14; border-radius: 3px; box-shadow: inset 0 2px #f0c063; }
+      .tw-stars { left: 50%; transform: translateX(-50%); display: flex; gap: 4px; font-size: clamp(18px, 4vw, 36px); color: #ffd23f; text-shadow: 2px 2px #140e14, -2px 0 #140e14, 0 -2px #140e14; }
+      .tw-stars b { animation: tw-pop .45s backwards; }
+      .tw-stars b:nth-child(2) { animation-delay: .2s; margin-top: -3px; }
+      .tw-stars b:nth-child(3) { animation-delay: .4s; }
+      @keyframes tw-pop { from { opacity: 0; transform: scale(2.4); } }
+      .tw-cloud { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; overflow: hidden; background: rgba(150, 158, 200, .7); }
+      .tw-cloud::before, .tw-cloud::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14' preserveAspectRatio='none' shape-rendering='crispEdges'><path fill='%23eef0fb' d='M4 9h32v4H4zM8 6h11v3H8zM21 4h11v5H21zM11 4h5v2h-5zM24 2h5v2h-5z'/><path fill='%23aab0d6' d='M4 12h32v2H4z'/></svg>") 0 0 / 45% 62% repeat-x, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14' preserveAspectRatio='none' shape-rendering='crispEdges'><path fill='%23eef0fb' d='M4 9h32v4H4zM8 6h11v3H8zM21 4h11v5H21zM11 4h5v2h-5zM24 2h5v2h-5z'/><path fill='%23aab0d6' d='M4 12h32v2H4z'/></svg>") 40% 100% / 45% 66% repeat-x; animation: tw-drift 14s linear infinite; }
+      .tw-cloud::after { opacity: .75; transform: scaleX(-1) translateY(12%); animation-duration: 22s; }
+      @keyframes tw-drift { to { background-position-x: 81.818%, 121.818%; } }
+      .tw-cloud span { position: relative; z-index: 1; padding: 6px 14px; background: #171c27; border: 2px solid #140e14; border-radius: 3px; font-weight: 800; font-size: clamp(11px, 1.8vw, 16px); }
+      @media (prefers-reduced-motion: reduce) { .tw-floor, .tw-stars b, .tw-cloud::before, .tw-cloud::after { animation: none; } }
+    </style>
+  <style>
+      body.endless .bar, body.endless .panel-heading, body.endless .formation-row, body.endless #teamAPicker,
+      body.endless #turnOrder, body.endless #btnSkip, body.endless #battleCountdown { display: none !important; }
+      .team-bar { flex-basis: 100%; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
+      .team-card { cursor: pointer; padding: 8px; background: #171c27; border: 2px solid #293247; border-radius: 8px; }
+      .team-card.lit { border-color: #ffd23f; box-shadow: 0 0 12px #ffd23f99; background: #2a2718; }
+      .team-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+      .team-head button.using { background: #24804a; border-color: #4cd97b; }
+      .team-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+      .team-slot { display: grid; justify-items: center; min-width: 0; min-height: 58px; align-content: center; background: #0d1017; border: 1px solid #354159; border-radius: 4px; }
+      .team-slot img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+      .team-slot em { font-style: normal; font-size: 11px; max-width: 100%; overflow: hidden; }
+      .team-slot.empty { color: #65749a; border-style: dashed; }
+      #heroGalleryScreen { overflow-y: auto; }
+    </style>
+  <style>
+      @import url("https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&display=swap");
+      #towerScreen { font-family: "Alegreya SC", Georgia, serif; color: #d8cdb4; overflow-y: auto; background: url("data:image/png;base64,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") center / cover fixed #1a1e30; image-rendering: pixelated; }
+      #towerScreen .hero-gallery-header { background: #15121aee; border-bottom: 2px solid #6d5a38; padding-block: 8px; }
+      #towerScreen h2 { font: 700 26px "Alegreya SC", Georgia, serif; color: #d8cdb4; letter-spacing: .04em; }
+      #towerScreen button { font-family: "Alegreya SC", Georgia, serif; border-radius: 0; }
+      #towerScreen header button { background: #211d27; color: #d8cdb4; border: 2px solid #6d5a38; }
+      #towerGrid { padding: 12px 0 0; margin: 0 auto; max-width: none; }
+      #towerGrid .tw-view { width: min(94vw, 1200px, calc((100vh - 170px) * 1.3)); min-width: min(94vw, 640px); aspect-ratio: 512 / 392; margin: 0 auto; overflow: hidden; background: #2a2630; border: 4px solid #0e0c11; box-shadow: 0 0 0 2px #6d5a38, 0 18px 40px #000c; }
+      .tw-slot i { left: 16%; right: 16%; height: 6%; background: #0009; border: 0; box-shadow: none; }
+      .tw-slot { width: 18%; height: 74%; }
+      .tw-floor .tw-name { left: 7.5%; top: 9%; padding: 2px 12px; font-weight: 700; font-size: clamp(12px, 1.4vw, 18px); color: #e6dcc2; text-shadow: 1px 1px #000; background: #15121ae0; border-left: 3px solid #a5854a; }
+      .tw-name small { font-weight: 500; color: #a99f8a; }
+      .tw-floor .tw-btn { right: 7.5%; top: 9%; padding: .35em 1.4em; font-weight: 700; font-size: clamp(12px, 1.4vw, 18px); color: #f0e4c8; background: #6e2b27; border: 2px solid #0e0c11; box-shadow: inset 0 0 0 1px #b08a4c; }
+      .tw-floor .tw-btn:hover { background: #87352f; }
+      .tw-stars { color: #c9a24e; font-size: clamp(16px, 2.6vw, 30px); top: 9%; }
+      .tw-cloud { background: #252a3acc; }
+      .tw-cloud::before, .tw-cloud::after { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAAAwCAYAAADZ9HK+AAACPUlEQVR4nO2czY3CMBBGnVVaoAmUOjhRBRUgTpTACVEBVXCijogmaGIPi1lj/BM7E3uS+Z7ELWsn/p4H21mhFAAAAAAAEEcTu2B/PD8pOrqcDquUtl3Xx6BuTwJeAaiCnwIzzJz7hAz/fAnAOXhq5iTCVNXtQwBJ4Ws4S1Ciur0FkBi+hqMEY/KwnyfUViM5eBNOElBkcjkdVkPa+RnbEaCFakIObQcCvOBQCWvcAwQw2B/Pz1oi1OoXAjjgUA1KAQE8SJEAAggHAgSQUAUggHAgQIRSVeDR9yW6+QICMKKGBBCAGaUlgABMuN+u73cRJSWAAIyoIQEEiFC6JNsS6M9UQACGmBJoppKhJW1tYdTamin1J8Fmu3NuQUP3te66pH4gQATXbKzRt08Gk9TwlYIAXmrOfhepMgwFAjjQ4dec/SF897Xu0k8tIYABt1lfAuwCXtjhc5391GRVAHOwchYeXPDN+LmG/+j7aXcBcy+Rsfufa/Bj8Aow97BtpISfWgWcAqQMVs7KsyShZ1lK6Bp9eJQiwYcA3GZJznea/fcmSws8hH722Pi15sUmXAYrdcG5tIVdKvYRckyExnWqlDJYm+3uOcVOgGoNIiV4m6GnhR/nAPfbdZUzYNQLRqqTOKnhKzU8y1ZfPLbDsd/XZjsmqWfgkkN3ocfDN3bR3wgagtk41aINQZaB5CiY4l+ZEH4dSCqAxlVmQhWB8+5DCqQCKDXuXTXCLw/528DcEBF+HcgrgE2oIiB0ACrzC48MRFhec+CFAAAAAElFTkSuQmCC") 0 0 / 40% 55% repeat-x, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAAAwCAYAAADZ9HK+AAACPUlEQVR4nO2czY3CMBBGnVVaoAmUOjhRBRUgTpTACVEBVXCijogmaGIPi1lj/BM7E3uS+Z7ELWsn/p4H21mhFAAAAAAAEEcTu2B/PD8pOrqcDquUtl3Xx6BuTwJeAaiCnwIzzJz7hAz/fAnAOXhq5iTCVNXtQwBJ4Ws4S1Ciur0FkBi+hqMEY/KwnyfUViM5eBNOElBkcjkdVkPa+RnbEaCFakIObQcCvOBQCWvcAwQw2B/Pz1oi1OoXAjjgUA1KAQE8SJEAAggHAgSQUAUggHAgQIRSVeDR9yW6+QICMKKGBBCAGaUlgABMuN+u73cRJSWAAIyoIQEEiFC6JNsS6M9UQACGmBJoppKhJW1tYdTamin1J8Fmu3NuQUP3te66pH4gQATXbKzRt08Gk9TwlYIAXmrOfhepMgwFAjjQ4dec/SF897Xu0k8tIYABt1lfAuwCXtjhc5391GRVAHOwchYeXPDN+LmG/+j7aXcBcy+Rsfufa/Bj8Aow97BtpISfWgWcAqQMVs7KsyShZ1lK6Bp9eJQiwYcA3GZJznea/fcmSws8hH722Pi15sUmXAYrdcG5tIVdKvYRckyExnWqlDJYm+3uOcVOgGoNIiV4m6GnhR/nAPfbdZUzYNQLRqqTOKnhKzU8y1ZfPLbDsd/XZjsmqWfgkkN3ocfDN3bR3wgagtk41aINQZaB5CiY4l+ZEH4dSCqAxlVmQhWB8+5DCqQCKDXuXTXCLw/528DcEBF+HcgrgE2oIiB0ACrzC48MRFhec+CFAAAAAElFTkSuQmCC") 40% 100% / 40% 65% repeat-x; animation-duration: 40s; image-rendering: pixelated; }
+      .tw-cloud::after { animation-duration: 65s; }
+      .tw-cloud span { border-radius: 0; background: #15121a; border: 2px solid #6d5a38; color: #d8cdb4; padding: 4px 20px; }
+      #towerGrid .tower-nav-pager { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 14px 0 8px; }
+      #towerGrid .tower-nav-pager button, #towerGrid .tw-rail button { background: #211d27; color: #d8cdb4; border: 2px solid #6d5a38; min-height: 34px; }
+      #towerGrid button:disabled { opacity: .4; }
+      .tw-rail { position: fixed; left: 22px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column-reverse; gap: 4px; }
+      #towerGrid .tw-rail button { width: 40px; padding: 0; }
+      #towerGrid .tw-rail button.boss { border-color: #8d3a32; }
+      #towerGrid .tw-rail button.done { background: #5a4a2a; }
+      #towerGrid .tw-rail button.here { background: #d8cdb4; color: #15121a; }
+      @media (max-width: 900px) { .tw-rail { display: none; } }
     </style>
   </head>
   <body>
@@ -1659,11 +2243,17 @@
       </div>
 
       <nav class="home-bottom-nav" aria-label="Điều hướng chính">
-        <div class="home-nav-item active">
-          <span class="home-nav-icon">⌂</span>
-          <span>Trang chủ</span>
+        <div id="endlessNav" class="home-nav-item active" role="button" tabindex="0" aria-label="Đánh vô hạn">
+          <span class="home-nav-icon">∞</span>
+          <span>Đánh vô hạn</span>
         </div>
-        <div class="home-nav-item">
+        <div
+          id="charactersNav"
+          class="home-nav-item"
+          role="button"
+          tabindex="0"
+          aria-label="Nhân vật"
+        >
           <span class="home-nav-icon">♟</span>
           <span>Nhân vật</span>
         </div>
@@ -1672,27 +2262,87 @@
           class="home-nav-item home-nav-adventure"
           role="button"
           tabindex="0"
-          aria-label="Đi ải"
+          aria-label="Vượt ải"
         >
           <span class="home-adventure-circle">▶</span>
-          <span>Đi ải</span>
+          <span>Vượt ải</span>
         </div>
-        <div class="home-nav-item">
-          <span class="home-nav-icon">◆</span>
-          <span>Trang bị</span>
+        <div class="home-nav-item" role="button" tabindex="0" aria-label="Túi đồ">
+          <span class="home-nav-icon">🎒</span>
+          <span>Túi đồ</span>
         </div>
-        <div class="home-nav-item">
+        <div id="towerNav" class="home-nav-item" role="button" tabindex="0" aria-label="Đấu vượt tháp">
           <span class="home-nav-icon">♜</span>
           <span>Đấu vượt tháp</span>
         </div>
       </nav>
     </section>
 
+    <section
+      id="heroGalleryScreen"
+      class="hero-gallery-screen"
+      aria-label="Danh sách nhân vật"
+      hidden
+    >
+      <header class="hero-gallery-header">
+        <div class="hero-gallery-title">
+          <h2>NHÂN VẬT</h2>
+          <span id="heroGalleryCount">0 / 0 tướng</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center"><button id="btnAdminToggle" class="admin-toggle-btn" type="button" aria-pressed="false">👑 Admin: TẮT</button><button id="heroGalleryClose" class="battle-home-button" type="button">
+          ← Trang chủ
+        </button>
+        </div>
+      </header>
+
+      <div class="hero-gallery-filters">
+        <div class="filter-group" id="elemFilterGroup">
+          <button class="filter-chip active" data-elem="ALL" type="button">Tất cả hệ</button>
+          <button class="filter-chip" data-elem="Fire" type="button">🔥 Lửa</button>
+          <button class="filter-chip" data-elem="Water" type="button">💧 Nước</button>
+          <button class="filter-chip" data-elem="Leaf" type="button">🍃 Lá</button>
+          <button class="filter-chip" data-elem="Earth" type="button">⛰ Đất</button>
+        </div>
+        <div class="filter-group" id="factionFilterGroup">
+          <button class="filter-chip active" data-faction="ALL" type="button">Tất cả phe</button>
+          <button class="filter-chip" data-faction="Academy" type="button">✦ Học viện</button>
+          <button class="filter-chip" data-faction="Under" type="button">☾ Hội ngầm</button>
+          <button class="filter-chip" data-faction="Anomaly" type="button">◇ Dị thể</button>
+        </div>
+      </div>
+
+      <div class="hero-gallery-body">
+        <div id="heroGalleryGrid" class="hero-gallery-grid"></div>
+        <aside id="heroDetailPanel" class="hero-detail-panel"></aside>
+      </div>
+    </section>
+
+    <section
+      id="towerScreen"
+      class="tower-screen"
+      aria-label="Đấu vượt tháp"
+      hidden
+    >
+      <header class="hero-gallery-header">
+        <div class="hero-gallery-title">
+          <h2>ĐẤU VƯỢT THÁP</h2>
+          <span id="towerProgressText">0 / 10 tầng hoàn thành</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btnTowerAdminToggle" class="admin-toggle-btn" type="button" aria-pressed="false">👑 Admin: TẮT</button>
+          <button id="towerCloseBtn" class="battle-home-button" type="button">
+            ← Trang chủ
+          </button>
+        </div>
+      </header>
+      <div id="towerGrid" class="tower-stage-wrap"></div>
+    </section>
+
     <main class="app-shell">
       <header class="topbar">
         <div>
           <h1 class="title">PIXEL AUTO-BATTLE</h1>
-          <p class="subtitle">Arena 5 versus 5 • Skill MVP</p>
+          <p class="subtitle">Arena 5 versus 5 • <span id="modeLabel">Đánh vô hạn — Ải 1</span></p>
         </div>
         <button id="battleHomeButton" class="battle-home-button" type="button">
           Trang chủ
@@ -2029,7 +2679,7 @@
                   >VICTORY</strong
                 >
                 <span id="battleResultSub" class="battle-result-sub"></span>
-                <span class="battle-result-hint">Bấm để đóng</span>
+                <button id="btnNextWave" class="next-wave-btn" type="button" hidden>▶ Ải tiếp theo</button><span class="battle-result-hint">Bấm nền để đóng</span>
               </div>
               <div id="unitTooltip" class="unit-tooltip" hidden></div>
               <div id="turnOrder" class="turn-order" aria-label="Thứ tự ra trận">
@@ -2706,7 +3356,7 @@
         terra: "img/Dat_Terra/Terra_face.png",
       };
 
-      function makeTeam(side, ids = null) {
+      function makeTeam(side, ids = null, overrideLv = null, overrideStars = null) {
         const list =
           ids && ids.length
             ? ids
@@ -2742,13 +3392,23 @@
         return assignments.map(({ hero: r, front }) => {
           const lane = front ? "front" : "back";
           const position = lanePositions[lane][laneRows[lane]++];
+          const lv = overrideLv != null ? overrideLv : (r.lv || 1);
+          const stars = overrideStars != null ? overrideStars : (r.stars || 1);
+          const statScale = (1 + (lv - 1) * 0.08) * (1 + (stars - 1) * 0.12);
+          const scaledHp = Math.round(r.hp * statScale);
+          const scaledAtk = Math.round(r.atk * statScale);
+          const scaledDef = Math.round(r.def * statScale);
           return {
             ...r,
+            lv,
+            stars,
             side,
             position,
             front,
-            hp: r.hp,
-            maxHp: r.hp,
+            hp: scaledHp,
+            maxHp: scaledHp,
+            atk: scaledAtk,
+            def: scaledDef,
             shield: 0,
             energy: 0,
             atkDebuffTurns: 0,
@@ -2767,7 +3427,13 @@
 
       function createFreshTeam(previousTeam, side) {
         const ids = previousTeam.map((unit) => unit.id);
-        const freshTeam = side === "A" ? makeTeamA(ids) : makeTeam(side, ids);
+        const freshTeam =
+          side === "A"
+            ? makeTeamA(ids)
+            : previousTeam.map((u) => {
+                const fresh = makeTeam(side, [u.id], u.lv, u.stars)[0];
+                return u.isBoss ? applyBoss(fresh) : fresh;
+              });
         return freshTeam.map((unit, index) => ({
           ...unit,
           position: previousTeam[index].position,
@@ -2811,7 +3477,7 @@
         battleResult.hidden = true;
         battleResult.classList.remove("is-victory", "is-defeat", "is-draw");
       };
-      const showBattleResult = (outcome, turn) => {
+      let showBattleResult = (outcome, turn) => {
         battleResult.classList.remove("is-victory", "is-defeat", "is-draw");
         if (outcome === "A") {
           battleResult.classList.add("is-victory");
@@ -2902,7 +3568,7 @@
       }
 
       async function showBattleCountdown(runId) {
-        if (skipBattle) {
+        if (skipBattle || gameMode === "endless") {
           battleCountdown.hidden = true;
           return true;
         }
@@ -2932,6 +3598,7 @@
         hideBattleResult();
         teamA = createFreshTeam(teamA, "A");
         teamB = createFreshTeam(teamB, "B");
+        if (gameMode === "endless") applyEndlessHp();
         running = true;
         btnSkip.disabled = false;
         document.getElementById("btnImport").disabled = true;
@@ -3439,7 +4106,7 @@
               } else if (!skipBattle && u.id === "kairo" && !isUlt) {
                 await animateKairoBasicAttack(u, target);
                 if (runId !== battleRunId) return;
-              } else if (!skipBattle && u.id === "mina" && !isUlt) {
+              } else if (!skipBattle && u.id === "mina" && !isUlt && window.playMinaAttack) {
                 await window.playMinaAttack(u, target);
                 if (runId !== battleRunId) return;
               } else if (!skipBattle && u.id === "rik" && !isUlt && window.playRikAttack) {
@@ -4297,9 +4964,42 @@
       };
       ARENA_BG.src = "img/bg_steppe.png";
 
+      const battleBgCache = {};
+      function getBattleBgImage(floor) {
+        const src = getTowerBgImage(floor).getAttribute("src").replace("tang_", "tran_");
+        if (!battleBgCache[src]) {
+          const img = new Image();
+          img.onload = () => draw();
+          img.src = src;
+          battleBgCache[src] = img;
+        }
+        return battleBgCache[src];
+      }
+
       function draw() {
+        ctx.imageSmoothingEnabled = false;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (arenaBgReady && ARENA_BG.naturalWidth > 0) {
+        const towerImg = (typeof gameMode !== "undefined" && gameMode === "tower")
+          ? getBattleBgImage(currentTowerFloor)
+          : null;
+        if (towerImg && towerImg.complete && towerImg.naturalWidth > 0) {
+          const frameW = towerImg.naturalWidth / 4;
+          const frameH = towerImg.naturalHeight;
+          ctx.drawImage(
+            towerImg,
+            towerFrameIndex * frameW,
+            0,
+            frameW,
+            frameH,
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+          );
+          ctx.imageSmoothingEnabled = true;
+          ctx.fillStyle = "rgba(8, 12, 20, 0.34)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else if (arenaBgReady && ARENA_BG.naturalWidth > 0) {
           ctx.drawImage(ARENA_BG, 0, 0, canvas.width, canvas.height);
           // Phủ nhẹ lớp tối dịu để nhân vật, thanh máu và hiệu ứng chiêu rõ nét hơn
           ctx.fillStyle = "rgba(10, 18, 12, 0.22)";
@@ -4396,7 +5096,18 @@
           });
         });
         teamA.forEach((u) => drawUnit(u, unitX(u), unitY(u)));
-        teamB.forEach((u) => drawUnit(u, unitX(u), unitY(u)));
+        teamB.forEach((u) => {
+          if (u.isBoss) {
+            ctx.save();
+            ctx.translate(unitX(u) + 28, unitY(u) + 28);
+            ctx.scale(1.35, 1.35);
+            ctx.translate(-(unitX(u) + 28), -(unitY(u) + 28));
+            drawUnit(u, unitX(u), unitY(u));
+            ctx.restore();
+          } else {
+            drawUnit(u, unitX(u), unitY(u));
+          }
+        });
         drawFloatingNumbers();
         renderDamageStats();
         positionCharacterImages();
@@ -4424,10 +5135,11 @@
             !unit || !unit.alive || !image.complete || image.naturalWidth === 0;
           if (image.hidden) return;
           image.classList.toggle("kairo-reversed", unit.side === "B");
-          image.style.left = `${(unitX(unit) + 7) * scaleX}px`;
-          image.style.top = `${unitY(unit) * scaleY}px`;
-          image.style.width = `${42 * scaleX}px`;
-          image.style.height = `${56 * scaleY}px`;
+          const k = unit.isBoss ? 1.35 : 1;
+          image.style.left = `${(unitX(unit) + 28 - 21 * k) * scaleX}px`;
+          image.style.top = `${(unitY(unit) + 28 - 28 * k) * scaleY}px`;
+          image.style.width = `${42 * k * scaleX}px`;
+          image.style.height = `${56 * k * scaleY}px`;
         });
       }
 
@@ -4827,6 +5539,709 @@
           log("Mã không hợp lệ.");
         }
       };
+
+      // Mặc định Lv & cấp sao cho toàn bộ nhân vật (có thể chỉnh sửa hoặc lưu sau)
+      ROSTER.forEach((hero) => {
+        if (hero.lv == null) hero.lv = 1;
+        if (hero.stars == null) hero.stars = 3;
+      });
+
+      // ===== MÀN HÌNH NHÂN VẬT (HERO GALLERY) =====
+      const heroGalleryScreen = document.getElementById("heroGalleryScreen");
+      const heroGalleryGrid = document.getElementById("heroGalleryGrid");
+      const heroDetailPanel = document.getElementById("heroDetailPanel");
+      const heroGalleryCount = document.getElementById("heroGalleryCount");
+      const charactersNav = document.getElementById("charactersNav");
+      const heroGalleryClose = document.getElementById("heroGalleryClose");
+
+      let galleryElemFilter = "ALL";
+      let galleryFactionFilter = "ALL";
+      let selectedGalleryHeroId = ROSTER[0]?.id || "kairo";
+
+      function renderHeroDetail(hero) {
+        if (!hero) {
+          heroDetailPanel.innerHTML = `<p class="unit-tooltip-muted">Không có tướng phù hợp bộ lọc.</p>`;
+          return;
+        }
+        const elemColor = ELEM_COLOR[hero.elem] || "#8f9bb3";
+        const factionColor = FACTION_COLOR[hero.faction] || "#8f9bb3";
+        const roleName = ROLE_LABEL[hero.id] || "Tướng";
+        const posLabel = hero.front ? "Hàng trước" : "Hàng sau";
+        const scale = (1 + ((hero.lv || 1) - 1) * 0.08) * (1 + ((hero.stars || 1) - 1) * 0.12);
+
+        heroDetailPanel.innerHTML =
+          `<div class="hero-detail-preview" id="heroDetailPreviewSlot"></div>` +
+          `<div>` +
+          `<h3 class="hero-detail-name">${hero.name}</h3>` +
+          `<div class="hero-detail-level-row">` +
+          `<span class="hero-detail-lv">Lv.${hero.lv || 1}</span>` +
+          `<span class="hero-detail-stars">${"★".repeat(hero.stars || 1)}${"☆".repeat(Math.max(0, 5 - (hero.stars || 1)))}</span>` +
+          `</div>` +
+          `<div class="hero-detail-badges">` +
+          `<span class="unit-badge" style="background:${elemColor}">${ELEM_ICON[hero.elem] || ""} ${ELEM_LABEL[hero.elem] || hero.elem}</span>` +
+          `<span class="unit-badge" style="background:${factionColor}">${FACTION_ICON[hero.faction] || ""} ${FACTION_LABEL[hero.faction] || hero.faction}</span>` +
+          `<span class="unit-badge" style="background:#334155;color:#f8fafc">${roleName} • ${posLabel}</span>` +
+          `</div>` +
+          `</div>` +
+          `<div class="hero-detail-stats">` +
+          `<div class="hero-stat-box"><span>HP</span><strong>${Math.round(hero.hp * scale)}</strong></div>` +
+          `<div class="hero-stat-box"><span>ATK</span><strong>${Math.round(hero.atk * scale)}</strong></div>` +
+          `<div class="hero-stat-box"><span>DEF</span><strong>${Math.round(hero.def * scale)}</strong></div>` +
+          `<div class="hero-stat-box"><span>TỐC ĐỘ</span><strong>${hero.spd}</strong></div>` +
+          `</div>` +
+          `<div class="hero-skill-box">` +
+          `<strong>Kỹ năng đặc biệt</strong>` +
+          `<div>Đòn thường: 1.00×ATK</div>` +
+          `<div>${SKILL_LABEL[hero.skill] || hero.skill}</div>` +
+          `</div>`;
+
+        const slot = document.getElementById("heroDetailPreviewSlot");
+        if (HERO_PORTRAITS[hero.id]) {
+          const img = document.createElement("img");
+          img.src = HERO_PORTRAITS[hero.id];
+          img.alt = hero.name;
+          img.onerror = () => img.replaceWith(createPixelPortraitCanvas(hero, 128));
+          slot.appendChild(img);
+        } else {
+          slot.appendChild(createPixelPortraitCanvas(hero, 128));
+        }
+      }
+
+      function renderHeroGallery() {
+        const filtered = ROSTER.filter((hero) => {
+          const matchElem =
+            galleryElemFilter === "ALL" || hero.elem === galleryElemFilter;
+          const matchFaction =
+            galleryFactionFilter === "ALL" || hero.faction === galleryFactionFilter;
+          return matchElem && matchFaction;
+        });
+
+        heroGalleryCount.textContent = `${filtered.length} / ${ROSTER.length} tướng`;
+        heroGalleryGrid.innerHTML = "";
+
+        if (!filtered.some((h) => h.id === selectedGalleryHeroId)) {
+          selectedGalleryHeroId = filtered[0]?.id || null;
+        }
+
+        filtered.forEach((hero) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className =
+            "gallery-card" + (hero.id === selectedGalleryHeroId ? " selected" : "");
+
+          const media = document.createElement("div");
+          media.className = "gallery-card-media";
+          const imgSrc = HERO_FACES[hero.id] || HERO_PORTRAITS[hero.id];
+          if (imgSrc) {
+            const img = document.createElement("img");
+            img.src = imgSrc;
+            img.alt = hero.name;
+            img.onerror = () => img.replaceWith(createPixelPortraitCanvas(hero, 64));
+            media.appendChild(img);
+          } else {
+            media.appendChild(createPixelPortraitCanvas(hero, 64));
+          }
+          const lvBadge = document.createElement("span");
+          lvBadge.className = "gallery-card-lv";
+          lvBadge.textContent = `Lv.${hero.lv || 1}`;
+          media.appendChild(lvBadge);
+          card.appendChild(media);
+
+          const stars = document.createElement("div");
+          stars.className = "gallery-card-stars";
+          stars.textContent = "★".repeat(hero.stars || 1) + "☆".repeat(Math.max(0, 5 - (hero.stars || 1)));
+          card.appendChild(stars);
+
+          const name = document.createElement("span");
+          name.className = "gallery-card-name";
+          name.textContent = hero.name;
+
+          const meta = document.createElement("div");
+          meta.className = "gallery-card-meta";
+          meta.innerHTML =
+            `<span style="color:${ELEM_COLOR[hero.elem]}">${ELEM_ICON[hero.elem] || ""}</span>` +
+            `<span style="color:${FACTION_COLOR[hero.faction]}">${FACTION_ICON[hero.faction] || ""}</span>`;
+
+          card.append(name, meta);
+          card.onclick = () => {
+            selectedGalleryHeroId = hero.id;
+            renderHeroGallery();
+          };
+          heroGalleryGrid.appendChild(card);
+        });
+
+        const activeHero =
+          filtered.find((h) => h.id === selectedGalleryHeroId) || filtered[0] || null;
+        renderHeroDetail(activeHero);
+      }
+
+      function openHeroGallery() {
+        heroGalleryScreen.hidden = false;
+        renderHeroGallery();
+      }
+
+      function closeHeroGallery() {
+        heroGalleryScreen.hidden = true;
+      }
+
+      charactersNav.addEventListener("click", openHeroGallery);
+      charactersNav.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openHeroGallery();
+        }
+      });
+      heroGalleryClose.addEventListener("click", closeHeroGallery);
+
+      document.querySelectorAll("#elemFilterGroup .filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          galleryElemFilter = btn.dataset.elem;
+          document
+            .querySelectorAll("#elemFilterGroup .filter-chip")
+            .forEach((b) => b.classList.toggle("active", b === btn));
+          renderHeroGallery();
+        });
+      });
+
+      document.querySelectorAll("#factionFilterGroup .filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          galleryFactionFilter = btn.dataset.faction;
+          document
+            .querySelectorAll("#factionFilterGroup .filter-chip")
+            .forEach((b) => b.classList.toggle("active", b === btn));
+          renderHeroGallery();
+        });
+      });
+
+
+      // ===== CHẾ ĐỘ CHƠI: ĐÁNH VÔ HẠN, 10 THÁP (1 TẦNG / BOSS MỖI 5 TẦNG) & ADMIN =====
+      let isAdminMode = false;
+      let gameMode = "endless"; // "endless" | "tower" | "campaign"
+      let endlessWave = 1;
+      let currentTowerFloor = 1;
+      let viewedTowerFloor = 1;
+      let towerJustClearedFloor = null;
+      const clearedTowers = new Set();
+
+      const TOWERS = [
+        { floor: 1, name: "Tầng 1: Khởi Đầu", lv: 1, stars: 1, ids: ["rik", "fern", "mina", "lyra", "kairo"] },
+        { floor: 2, name: "Tầng 2: Rừng Sương", lv: 3, stars: 2, ids: ["bram", "sylva", "terra", "nox", "sora"] },
+        { floor: 3, name: "Tầng 3: Bờ Biển", lv: 5, stars: 2, ids: ["kor", "lyra", "tide", "mina", "vex"] },
+        { floor: 4, name: "Tầng 4: Lửa Đỏ", lv: 8, stars: 3, ids: ["pyra", "vex", "kairo", "zeph", "crag"] },
+        { floor: 5, name: "Tầng 5: BOSS Hầm Mỏ", lv: 14, stars: 4, isBoss: true, ids: ["crag", "rik", "nox", "terra", "bram"] },
+        { floor: 6, name: "Tầng 6: Học Viện", lv: 16, stars: 3, ids: ["fern", "sora", "zeph", "sylva", "kairo"] },
+        { floor: 7, name: "Tầng 7: Hội Ngầm", lv: 20, stars: 4, ids: ["vex", "nox", "kor", "mina", "rik"] },
+        { floor: 8, name: "Tầng 8: Dị Thể", lv: 25, stars: 4, ids: ["terra", "tide", "pyra", "bram", "lyra"] },
+        { floor: 9, name: "Tầng 9: Bão Lửa Băng", lv: 31, stars: 5, ids: ["pyra", "zeph", "sora", "kor", "crag"] },
+        { floor: 10, name: "Tầng 10: BOSS Đỉnh Tháp", lv: 42, stars: 5, isBoss: true, ids: ["kairo", "vex", "nox", "sylva", "terra"] },
+      ];
+
+      function isTowerUnlocked(floor) {
+        if (isAdminMode || floor <= 1) return true;
+        return clearedTowers.has(floor - 1);
+      }
+
+      function applyBoss(boss) {
+        boss.isBoss = true;
+        boss.maxHp = Math.round(boss.maxHp * 2.6);
+        boss.hp = boss.maxHp;
+        boss.atk = Math.round(boss.atk * 1.6);
+        boss.def = Math.round(boss.def * 1.4);
+        boss.shield = Math.round(boss.maxHp * 0.15);
+        boss.mult = Math.max(boss.mult, 2.2);
+        boss.name = `BOSS ${boss.name}`;
+        return boss;
+      }
+
+      // ids[0] của tầng boss là con boss, 4 con còn lại là lính thường
+      function buildTowerTeam(tower) {
+        const team = makeTeam("B", tower.ids, tower.lv, tower.stars);
+        if (tower.isBoss) applyBoss(team[0]);
+        return team;
+      }
+
+      function randomEndlessTeam(wave) {
+        const pool = ROSTER.map((h) => h.id).sort(() => Math.random() - 0.5);
+        const ids = pool.slice(0, 5);
+        const lv = Math.min(99, 1 + (wave - 1) * 2);
+        const stars = Math.min(5, 1 + Math.floor((wave - 1) / 3));
+        return { ids, lv, stars };
+      }
+
+      function updateModeLabel() {
+        const el = document.getElementById("modeLabel");
+        if (!el) return;
+        if (gameMode === "tower") {
+          const t = TOWERS.find((x) => x.floor === currentTowerFloor);
+          el.textContent = t
+            ? `${t.name} (Lv.${t.lv} • ${"★".repeat(t.stars)}${t.isBoss ? " • BOSS" : ""})`
+            : "Đấu vượt tháp";
+        } else if (gameMode === "endless") {
+          const lv = Math.min(99, 1 + (endlessWave - 1) * 2);
+          const stars = Math.min(5, 1 + Math.floor((endlessWave - 1) / 3));
+          el.textContent = `Đánh vô hạn — Ải ${endlessWave} (Địch Lv.${lv} • ${stars}★)`;
+        } else {
+          el.textContent = "Vượt ải — Đấu trường 5v5";
+        }
+      }
+
+      function startEndlessMode(wave = 1) {
+        gameMode = "endless";
+        endlessWave = wave;
+        const cfg = randomEndlessTeam(wave);
+        teamB = makeTeam("B", cfg.ids, cfg.lv, cfg.stars);
+        hideBattleResult();
+        updateModeLabel();
+        openAdventure();
+        draw();
+      }
+
+      function startTowerFloor(floor) {
+        const t = TOWERS.find((x) => x.floor === floor);
+        if (!t) return;
+        if (!isTowerUnlocked(floor)) {
+          alert(`Tầng ${floor} đang bị khóa! Hãy thắng tầng ${floor - 1} hoặc bật Admin.`);
+          return;
+        }
+        gameMode = "tower";
+        currentTowerFloor = floor;
+        viewedTowerFloor = floor;
+        teamB = buildTowerTeam(t);
+        towerScreen.hidden = true;
+        hideBattleResult();
+        updateModeLabel();
+        openAdventure();
+        draw();
+      }
+
+      const towerScreen = document.getElementById("towerScreen");
+      const towerGrid = document.getElementById("towerGrid");
+      const towerProgressText = document.getElementById("towerProgressText");
+      const towerNav = document.getElementById("towerNav");
+      const towerCloseBtn = document.getElementById("towerCloseBtn");
+      const btnTowerAdminToggle = document.getElementById("btnTowerAdminToggle");
+
+      function renderTowerCard(t, isUpperLocked = false) {
+        const cleared = clearedTowers.has(t.floor);
+        const unlocked = isTowerUnlocked(t.floor);
+        const el = document.createElement("div");
+        el.className = "tw-floor";
+        el.style.backgroundImage = `url("${getTowerBgImage(t.floor).getAttribute("src")}")`;
+        const xs = [14, 32, 50, 68, 86];
+        const ids = t.isBoss ? [1, 2, 0, 3, 4].map((i) => t.ids[i]) : t.ids;
+        const units = ids.slice(0, xs.length).map((id, i) => {
+          const h = ROSTER.find((x) => x.id === id);
+          const src = HERO_PORTRAITS[id] || HERO_FACES[id] || "";
+          return `<div class="tw-slot${t.isBoss && i === 2 ? " boss" : ""}" style="left:${xs[i]}%">` +
+            `<i></i><img src="${src}" alt="${h ? h.name : id}" title="${h ? h.name : id}" onerror="this.style.visibility='hidden'"></div>`;
+        }).join("");
+        el.innerHTML = units +
+          `<div class="tw-name">${t.name}<small>Lv.${t.lv}${t.isBoss ? " · Boss" : ""}</small></div>` +
+          (cleared ? `<div class="tw-stars" aria-label="3 sao"><b>★</b><b>★</b><b>★</b></div>` : "") +
+          (unlocked
+            ? `<button type="button" class="tw-btn">${cleared ? "Đánh lại" : "Khiêu chiến"}</button>`
+            : `<div class="tw-cloud"><span>Tầng ${t.floor} chưa mở</span></div>`);
+        const btn = el.querySelector(".tw-btn");
+        if (btn) btn.onclick = () => startTowerFloor(t.floor);
+        return el;
+      }
+
+      function renderTowerGrid() {
+        towerProgressText.textContent = `${clearedTowers.size} / ${TOWERS.length} tầng hoàn thành`;
+        towerGrid.innerHTML = "";
+
+        const activeTower = TOWERS.find((t) => t.floor === viewedTowerFloor) || TOWERS[0];
+        const nextTower = TOWERS.find((t) => t.floor === viewedTowerFloor + 1) || null;
+
+        const stack = document.createElement("div");
+        stack.className = "tw-stack";
+        const pulled = towerJustClearedFloor === activeTower.floor;
+        towerJustClearedFloor = null;
+        const prevTower = TOWERS.find((t) => t.floor === activeTower.floor - 1);
+        if (nextTower) stack.appendChild(renderTowerCard(nextTower));
+        stack.appendChild(renderTowerCard(activeTower));
+        if (prevTower) stack.appendChild(renderTowerCard(prevTower));
+        const view = document.createElement("div");
+        view.className = "tw-view";
+        view.appendChild(stack);
+        if (pulled && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          requestAnimationFrame(() => {
+            const h = stack.firstElementChild.offsetHeight;
+            stack.animate(
+              [{ transform: `translateY(-${h}px)` }, { transform: "translateY(0)" }],
+              { duration: 1100, delay: 250, fill: "backwards", easing: "cubic-bezier(.6,0,.25,1.15)" },
+            );
+          });
+        }
+
+        const pager = document.createElement("div");
+        pager.className = "tower-nav-pager";
+        pager.innerHTML =
+          `<button type="button" id="towerPrevBtn" ${viewedTowerFloor <= 1 ? "disabled" : ""}>← Tầng trước</button>` +
+          `<span style="color:#cbd5e1;font-weight:700">Tầng ${viewedTowerFloor} / ${TOWERS.length}</span>` +
+          `<button type="button" id="towerNextBtn" ${viewedTowerFloor >= TOWERS.length ? "disabled" : ""}>Tầng sau →</button>`;
+
+        towerGrid.append(view, pager);
+
+        pager.querySelector("#towerPrevBtn").onclick = () => {
+          viewedTowerFloor = Math.max(1, viewedTowerFloor - 1);
+          renderTowerGrid();
+        };
+        pager.querySelector("#towerNextBtn").onclick = () => {
+          const candidate = Math.min(TOWERS.length, viewedTowerFloor + 1);
+          if (!isTowerUnlocked(candidate)) {
+            alert("Tầng trên đang bị khóa! Bật Admin để mở khóa mọi tầng.");
+            return;
+          }
+          viewedTowerFloor = candidate;
+          renderTowerGrid();
+        };
+      }
+
+      function openTowerScreen() {
+        heroGalleryScreen.hidden = true;
+        towerScreen.hidden = false;
+        renderTowerGrid();
+      }
+
+      towerNav.addEventListener("click", openTowerScreen);
+      towerNav.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openTowerScreen();
+        }
+      });
+      towerCloseBtn.addEventListener("click", () => {
+        towerScreen.hidden = true;
+      });
+
+      const TOWER_SPRITESHEETS = {
+        1: "img/Thap/tang_1_rung_4khung.png",
+        2: "img/Thap/tang_2_nui_4khung.png",
+        3: "img/Thap/tang_3_tren_may_4khung.png",
+        4: "img/Thap/tang_4_vu_tru_4khung.png",
+      };
+      const towerBgCache = {};
+      let towerFrameIndex = 0;
+      let towerAnimTimer = null;
+
+      function getTowerBgImage(floor) {
+        const mappedFloor = floor <= 2 ? 1 : floor <= 5 ? 2 : floor <= 8 ? 3 : 4;
+        const src = TOWER_SPRITESHEETS[mappedFloor] || TOWER_SPRITESHEETS[1];
+        if (!towerBgCache[src]) {
+          const img = new Image();
+          img.onload = () => {
+            if (typeof draw === "function") draw();
+          };
+          img.src = src;
+          towerBgCache[src] = img;
+        }
+        return towerBgCache[src];
+      }
+
+      function ensureTowerBgLoop() {
+        if (towerAnimTimer) return;
+        towerAnimTimer = setInterval(() => {
+          towerFrameIndex = (towerFrameIndex + 1) % 4;
+          if (gameMode === "tower" && heroGalleryScreen.hidden && towerScreen.hidden) {
+            draw();
+          }
+        }, 220);
+      }
+      ensureTowerBgLoop();
+      [1, 2, 3, 4].forEach((f) => getTowerBgImage(f));
+
+      // Nút "Vượt ải" mở đấu trường vượt ải chuẩn
+      adventureNav.removeEventListener("click", openAdventure);
+      adventureNav.addEventListener("click", () => {
+        gameMode = "campaign";
+        hideBattleResult();
+        updateModeLabel();
+        openAdventure();
+        draw();
+      });
+
+      // Nút "Đánh vô hạn" vào thẳng chế độ đánh vô hạn
+      const endlessNav = document.getElementById("endlessNav");
+      if (endlessNav) {
+        const triggerEndless = () => startEndlessMode(endlessWave);
+        endlessNav.addEventListener("click", triggerEndless);
+        endlessNav.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            triggerEndless();
+          }
+        });
+      }
+
+      function syncAdminToggleButtons() {
+        const label = isAdminMode ? "👑 Admin: BẬT" : "👑 Admin: TẮT";
+        [document.getElementById("btnAdminToggle"), btnTowerAdminToggle].forEach((btn) => {
+          if (!btn) return;
+          btn.classList.toggle("active", isAdminMode);
+          btn.setAttribute("aria-pressed", String(isAdminMode));
+          btn.textContent = label;
+        });
+      }
+
+      function toggleAdminMode() {
+        isAdminMode = !isAdminMode;
+        syncAdminToggleButtons();
+        if (!heroGalleryScreen.hidden) renderHeroGallery();
+        if (!towerScreen.hidden) renderTowerGrid();
+      }
+
+      document.getElementById("btnAdminToggle").addEventListener("click", toggleAdminMode);
+      btnTowerAdminToggle.addEventListener("click", toggleAdminMode);
+
+      // Wrap renderHeroDetail to show Admin controls when enabled
+      const _origRenderHeroDetail = renderHeroDetail;
+      renderHeroDetail = function (hero) {
+        _origRenderHeroDetail(hero);
+        if (!hero || !isAdminMode) return;
+        const box = document.createElement("div");
+        box.className = "admin-controls-box";
+        box.innerHTML =
+          `<button type="button" data-act="lvmin">Min Lv</button>` +
+          `<button type="button" data-act="lv1">+1 Lv</button>` +
+          `<button type="button" data-act="lv5">+5 Lv</button>` +
+          `<button type="button" data-act="lv-1">-1 Lv</button>` +
+          `<button type="button" data-act="lvmax">Max Lv</button>` +
+          `<button type="button" data-act="starmin">Min ★</button>` +
+          `<button type="button" data-act="star+">+1 ★</button>` +
+          `<button type="button" data-act="star-">-1 ★</button>` +
+          `<button type="button" data-act="starmax">Max ★</button>`;
+        box.querySelectorAll("button").forEach((btn) => {
+          btn.onclick = () => {
+            const act = btn.dataset.act;
+            if (act === "lvmin") hero.lv = 1;
+            if (act === "lvmax") hero.lv = 100;
+            if (act === "starmin") hero.stars = 1;
+            if (act === "starmax") hero.stars = 5;
+            if (act === "lv1") hero.lv = Math.min(100, (hero.lv || 1) + 1);
+            if (act === "lv5") hero.lv = Math.min(100, (hero.lv || 1) + 5);
+            if (act === "lv-1") hero.lv = Math.max(1, (hero.lv || 1) - 1);
+            if (act === "star+") hero.stars = Math.min(5, (hero.stars || 1) + 1);
+            if (act === "star-") hero.stars = Math.max(1, (hero.stars || 1) - 1);
+            renderHeroGallery();
+            teamA = createFreshTeam(teamA, "A");
+            draw();
+          };
+        });
+        heroDetailPanel.appendChild(box);
+      };
+
+      // Next Wave / Next Tower button on battle result overlay
+      const btnNextWave = document.getElementById("btnNextWave");
+      btnNextWave.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (gameMode === "tower") {
+          if (currentTowerFloor < TOWERS.length) {
+            viewedTowerFloor = currentTowerFloor + 1;
+            towerJustClearedFloor = viewedTowerFloor;
+            openTowerScreen();
+          } else {
+            hideBattleResult();
+            openTowerScreen();
+          }
+        } else {
+          startEndlessMode(endlessWave + 1);
+        }
+      });
+
+      const _origShowBattleResult = showBattleResult;
+      showBattleResult = function (outcome, turn) {
+        _origShowBattleResult(outcome, turn);
+        if (outcome === "A") {
+          if (gameMode === "tower") {
+            clearedTowers.add(currentTowerFloor);
+            viewedTowerFloor = Math.min(TOWERS.length, currentTowerFloor + 1);
+            towerJustClearedFloor = viewedTowerFloor;
+          }
+          btnNextWave.hidden = false;
+          btnNextWave.textContent =
+            gameMode === "tower"
+              ? (currentTowerFloor < TOWERS.length ? `↓ Kéo xuống Tầng ${currentTowerFloor + 1}` : "✓ Xong Tháp")
+              : `▶ Ải ${endlessWave + 1}`;
+        } else {
+          btnNextWave.hidden = true;
+        }
+      };
+
+      // ===== ĐỘI LƯU A B C D + TỰ ĐÁNH VÔ HẠN =====
+      let endlessCarry = null; // % máu team A mang sang ải sau
+      let endlessTimer = null;
+      let activeSlot = "A"; // đội đang xem/sửa
+      let useSlot = "A"; // đội đánh vô hạn dùng
+      let savedTeams = { A: teamA.map((u) => ({ id: u.id, position: u.position })), B: [], C: [], D: [] };
+      try {
+        const data = JSON.parse(localStorage.getItem("savedTeams5v5"));
+        if (data) { savedTeams = { ...savedTeams, ...data.teams }; activeSlot = data.active || "A"; useSlot = data.use || "A"; }
+      } catch {}
+
+      function persistTeams() {
+        try {
+          localStorage.setItem("savedTeams5v5", JSON.stringify({ teams: savedTeams, active: activeSlot, use: useSlot }));
+        } catch {}
+      }
+
+      function loadActiveTeam() {
+        const list = (savedTeams[useSlot] || []).filter((m) => ROSTER.some((h) => h.id === m.id));
+        if (!list.length) return;
+        teamA = makeTeam("A", list.map((m) => m.id));
+        teamA.forEach((u, i) => {
+          if (list[i].position == null) return;
+          u.position = list[i].position;
+          u.front = u.position < 5;
+        });
+      }
+
+      function stopBattle() {
+        clearTimeout(endlessTimer);
+        battleRunId++;
+        running = false;
+        skipBattle = false;
+        flushBattleWaits();
+        battleCountdown.hidden = true;
+        if (finishKairoUltimate) finishKairoUltimate();
+        floatingNumbers.length = 0;
+      }
+
+      function applyEndlessHp() {
+        if (!endlessCarry) return;
+        teamA.forEach((u) => {
+          if (endlessCarry[u.id] != null) u.hp = Math.round(u.maxHp * endlessCarry[u.id]);
+        });
+      }
+
+      const _origStartEndless = startEndlessMode;
+      startEndlessMode = function (wave = 1) {
+        stopBattle();
+        loadActiveTeam();
+        _origStartEndless(wave);
+        runBattle();
+      };
+
+      const _origModeLabel = updateModeLabel;
+      updateModeLabel = function () {
+        _origModeLabel();
+        document.body.classList.toggle("endless", gameMode === "endless");
+      };
+
+      const _resultBeforeAuto = showBattleResult;
+      showBattleResult = function (outcome, turn) {
+        _resultBeforeAuto(outcome, turn);
+        if (gameMode !== "endless") return;
+        btnNextWave.hidden = true;
+        const won = outcome === "A";
+        // thắng: ai chết hồi sinh với 50% máu, ai còn sống hồi thêm 50% máu tối đa
+        endlessCarry = won
+          ? Object.fromEntries(teamA.map((u) => [u.id, u.alive ? Math.min(1, u.hp / u.maxHp + 0.5) : 0.5]))
+          : null;
+        endlessTimer = setTimeout(() => startEndlessMode(won ? endlessWave + 1 : 1), 1800);
+      };
+
+      battleHomeButton.addEventListener("click", () => {
+        if (gameMode === "endless") stopBattle();
+      });
+
+      const teamBar = document.createElement("div");
+        teamBar.className = "team-bar";
+      heroGalleryScreen.querySelector(".hero-gallery-filters").prepend(teamBar);
+
+      function renderTeamBar() {
+        teamBar.innerHTML = "";
+        ["A", "B", "C", "D"].forEach((k) => {
+          const list = savedTeams[k];
+          const card = document.createElement("div");
+          card.className = "team-card" + (k === activeSlot ? " lit" : "");
+          const slots = [0, 1, 2, 3, 4].map((i) => {
+            const h = list[i] && ROSTER.find((x) => x.id === list[i].id);
+            if (!h) return `<span class="team-slot empty">+</span>`;
+            return `<span class="team-slot"><img src="${HERO_FACES[h.id] || HERO_PORTRAITS[h.id]}" alt=""><em>${h.name}</em></span>`;
+          }).join("");
+          card.innerHTML =
+            `<div class="team-head"><strong>Đội ${k} (${list.length}/5)</strong>` +
+            `<button type="button" ${list.length ? "" : "disabled"} class="${k === useSlot ? "using" : ""}">${k === useSlot ? "✓ Đang dùng" : "Dùng đội"}</button></div>` +
+            `<div class="team-slots">${slots}</div>`;
+          card.onclick = () => { activeSlot = k; persistTeams(); renderHeroGallery(); };
+          card.querySelector("button").onclick = (e) => {
+            e.stopPropagation();
+            activeSlot = useSlot = k;
+            endlessCarry = null;
+            persistTeams();
+            renderHeroGallery();
+          };
+          teamBar.appendChild(card);
+        });
+      }
+
+      const _detailBeforeTeams = renderHeroDetail;
+      renderHeroDetail = function (hero) {
+        _detailBeforeTeams(hero);
+        renderTeamBar();
+        if (!hero) return;
+        const list = savedTeams[activeSlot];
+        const inTeam = list.some((m) => m.id === hero.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-chip";
+        btn.disabled = !inTeam && list.length >= 5;
+        btn.textContent = inTeam ? `− Bỏ khỏi Đội ${activeSlot}` : `+ Thêm vào Đội ${activeSlot}`;
+        btn.onclick = () => {
+          const rest = list.filter((m) => m.id !== hero.id).map((m) => ({ id: m.id }));
+          savedTeams[activeSlot] = inTeam ? rest : [...rest, { id: hero.id }];
+          persistTeams();
+          renderHeroGallery();
+        };
+        heroDetailPanel.appendChild(btn);
+      };
+
+      // Admin: max Lv và sao cho toàn bộ nhân vật
+      const btnMaxAll = document.createElement("button");
+      btnMaxAll.type = "button";
+      btnMaxAll.className = "admin-toggle-btn";
+      btnMaxAll.textContent = "⚡ Max Lv & ★ tất cả";
+      btnMaxAll.style.display = isAdminMode ? "" : "none";
+      document.getElementById("btnAdminToggle").after(btnMaxAll);
+      btnMaxAll.onclick = () => {
+        ROSTER.forEach((hero) => {
+          hero.lv = 100;
+          hero.stars = 5;
+        });
+        if (!running) teamA = createFreshTeam(teamA, "A");
+        renderHeroGallery();
+        draw();
+      };
+      const _syncBeforeMaxAll = syncAdminToggleButtons;
+      syncAdminToggleButtons = function () {
+        _syncBeforeMaxAll();
+        btnMaxAll.style.display = isAdminMode ? "" : "none";
+      };
+
+      // Cột mốc 10 tầng bên trái màn tháp
+      const _gridBeforeRail = renderTowerGrid;
+      renderTowerGrid = function () {
+        _gridBeforeRail();
+        const rail = document.createElement("nav");
+        rail.className = "tw-rail";
+        TOWERS.forEach((t) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = t.floor;
+          b.title = t.name;
+          b.className = (t.isBoss ? "boss " : "") + (clearedTowers.has(t.floor) ? "done" : "") + (t.floor === viewedTowerFloor ? " here" : "");
+          b.disabled = !isTowerUnlocked(t.floor);
+          b.onclick = () => {
+            viewedTowerFloor = t.floor;
+            renderTowerGrid();
+          };
+          rail.appendChild(b);
+        });
+        towerGrid.appendChild(rail);
+      };
+
+      updateModeLabel();
 
       draw();
     </script>
