@@ -119,6 +119,682 @@
         overflow: hidden;
       }
 
+      .home-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(8, 11, 18, 0.16), rgba(8, 11, 18, 0.88)),
+          radial-gradient(
+            circle at 50% 35%,
+            #304a73 0,
+            #17243b 28%,
+            #090d16 72%
+          );
+        color: #f8fbff;
+        font-family: Inter, "Segoe UI", sans-serif;
+      }
+
+      .home-video {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        transform: scale(1.08);
+        transform-origin: center;
+      }
+
+      .home-vignette {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background:
+          linear-gradient(
+            90deg,
+            rgba(4, 8, 16, 0.54),
+            transparent 38%,
+            transparent 68%,
+            rgba(4, 8, 16, 0.4)
+          ),
+          linear-gradient(
+            180deg,
+            rgba(4, 8, 16, 0.26),
+            transparent 38%,
+            rgba(4, 8, 16, 0.66)
+          );
+        pointer-events: none;
+      }
+
+      .home-screen.hidden {
+        display: none;
+      }
+
+      .home-screen::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.24;
+        background:
+          linear-gradient(
+            115deg,
+            transparent 48%,
+            rgba(122, 181, 255, 0.16) 49%,
+            transparent 51%
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 79px,
+            rgba(125, 172, 255, 0.08) 80px
+          );
+        pointer-events: none;
+      }
+
+      .home-topbar {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 24px clamp(20px, 4vw, 56px);
+      }
+
+      .home-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .home-profile-text {
+        display: grid;
+        gap: 3px;
+      }
+
+      .home-profile-text strong {
+        font-size: 16px;
+        letter-spacing: 0.02em;
+      }
+
+      .home-profile-text span {
+        color: #91a4bf;
+        font-size: 11px;
+      }
+
+      .home-player {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .home-currency {
+        position: relative;
+        min-width: 96px;
+        padding: 8px 12px;
+        background: transparent;
+        clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%);
+        color: #dceaff;
+        font-size: 13px;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      .home-currency::before {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(16, 42, 75, 0.96),
+          rgba(7, 14, 25, 0.96)
+        );
+        clip-path: inherit;
+      }
+
+      .home-currency {
+        isolation: isolate;
+      }
+
+      .home-currency::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: linear-gradient(135deg, #79bfff, #315c9b);
+        clip-path: inherit;
+        pointer-events: none;
+      }
+
+      .home-avatar {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        background: transparent;
+        clip-path: polygon(
+          15% 0,
+          85% 0,
+          100% 15%,
+          100% 85%,
+          85% 100%,
+          15% 100%,
+          0 85%,
+          0 15%
+        );
+        font-weight: 900;
+        isolation: isolate;
+      }
+
+      .home-avatar::before {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        z-index: -1;
+        background: radial-gradient(circle at 50% 30%, #4a72a0, #15263d 70%);
+        clip-path: inherit;
+      }
+
+      .home-avatar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: linear-gradient(135deg, #85c6ff, #315f9e);
+        clip-path: inherit;
+      }
+
+      .home-content {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns:
+          minmax(250px, 0.72fr) minmax(300px, 1.25fr)
+          minmax(230px, 0.72fr);
+        align-items: center;
+        gap: clamp(16px, 3vw, 48px);
+        height: calc(100vh - 176px);
+        min-height: 500px;
+        padding: 8px clamp(20px, 5vw, 72px) 108px clamp(130px, 12vw, 190px);
+      }
+
+      .home-quick-menu {
+        position: absolute;
+        top: 118px;
+        left: 18px;
+        z-index: 3;
+        display: grid;
+        gap: 8px;
+      }
+
+      .home-quick-item {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 64px;
+        min-height: 58px;
+        padding: 6px;
+        background: transparent;
+        clip-path: polygon(
+          12% 0,
+          88% 0,
+          100% 18%,
+          100% 82%,
+          88% 100%,
+          12% 100%,
+          0 82%,
+          0 18%
+        );
+        color: #aebed1;
+        font-size: 9px;
+        font-weight: 800;
+        text-align: center;
+        backdrop-filter: blur(10px);
+        isolation: isolate;
+      }
+
+      .home-quick-item::before {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(20, 40, 68, 0.96),
+          rgba(7, 14, 25, 0.96)
+        );
+        clip-path: inherit;
+      }
+
+      .home-quick-item::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: linear-gradient(135deg, #75baff, #315b96);
+        clip-path: inherit;
+      }
+
+      .home-quick-item span:first-child {
+        color: #74b6ff;
+        font-size: 19px;
+      }
+
+      .home-welcome {
+        align-self: end;
+        padding-bottom: clamp(38px, 8vh, 100px);
+        text-shadow: 0 4px 18px rgba(3, 10, 24, 0.7);
+      }
+
+      .home-kicker {
+        margin: 0 0 8px;
+        color: #80baff;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .home-welcome h2 {
+        position: relative;
+        margin: 0;
+        max-width: 560px;
+        font-family: "Segoe Print", "Brush Script MT", "Comic Sans MS", cursive;
+        font-size: clamp(44px, 6vw, 88px);
+        font-style: italic;
+        font-weight: 900;
+        line-height: 0.72;
+        letter-spacing: -0.075em;
+        text-transform: uppercase;
+        transform: skewX(-7deg) rotate(-2deg);
+        filter: drop-shadow(0 5px 0 rgba(5, 24, 54, 0.45));
+      }
+
+      .home-welcome h2 span {
+        display: block;
+        position: relative;
+      }
+
+      .home-welcome h2 span:nth-child(2) {
+        margin-left: 0.1em;
+      }
+
+      .home-welcome h2 span:nth-child(3) {
+        margin-left: 0.42em;
+      }
+
+      .home-welcome h2 span:nth-child(3)::after {
+        content: "";
+        position: absolute;
+        left: 0.18em;
+        right: -0.3em;
+        bottom: -0.07em;
+        height: 4px;
+        border-radius: 50%;
+        background: linear-gradient(90deg, transparent, #7fb5ff, transparent);
+        transform: rotate(-3deg);
+      }
+
+      .home-welcome h2::after {
+        content: "✦";
+        position: absolute;
+        right: 0.06em;
+        top: -0.1em;
+        color: #dff2ff;
+        font-family: Georgia, serif;
+        font-size: 0.38em;
+        text-shadow:
+          0 0 7px #fff,
+          0 0 15px #71b6ff,
+          0 0 25px #4b95ff;
+        transform: skewX(7deg) rotate(7deg);
+      }
+
+      .home-welcome p {
+        max-width: 390px;
+        margin: 18px 0 0;
+        color: #aebed2;
+        line-height: 1.55;
+      }
+
+      .home-welcome .home-description {
+        position: relative;
+        margin-top: 30px;
+        padding-left: 12px;
+        border-left: 2px solid rgba(134, 190, 255, 0.72);
+        font-family: "Segoe Print", "Comic Sans MS", cursive;
+        font-size: 14px;
+        font-style: italic;
+        line-height: 1.55;
+      }
+
+      .home-hero {
+        position: relative;
+        align-self: stretch;
+        display: grid;
+        place-items: end center;
+        min-height: 390px;
+        transform: translateY(98px);
+      }
+
+      .home-hero-glow {
+        position: absolute;
+        left: 50%;
+        bottom: 9%;
+        width: min(33vw, 430px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 151, 58, 0.38),
+          rgba(42, 98, 180, 0.16) 48%,
+          transparent 72%
+        );
+        filter: blur(3px);
+        transform: translateX(-50%);
+      }
+
+      .home-character {
+        position: relative;
+        z-index: 1;
+        width: min(31vw, 390px);
+        min-width: 270px;
+        max-height: calc(100vh - 218px);
+        transform: translateY(26px);
+      }
+
+      .home-character img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
+      }
+
+      .home-eye {
+        position: absolute;
+        left: 43%;
+        top: 34%;
+        width: 10px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(255, 235, 170, 0.9);
+        box-shadow: 0 0 8px #ffd477;
+        animation: home-eye-look 3.8s ease-in-out infinite;
+      }
+
+      .home-fireball {
+        position: absolute;
+        left: 63%;
+        top: 55%;
+        z-index: 3;
+        width: 36px;
+        height: 42px;
+        animation: home-fireball-flicker 0.9s ease-in-out infinite alternate;
+      }
+
+      .home-fireball::before {
+        content: "";
+        position: absolute;
+        inset: 4px 7px 7px;
+        border-radius: 55% 45% 52% 48%;
+        background: radial-gradient(
+          circle at 50% 68%,
+          #fffbd0 0 10%,
+          #ffd84a 22%,
+          #ff7820 48%,
+          rgba(244, 45, 11, 0.55) 68%,
+          transparent 75%
+        );
+        filter: blur(1px) drop-shadow(0 0 8px #ff7218);
+        mix-blend-mode: screen;
+        animation: home-fireball-flame 0.55s ease-in-out infinite alternate;
+      }
+
+      .home-fireball::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 184, 48, 0.42),
+          rgba(255, 92, 21, 0.18) 45%,
+          transparent 72%
+        );
+        filter: blur(3px);
+        mix-blend-mode: screen;
+      }
+
+      @keyframes home-eye-look {
+        0%,
+        18%,
+        100% {
+          transform: translateX(0);
+          opacity: 0.72;
+        }
+        30%,
+        42% {
+          transform: translateX(4px);
+          opacity: 1;
+        }
+        58%,
+        72% {
+          transform: translateX(-3px);
+          opacity: 0.86;
+        }
+      }
+
+      @keyframes home-fireball-flicker {
+        0% {
+          transform: translate(0, 0) scale(0.92);
+          opacity: 0.72;
+        }
+        50% {
+          transform: translate(1px, -2px) scale(1.04);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(-1px, 1px) scale(0.96);
+          opacity: 0.84;
+        }
+      }
+
+      @keyframes home-fireball-flame {
+        0% {
+          transform: scale(0.92, 1.04) rotate(-3deg);
+          opacity: 0.68;
+        }
+        100% {
+          transform: scale(1.08, 0.94) rotate(4deg);
+          opacity: 1;
+        }
+      }
+
+      .home-side {
+        align-self: end;
+        display: grid;
+        gap: 12px;
+        padding-bottom: clamp(38px, 8vh, 92px);
+      }
+
+      .home-card {
+        padding: 16px;
+        border: 1px solid rgba(138, 180, 236, 0.24);
+        border-radius: 16px;
+        background: linear-gradient(
+          135deg,
+          rgba(25, 42, 68, 0.88),
+          rgba(10, 15, 25, 0.82)
+        );
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+      }
+
+      .home-card-label {
+        margin: 0 0 6px;
+        color: #80baff;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .home-card strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 18px;
+      }
+
+      .home-card span {
+        color: #9aaac0;
+        font-size: 12px;
+      }
+
+      .home-bottom-nav {
+        position: absolute;
+        left: 50%;
+        bottom: 18px;
+        z-index: 4;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: end;
+        width: min(760px, calc(100% - 160px));
+        height: 68px;
+        padding: 8px 12px 7px;
+        border: 0;
+        border-radius: 18px;
+        background: rgba(8, 14, 24, 0.92);
+        box-shadow:
+          0 18px 45px rgba(0, 0, 0, 0.48),
+          inset 0 1px rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(18px);
+        transform: translateX(-50%);
+        isolation: isolate;
+      }
+
+      .home-nav-item {
+        position: relative;
+        display: grid;
+        place-items: center;
+        align-content: end;
+        gap: 6px;
+        height: 62px;
+        color: #8190a5;
+        font-size: 12px;
+        font-weight: 800;
+        text-align: center;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .home-nav-item:not(.home-nav-adventure) {
+        align-self: center;
+        align-content: center;
+        height: 54px;
+        margin: 0 5px;
+        isolation: isolate;
+      }
+
+      .home-nav-item:not(.home-nav-adventure) > span:last-child {
+        transform: translateY(-3px);
+      }
+
+      .home-nav-icon {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid #536278;
+        border-radius: 8px;
+        color: #aebbd0;
+        font-size: 16px;
+      }
+
+      .home-nav-item.active {
+        color: #f8fbff;
+      }
+
+      .home-nav-item.active .home-nav-icon {
+        border-color: #72adf9;
+        background: #28578b;
+        color: #fff;
+        box-shadow: 0 0 16px rgba(72, 145, 241, 0.42);
+      }
+
+      .home-nav-item:not(.home-nav-adventure) .home-nav-icon {
+        width: 44px;
+        height: 44px;
+        border: 1px solid rgba(120, 183, 246, 0.72);
+        border-radius: 8px;
+        background: linear-gradient(
+          145deg,
+          rgba(31, 79, 127, 0.88),
+          rgba(10, 25, 44, 0.92)
+        );
+        color: #f2f8ff;
+        font-size: 20px;
+        box-shadow: 0 0 12px rgba(68, 139, 225, 0.26);
+      }
+
+      .home-nav-item.active:not(.home-nav-adventure) .home-nav-icon {
+        border-color: #86c2ff;
+        background: linear-gradient(145deg, #3578b8, #173956);
+        box-shadow: 0 0 16px rgba(67, 145, 229, 0.42);
+      }
+
+      .home-nav-item.active:not(.home-nav-adventure) {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .home-nav-adventure {
+        position: relative;
+        align-self: start;
+        height: 78px;
+        color: #fff;
+        transform: translateY(-22px);
+        cursor: pointer;
+      }
+
+      .home-adventure-circle {
+        display: grid;
+        place-items: center;
+        width: 72px;
+        height: 72px;
+        border: 4px solid #d6e9ff;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #69b3ff, #255aa4);
+        box-shadow:
+          0 0 0 5px #10203a,
+          0 10px 28px rgba(50, 126, 224, 0.62);
+        font-size: 25px;
+        font-weight: 950;
+      }
+
+      .battle-home-button {
+        min-height: 34px;
+        padding: 6px 14px;
+        border-color: #4a6487;
+        border-radius: 999px;
+        background: #1d2a3d;
+        color: #dceaff;
+        font-size: 12px;
+      }
+
+      .home-nav-adventure span:last-child {
+        margin-top: 3px;
+        color: #dceaff;
+        font-size: 10px;
+        font-weight: 900;
+      }
+
       .panel-heading {
         display: flex;
         align-items: center;
@@ -765,6 +1441,29 @@
           grid-template-columns: 1fr;
         }
 
+        .home-content {
+          grid-template-columns: 0.72fr 1.28fr;
+          gap: 10px;
+          padding-inline: 24px;
+        }
+
+        .home-side {
+          display: none;
+        }
+
+        .home-content {
+          padding-left: 116px;
+        }
+
+        .home-quick-item {
+          width: 56px;
+        }
+
+        .home-character {
+          width: min(45vw, 360px);
+          transform: translateY(24px);
+        }
+
         .damage-stats {
           grid-template-columns: 1fr;
         }
@@ -787,17 +1486,217 @@
         #codeInput {
           grid-column: 1 / -1;
         }
+
+        .home-topbar {
+          padding: 14px 16px;
+        }
+
+        .home-logo {
+          font-size: 15px;
+        }
+
+        .home-logo-mark {
+          width: 34px;
+          height: 34px;
+        }
+
+        .home-currency {
+          display: none;
+        }
+
+        .home-quick-menu {
+          display: none;
+        }
+
+        .home-content {
+          display: block;
+          height: calc(100vh - 126px);
+          min-height: 470px;
+          padding: 0 18px 95px;
+        }
+
+        .home-welcome {
+          position: absolute;
+          top: 18px;
+          left: 20px;
+          z-index: 2;
+          padding: 0;
+        }
+
+        .home-welcome h2 {
+          max-width: 250px;
+          font-size: 38px;
+        }
+
+        .home-welcome p {
+          display: none;
+        }
+
+        .home-hero {
+          height: 100%;
+          min-height: 450px;
+          transform: translateY(46px);
+        }
+
+        .home-character {
+          width: min(82vw, 360px);
+          min-width: 250px;
+          max-height: calc(100vh - 172px);
+          transform: translateY(24px);
+        }
+
+        .home-bottom-nav {
+          bottom: 10px;
+          width: calc(100% - 48px);
+          height: 62px;
+          border-radius: 20px;
+        }
+
+        .home-nav-item {
+          font-size: 9px;
+          gap: 5px;
+        }
+
+        .home-nav-item:not(.home-nav-adventure) {
+          margin: 0 2px;
+        }
+
+        .home-nav-item:not(.home-nav-adventure) > span:last-child {
+          transform: translateY(-2px);
+        }
+
+        .home-nav-icon {
+          width: 30px;
+          height: 30px;
+          font-size: 14px;
+        }
+
+        .home-nav-item:not(.home-nav-adventure) .home-nav-icon {
+          width: 38px;
+          height: 38px;
+          font-size: 18px;
+          border-radius: 7px;
+        }
+
+        .home-nav-adventure {
+          transform: translateY(-19px);
+        }
+
+        .home-adventure-circle {
+          width: 64px;
+          height: 64px;
+          font-size: 21px;
+        }
       }
     </style>
   </head>
-
   <body>
+    <section class="home-screen" aria-label="Trang chủ game">
+      <img
+        class="home-video"
+        src="video/phong_nen_dong.gif"
+        alt=""
+        aria-hidden="true"
+      />
+      <div class="home-vignette"></div>
+      <header class="home-topbar">
+        <div class="home-logo">
+          <div class="home-avatar">P</div>
+          <div class="home-profile-text">
+            <strong>KhangDev</strong>
+            <span>Lv.25 • 45%</span>
+          </div>
+        </div>
+        <div class="home-player">
+          <div class="home-currency">1200 ✦</div>
+          <div class="home-currency">85 ⚡</div>
+          <div class="home-avatar">P</div>
+        </div>
+      </header>
+
+      <aside class="home-quick-menu" aria-label="Menu nhanh">
+        <div class="home-quick-item"><span>🎁</span><span>Sự kiện</span></div>
+        <div class="home-quick-item"><span>▦</span><span>Nhiệm vụ</span></div>
+        <div class="home-quick-item"><span>♛</span><span>Thành tựu</span></div>
+        <div class="home-quick-item"><span>●</span><span>Bạn bè</span></div>
+      </aside>
+
+      <div class="home-content">
+        <div class="home-welcome">
+          <p class="home-kicker">Chào mừng trở lại</p>
+          <h2>
+            <span>Thế giới</span>
+            <span>Đang chờ</span>
+            <span>Bạn</span>
+          </h2>
+          <p class="home-description">
+            Chọn hành trình, nâng cấp đội hình và chinh phục từng tầng của tháp
+            bí ẩn.
+          </p>
+        </div>
+
+        <div class="home-hero">
+          <div class="home-hero-glow"></div>
+          <div class="home-character">
+            <img src="img/Lua_Kairo/Kairo_still.png" alt="Nhân vật Kairo" />
+            <span class="home-eye" aria-hidden="true"></span>
+            <span class="home-fireball" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <aside class="home-side">
+          <div class="home-card">
+            <p class="home-card-label">Sự kiện hiện tại</p>
+            <strong>Ngọn lửa bí ẩn</strong>
+            <span>Nhận phần thưởng đặc biệt trong 3 ngày.</span>
+          </div>
+          <div class="home-card">
+            <p class="home-card-label">Nhiệm vụ hàng ngày</p>
+            <strong>Hoàn thành 2 ải</strong>
+            <span>Tiến độ: 1 / 2</span>
+          </div>
+        </aside>
+      </div>
+
+      <nav class="home-bottom-nav" aria-label="Điều hướng chính">
+        <div class="home-nav-item active">
+          <span class="home-nav-icon">⌂</span>
+          <span>Trang chủ</span>
+        </div>
+        <div class="home-nav-item">
+          <span class="home-nav-icon">♟</span>
+          <span>Nhân vật</span>
+        </div>
+        <div
+          id="adventureNav"
+          class="home-nav-item home-nav-adventure"
+          role="button"
+          tabindex="0"
+          aria-label="Đi ải"
+        >
+          <span class="home-adventure-circle">▶</span>
+          <span>Đi ải</span>
+        </div>
+        <div class="home-nav-item">
+          <span class="home-nav-icon">◆</span>
+          <span>Trang bị</span>
+        </div>
+        <div class="home-nav-item">
+          <span class="home-nav-icon">♜</span>
+          <span>Đấu vượt tháp</span>
+        </div>
+      </nav>
+    </section>
+
     <main class="app-shell">
       <header class="topbar">
         <div>
           <h1 class="title">PIXEL AUTO-BATTLE</h1>
           <p class="subtitle">Arena 5 versus 5 • Skill MVP</p>
         </div>
+        <button id="battleHomeButton" class="battle-home-button" type="button">
+          Trang chủ
+        </button>
       </header>
 
       <div class="bar">
@@ -1154,6 +2053,27 @@
     </main>
 
     <script>
+      const homeScreen = document.querySelector(".home-screen");
+      const adventureNav = document.getElementById("adventureNav");
+      const battleHomeButton = document.getElementById("battleHomeButton");
+
+      function openAdventure() {
+        homeScreen.classList.add("hidden");
+      }
+
+      function openHome() {
+        homeScreen.classList.remove("hidden");
+      }
+
+      adventureNav.addEventListener("click", openAdventure);
+      adventureNav.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openAdventure();
+        }
+      });
+      battleHomeButton.addEventListener("click", openHome);
+
       const ELEM_COLOR = {
         Fire: "#ff5a4f",
         Leaf: "#4cd97b",
