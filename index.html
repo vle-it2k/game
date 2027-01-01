@@ -7096,6 +7096,8 @@
       });
       towerCloseBtn.addEventListener("click", () => {
         towerScreen.hidden = true;
+        hideBattleResult();
+        openHome();
       });
 
       const TOWER_SPRITESHEETS = {
@@ -7235,6 +7237,7 @@
           if (currentTowerFloor < TOWERS.length) {
             viewedTowerFloor = currentTowerFloor + 1;
             towerJustClearedFloor = viewedTowerFloor;
+            hideBattleResult();
             openTowerScreen();
           } else {
             hideBattleResult();
@@ -7452,5 +7455,7 @@
       draw();
     </script>
     <script src="fix.js"></script>
+    <script src="v1.js"></script>
+    <script src="hero-ui.js"></script>
   </body>
 </html>
