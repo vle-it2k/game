@@ -227,7 +227,11 @@
       .home-player {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
+      }
+
+      .home-admin-toggle {
+        white-space: nowrap;
       }
 
       .home-currency {
@@ -382,6 +386,13 @@
       .home-quick-item span:first-child {
         color: #74b6ff;
         font-size: 19px;
+      }
+
+      .home-quick-item:hover,
+      .home-quick-item:focus-visible {
+        color: #fff;
+        outline: none;
+        filter: brightness(1.2);
       }
 
       .home-welcome {
@@ -689,6 +700,41 @@
         text-align: center;
         text-decoration: none;
         white-space: nowrap;
+      }
+
+      .home-nav-icon-wrap {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+      }
+
+      .inventory-ready-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #0b0f17;
+        border-radius: 50%;
+        background: #ef4444;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 1000;
+        line-height: 1;
+        box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
+      }
+
+      .inventory-ready-badge[hidden] {
+        display: none;
+      }
+
+      .home-nav-gacha {
+        display: none;
       }
 
       .home-nav-item:not(.home-nav-adventure) {
@@ -1491,6 +1537,16 @@
           padding: 14px 16px;
         }
 
+        .home-player {
+          gap: 5px;
+        }
+
+        .home-admin-toggle {
+          min-height: 28px;
+          padding: 3px 6px;
+          font-size: 10px;
+        }
+
         .home-logo {
           font-size: 15px;
         }
@@ -1506,6 +1562,10 @@
 
         .home-quick-menu {
           display: none;
+        }
+
+        .home-nav-gacha {
+          display: grid !important;
         }
 
         .home-content {
@@ -1547,9 +1607,10 @@
 
         .home-bottom-nav {
           bottom: 10px;
-          width: calc(100% - 48px);
+          width: calc(100% - 24px);
           height: 62px;
           border-radius: 20px;
+          grid-template-columns: repeat(6, minmax(0, 1fr));
         }
 
         .home-nav-item {
@@ -1603,6 +1664,447 @@
 
       .hero-gallery-screen[hidden] {
         display: none;
+      }
+
+      .gacha-screen {
+        overflow-y: auto;
+      }
+
+      .gacha-content {
+        display: grid;
+        grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.15fr);
+        gap: 18px;
+        width: min(1120px, 100%);
+        margin: 0 auto;
+        padding: clamp(16px, 4vw, 36px);
+      }
+
+      .gacha-banner,
+      .gacha-results {
+        padding: clamp(18px, 3vw, 30px);
+        border: 1px solid #354159;
+        border-radius: 16px;
+        background:
+          radial-gradient(circle at 50% 0, rgba(102, 156, 255, 0.2), transparent 58%),
+          linear-gradient(145deg, #1a2437, #10151f 72%);
+      }
+
+      .gacha-banner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 390px;
+        text-align: center;
+      }
+
+      .gacha-banner-art {
+        display: grid;
+        place-items: center;
+        width: 140px;
+        height: 140px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(147, 197, 253, 0.55);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(96, 165, 250, 0.3), rgba(15, 23, 42, 0.5) 70%);
+        box-shadow: 0 0 40px rgba(59, 130, 246, 0.2);
+        font-size: 66px;
+      }
+
+      .gacha-rateup-portraits {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        width: min(100%, 340px);
+        margin: 0 0 14px;
+      }
+
+      .gacha-rateup-card {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        min-width: 0;
+        padding: 10px 8px;
+        border: 1px solid #3b4d68;
+        border-radius: 12px;
+        background: rgba(8, 14, 24, 0.62);
+      }
+
+      .gacha-rateup-card.current {
+        border-color: #eabf56;
+        box-shadow: 0 0 16px rgba(234, 191, 86, 0.2);
+      }
+
+      .gacha-rateup-face {
+        display: grid;
+        place-items: center;
+        width: 76px;
+        height: 76px;
+        overflow: hidden;
+        border: 1px solid #60789a;
+        border-radius: 10px;
+        background: #0b0e14;
+      }
+
+      .gacha-rateup-card.current .gacha-rateup-face {
+        width: 88px;
+        height: 88px;
+      }
+
+      .gacha-rateup-face img,
+      .gacha-rateup-face canvas {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 25%;
+        image-rendering: pixelated;
+      }
+
+      .gacha-rateup-card.next .gacha-rateup-face img,
+      .gacha-rateup-card.next .gacha-rateup-face canvas {
+        filter: brightness(0.68);
+        opacity: 0.82;
+      }
+
+      .gacha-rateup-card span {
+        color: #aab8cd;
+        font-size: 11px;
+      }
+
+      .gacha-rateup-card strong {
+        max-width: 100%;
+        overflow: hidden;
+        color: #e8f2ff;
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .inventory-fragment-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .inventory-fragment-heading h3 {
+        margin: 0;
+      }
+
+      .inventory-quick-combine {
+        padding: 8px 12px;
+        border: 1px solid #6ca9f8;
+        border-radius: 8px;
+        background: #24466f;
+        color: #eff6ff;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .inventory-quick-combine:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      .gacha-banner h3,
+      .gacha-results h3 {
+        margin: 0;
+        color: #e8f2ff;
+        font-size: 22px;
+      }
+
+      .gacha-banner p {
+        max-width: 330px;
+        margin: 10px 0 20px;
+        color: #aab8cd;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .gacha-banner .gacha-featured-text {
+        margin: 14px 0 0;
+        color: #fde68a;
+        font-weight: 800;
+      }
+
+      .gacha-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .gacha-pull-button {
+        min-width: 132px;
+        border-color: #6ca9f8;
+        background: linear-gradient(135deg, #326eae, #24466f);
+      }
+
+      .gacha-pull-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+        transform: none;
+      }
+
+      .gacha-balance {
+        margin-top: 16px;
+        color: #d7e8ff;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .gacha-status {
+        min-height: 20px;
+        margin: 12px 0 0;
+        color: #fbbf24;
+        font-size: 12px;
+      }
+
+      .gacha-result-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .gacha-result-card {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        padding: 12px 8px;
+        border: 1px solid #3b4d68;
+        border-radius: 12px;
+        background: rgba(8, 14, 24, 0.62);
+        text-align: center;
+      }
+
+      .gacha-result-card img,
+      .gacha-result-card canvas {
+        width: 72px;
+        height: 72px;
+        border-radius: 8px;
+        background: #0b0e14;
+        object-fit: cover;
+        object-position: 50% 25%;
+        image-rendering: pixelated;
+      }
+
+      .gacha-result-card strong {
+        color: #e8f2ff;
+        font-size: 13px;
+      }
+
+      .gacha-result-card span {
+        color: #facc15;
+        font-size: 11px;
+      }
+
+      .gacha-empty {
+        margin: 20px 0 0;
+        color: #8f9bb3;
+        font-size: 13px;
+      }
+
+      .inventory-screen {
+        overflow-y: auto;
+      }
+
+      .inventory-items {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 12px;
+        width: min(900px, 100%);
+        margin: 0 auto;
+        padding: clamp(16px, 4vw, 36px);
+      }
+
+      .inventory-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px;
+        border: 1px solid #354159;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #1a2437, #10151f);
+      }
+
+      .inventory-item-icon {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        flex: 0 0 52px;
+        border: 1px solid #6ca9f8;
+        border-radius: 12px;
+        background: #14243a;
+        font-size: 26px;
+      }
+
+      .inventory-item-info {
+        display: grid;
+        gap: 4px;
+      }
+
+      .inventory-item-info strong {
+        color: #e8f2ff;
+      }
+
+      .inventory-item-info span {
+        color: #9aaac0;
+        font-size: 12px;
+      }
+
+      .inventory-item-count {
+        margin-left: auto;
+        color: #fde68a;
+        font-size: 20px;
+        font-weight: 900;
+      }
+
+      .inventory-fragments {
+        width: min(900px, 100%);
+        margin: 0 auto;
+        padding: 0 clamp(16px, 4vw, 36px) 28px;
+      }
+
+      .inventory-fragments h3 {
+        margin: 0 0 12px;
+        color: #e8f2ff;
+      }
+
+      .inventory-fragments-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 12px;
+      }
+
+      .inventory-fragment-card {
+        display: grid;
+        gap: 8px;
+        padding: 16px;
+        border: 1px solid #354159;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #1a2437, #10151f);
+      }
+
+      .inventory-fragment-card strong {
+        color: #e8f2ff;
+      }
+
+      .inventory-fragment-card span {
+        color: #9aaac0;
+        font-size: 12px;
+      }
+
+      .inventory-fragment-card button,
+      .hero-star-upgrade {
+        padding: 9px 12px;
+        border: 1px solid #6ca9f8;
+        border-radius: 8px;
+        background: #24466f;
+        color: #eff6ff;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .inventory-fragment-card button:disabled,
+      .hero-star-upgrade:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      .hero-collection-status {
+        padding: 10px;
+        border: 1px solid #354159;
+        border-radius: 10px;
+        background: #101725;
+        color: #cbd5e1;
+        font-size: 12px;
+      }
+
+      .gallery-card.locked {
+        opacity: 0.62;
+      }
+
+      .gallery-card-lock {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: rgba(3, 7, 14, 0.58);
+        font-size: 24px;
+      }
+
+      .gallery-card-stars.is-locked {
+        color: #94a3b8;
+        letter-spacing: 0;
+      }
+
+      .gacha-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1200;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: rgba(3, 7, 14, 0.78);
+        backdrop-filter: blur(5px);
+      }
+
+      .gacha-modal-backdrop[hidden] {
+        display: none;
+      }
+
+      .gacha-convert-dialog {
+        width: min(420px, 100%);
+        padding: 22px;
+        border: 1px solid #5277a7;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #1b2940, #0d131e);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      }
+
+      .gacha-convert-dialog h3 {
+        margin: 0 0 12px;
+        color: #e8f2ff;
+      }
+
+      .gacha-convert-dialog p {
+        color: #b7c4d9;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .gacha-convert-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .gacha-convert-confirm {
+        border-color: #6ca9f8;
+        background: linear-gradient(135deg, #326eae, #24466f);
+      }
+
+      .gacha-convert-confirm:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+        transform: none;
+      }
+
+      @media (max-width: 700px) {
+        .gacha-content {
+          grid-template-columns: 1fr;
+        }
+
+        .gacha-banner {
+          min-height: 0;
+        }
       }
 
       .hero-gallery-header {
@@ -2192,8 +2694,16 @@
           </div>
         </div>
         <div class="home-player">
-          <div class="home-currency">1200 ✦</div>
-          <div class="home-currency">85 ⚡</div>
+          <div id="homeCrystalBalance" class="home-currency">5000 ✦</div>
+          <div id="homeStaminaBalance" class="home-currency">500 ⚡</div>
+          <button
+            id="btnHomeAdminToggle"
+            class="admin-toggle-btn home-admin-toggle"
+            type="button"
+            aria-pressed="false"
+          >
+            👑 Admin: TẮT
+          </button>
           <div class="home-avatar">P</div>
         </div>
       </header>
@@ -2203,6 +2713,9 @@
         <div class="home-quick-item"><span>▦</span><span>Nhiệm vụ</span></div>
         <div class="home-quick-item"><span>♛</span><span>Thành tựu</span></div>
         <div class="home-quick-item"><span>●</span><span>Bạn bè</span></div>
+        <button id="gachaNav" class="home-quick-item" type="button" aria-label="Gacha tướng">
+          <span>✦</span><span>Gacha<br />tướng</span>
+        </button>
       </aside>
 
       <div class="home-content">
@@ -2267,13 +2780,26 @@
           <span class="home-adventure-circle">▶</span>
           <span>Vượt ải</span>
         </div>
-        <div class="home-nav-item" role="button" tabindex="0" aria-label="Túi đồ">
-          <span class="home-nav-icon">🎒</span>
+        <div id="inventoryNav" class="home-nav-item" role="button" tabindex="0" aria-label="Túi đồ">
+          <span class="home-nav-icon-wrap">
+            <span class="home-nav-icon">🎒</span>
+            <span id="inventoryReadyBadge" class="inventory-ready-badge" aria-label="Có thể ghép mảnh" hidden>!</span>
+          </span>
           <span>Túi đồ</span>
         </div>
         <div id="towerNav" class="home-nav-item" role="button" tabindex="0" aria-label="Đấu vượt tháp">
           <span class="home-nav-icon">♜</span>
           <span>Đấu vượt tháp</span>
+        </div>
+        <div
+          id="gachaBottomNav"
+          class="home-nav-item home-nav-gacha"
+          role="button"
+          tabindex="0"
+          aria-label="Gacha tướng"
+        >
+          <span class="home-nav-icon">✦</span>
+          <span>Gacha</span>
         </div>
       </nav>
     </section>
@@ -2314,6 +2840,98 @@
       <div class="hero-gallery-body">
         <div id="heroGalleryGrid" class="hero-gallery-grid"></div>
         <aside id="heroDetailPanel" class="hero-detail-panel"></aside>
+      </div>
+    </section>
+
+    <section id="heroGachaScreen" class="hero-gallery-screen gacha-screen" aria-label="Gacha tướng" hidden>
+      <header class="hero-gallery-header">
+        <div class="hero-gallery-title">
+          <h2>GACHA TƯỚNG</h2>
+          <span>Triệu hồi và nâng cấp đội hình</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="gachaClose" class="battle-home-button" type="button">← Trang chủ</button>
+        </div>
+      </header>
+      <div class="gacha-content">
+        <div class="gacha-banner">
+          <div class="gacha-rateup-portraits" aria-label="Tướng rate-up">
+            <article class="gacha-rateup-card current">
+              <div id="gachaCurrentFace" class="gacha-rateup-face"></div>
+              <span>Rate-up hiện tại</span>
+              <strong id="gachaCurrentName"></strong>
+            </article>
+            <article class="gacha-rateup-card next">
+              <div id="gachaNextFace" class="gacha-rateup-face"></div>
+              <span>Sau 1 giờ</span>
+              <strong id="gachaNextName"></strong>
+            </article>
+          </div>
+          <h3>Triệu hồi tướng</h3>
+          <p id="gachaFeaturedText" class="gacha-featured-text"></p>
+          <div class="gacha-actions">
+            <button id="gachaPullOne" class="gacha-pull-button" type="button">Quay 1 lần</button>
+            <button id="gachaPullTen" class="gacha-pull-button" type="button">Quay 10 lần</button>
+          </div>
+        </div>
+        <div class="gacha-results">
+          <h3>Kết quả triệu hồi</h3>
+          <p id="gachaEmpty" class="gacha-empty">Hãy quay để nhận tướng và nâng sao.</p>
+          <div id="gachaResultGrid" class="gacha-result-grid" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="gachaConvertOverlay" class="gacha-modal-backdrop" hidden>
+      <section
+        class="gacha-convert-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gachaConvertTitle"
+        aria-describedby="gachaConvertMessage"
+      >
+        <h3 id="gachaConvertTitle">Đổi gem thành vé gacha</h3>
+        <p id="gachaConvertMessage"></p>
+        <div class="gacha-convert-actions">
+          <button id="gachaConvertCancel" type="button">Để sau</button>
+          <button id="gachaConvertConfirm" class="gacha-convert-confirm" type="button">
+            Đổi vé và quay
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <section
+      id="inventoryScreen"
+      class="hero-gallery-screen inventory-screen"
+      aria-label="Túi đồ"
+      hidden
+    >
+      <header class="hero-gallery-header">
+        <div class="hero-gallery-title">
+          <h2>TÚI ĐỒ</h2>
+          <span>Vật phẩm đang sở hữu</span>
+        </div>
+        <button id="inventoryClose" class="battle-home-button" type="button">← Trang chủ</button>
+      </header>
+      <div class="inventory-items">
+        <article class="inventory-item">
+          <div class="inventory-item-icon" aria-hidden="true">🎟</div>
+          <div class="inventory-item-info">
+            <strong>Vé gacha</strong>
+            <span>Dùng để quay tướng; thiếu vé có thể đổi gem khi quay.</span>
+          </div>
+          <span id="inventoryTicketCount" class="inventory-item-count" aria-live="polite">0</span>
+        </article>
+      </div>
+      <div class="inventory-fragments">
+        <div class="inventory-fragment-heading">
+          <h3>Mảnh tướng và bản sao</h3>
+          <button id="inventoryQuickCombine" class="inventory-quick-combine" type="button" disabled>
+            Ghép nhanh
+          </button>
+        </div>
+        <div id="inventoryFragmentsGrid" class="inventory-fragments-grid"></div>
       </div>
     </section>
 
@@ -3319,6 +3937,10 @@
           skill: "stone_blessing",
         },
       ];
+      ROSTER.forEach((hero) => {
+        hero.lv = 1;
+        hero.stars = 0;
+      });
       const HERO_PORTRAITS = {
         kairo: "img/Lua_Kairo/Kairo_idle.gif",
         mina: "img/La_Mina/Mina_idle.gif",
@@ -3355,6 +3977,12 @@
         tide: "img/Nuoc_Tide/Tide_face.png",
         terra: "img/Dat_Terra/Terra_face.png",
       };
+
+      const HERO_STAR_STAT_MULTIPLIERS = [1, 1.05, 1.1, 1.2, 1.5, 2];
+      function getHeroStarMultiplier(stars) {
+        const rank = Math.max(0, Math.min(5, Math.floor(stars || 0)));
+        return HERO_STAR_STAT_MULTIPLIERS[rank];
+      }
 
       function makeTeam(side, ids = null, overrideLv = null, overrideStars = null) {
         const list =
@@ -3393,11 +4021,18 @@
           const lane = front ? "front" : "back";
           const position = lanePositions[lane][laneRows[lane]++];
           const lv = overrideLv != null ? overrideLv : (r.lv || 1);
-          const stars = overrideStars != null ? overrideStars : (r.stars || 1);
-          const statScale = (1 + (lv - 1) * 0.08) * (1 + (stars - 1) * 0.12);
+          const stars =
+            overrideStars != null ? overrideStars : side === "A" ? r.stars : 0;
+          const starScale =
+            overrideStars != null
+              ? 1 + (stars - 1) * 0.12
+              : getHeroStarMultiplier(stars);
+          const statScale = (1 + (lv - 1) * 0.08) * starScale;
           const scaledHp = Math.round(r.hp * statScale);
           const scaledAtk = Math.round(r.atk * statScale);
           const scaledDef = Math.round(r.def * statScale);
+          const scaledSpd =
+            overrideStars != null ? r.spd : Math.round(r.spd * starScale);
           return {
             ...r,
             lv,
@@ -3409,6 +4044,7 @@
             maxHp: scaledHp,
             atk: scaledAtk,
             def: scaledDef,
+            spd: scaledSpd,
             shield: 0,
             energy: 0,
             atkDebuffTurns: 0,
@@ -3431,7 +4067,12 @@
           side === "A"
             ? makeTeamA(ids)
             : previousTeam.map((u) => {
-                const fresh = makeTeam(side, [u.id], u.lv, u.stars)[0];
+                const fresh = makeTeam(
+                  side,
+                  [u.id],
+                  u.lv,
+                  u.stars === 0 ? null : u.stars,
+                )[0];
                 return u.isBoss ? applyBoss(fresh) : fresh;
               });
         return freshTeam.map((unit, index) => ({
@@ -3459,7 +4100,7 @@
       const flushBattleWaits = () => {
         for (const done of Array.from(activeWaitResolvers)) done();
       };
-      let teamA = makeTeamA(["rik", "vex", "kairo", "mina", "sora"]);
+      let teamA = makeTeamA(["kairo"]);
       let teamB = makeTeam("B");
       let running = false;
       let battleRunId = 0;
@@ -4838,14 +5479,15 @@
         const el = document.getElementById("teamAPicker");
         if (!el) return;
         const selectedIds = teamA.map((u) => u.id);
-        const key = selectedIds.join(",");
+        const key =
+          `${selectedIds.join(",")}|${Array.from(ownedHeroIds).sort().join(",")}`;
         renderTurnOrder();
         if (key === lastTeamAPickerKey) return;
         lastTeamAPickerKey = key;
 
         hideHeroTooltip();
         el.innerHTML = `<div class="team-picker-title">Chọn tướng Đội A (${selectedIds.length}/5) — bấm thêm/bỏ hoặc kéo lên sân để xếp vị trí</div>`;
-        ROSTER.forEach((r) => {
+        ROSTER.filter((hero) => ownedHeroIds.has(hero.id)).forEach((r) => {
           const isSelected = selectedIds.includes(r.id);
           const btn = document.createElement("button");
           btn.type = "button";
@@ -5181,7 +5823,7 @@
       }
 
       function placeHeroAtSlot(heroId, destination) {
-        if (running) return;
+        if (running || !ownedHeroIds.has(heroId)) return;
         const selected = teamA.find((unit) => unit.id === heroId);
         const occupant = teamA.find((unit) => unit.position === destination);
         if (selected) {
@@ -5540,11 +6182,102 @@
         }
       };
 
-      // Mặc định Lv & cấp sao cho toàn bộ nhân vật (có thể chỉnh sửa hoặc lưu sau)
-      ROSTER.forEach((hero) => {
-        if (hero.lv == null) hero.lv = 1;
-        if (hero.stars == null) hero.stars = 3;
-      });
+      const GACHA_SAVE_KEY = "heroGachaProgress";
+      const GACHA_SAVE_VERSION = 3;
+      let gachaCrystals = 5000;
+      let gachaTickets = 50;
+      let playerStamina = 500;
+      let ownedHeroIds = new Set(["kairo"]);
+      let heroFragments = Object.fromEntries(ROSTER.map((hero) => [hero.id, 0]));
+      let heroCopies = Object.fromEntries(ROSTER.map((hero) => [hero.id, 0]));
+      let featuredHour = Math.floor(Date.now() / 3600000);
+      let featuredHeroId = null;
+      let nextFeaturedHeroId = null;
+      const savedGachaProgress = JSON.parse(
+        localStorage.getItem(GACHA_SAVE_KEY) || "null",
+      );
+      function chooseDifferentFeaturedHero(heroId) {
+        const choices = ROSTER.filter((hero) => hero.id !== heroId);
+        const candidates = choices.length ? choices : ROSTER;
+        return candidates[Math.floor(Math.random() * candidates.length)]?.id || null;
+      }
+
+      if (savedGachaProgress && typeof savedGachaProgress === "object") {
+        if (savedGachaProgress.profileVersion === GACHA_SAVE_VERSION) {
+          if (Number.isFinite(savedGachaProgress.crystals) && savedGachaProgress.crystals >= 0) {
+            gachaCrystals = Math.floor(savedGachaProgress.crystals);
+          }
+          if (Number.isFinite(savedGachaProgress.tickets) && savedGachaProgress.tickets >= 0) {
+            gachaTickets = Math.floor(savedGachaProgress.tickets);
+          }
+          if (Number.isFinite(savedGachaProgress.stamina) && savedGachaProgress.stamina >= 0) {
+            playerStamina = Math.floor(savedGachaProgress.stamina);
+          }
+          if (Array.isArray(savedGachaProgress.ownedHeroes)) {
+            ownedHeroIds = new Set(
+              savedGachaProgress.ownedHeroes.filter((id) =>
+                ROSTER.some((hero) => hero.id === id),
+              ),
+            );
+            ownedHeroIds.add("kairo");
+            ROSTER.forEach((hero) => {
+              const stars = savedGachaProgress.stars?.[hero.id];
+              const level = savedGachaProgress.levels?.[hero.id];
+              const fragments = savedGachaProgress.fragments?.[hero.id];
+              const copies = savedGachaProgress.copies?.[hero.id];
+              if (Number.isFinite(stars)) hero.stars = Math.max(0, Math.min(5, Math.floor(stars)));
+              if (Number.isFinite(level)) hero.lv = Math.max(1, Math.floor(level));
+              if (Number.isFinite(fragments)) heroFragments[hero.id] = Math.max(0, Math.floor(fragments));
+              if (Number.isFinite(copies)) heroCopies[hero.id] = Math.max(0, Math.floor(copies));
+              if (!ownedHeroIds.has(hero.id)) {
+                hero.stars = 0;
+                hero.lv = 1;
+              }
+            });
+          }
+        }
+
+        const savedFeaturedHeroIsValid = ROSTER.some(
+          (hero) => hero.id === savedGachaProgress.featuredHeroId,
+        );
+        if (savedFeaturedHeroIsValid) {
+          const hoursElapsed = featuredHour - savedGachaProgress.featuredHour;
+          if (hoursElapsed === 0) {
+            featuredHeroId = savedGachaProgress.featuredHeroId;
+            if (
+              ROSTER.some(
+                (hero) =>
+                  hero.id === savedGachaProgress.nextFeaturedHeroId &&
+                  hero.id !== featuredHeroId,
+              )
+            ) {
+              nextFeaturedHeroId = savedGachaProgress.nextFeaturedHeroId;
+            }
+          } else if (
+            hoursElapsed === 1 &&
+            ROSTER.some(
+              (hero) =>
+                hero.id === savedGachaProgress.nextFeaturedHeroId &&
+                hero.id !== savedGachaProgress.featuredHeroId,
+            )
+          ) {
+            featuredHeroId = savedGachaProgress.nextFeaturedHeroId;
+          } else {
+            featuredHeroId = chooseDifferentFeaturedHero(
+              savedGachaProgress.featuredHeroId,
+            );
+          }
+        }
+      }
+      if (!featuredHeroId && ROSTER.length) {
+        featuredHeroId = ROSTER[Math.floor(Math.random() * ROSTER.length)].id;
+      }
+      if (!nextFeaturedHeroId) {
+        nextFeaturedHeroId = chooseDifferentFeaturedHero(featuredHeroId);
+      }
+      teamA = makeTeamA(
+        teamA.map((unit) => unit.id).filter((id) => ownedHeroIds.has(id)),
+      );
 
       // ===== MÀN HÌNH NHÂN VẬT (HERO GALLERY) =====
       const heroGalleryScreen = document.getElementById("heroGalleryScreen");
@@ -5553,6 +6286,414 @@
       const heroGalleryCount = document.getElementById("heroGalleryCount");
       const charactersNav = document.getElementById("charactersNav");
       const heroGalleryClose = document.getElementById("heroGalleryClose");
+      const heroGachaScreen = document.getElementById("heroGachaScreen");
+      const gachaResultGrid = document.getElementById("gachaResultGrid");
+      const gachaEmpty = document.getElementById("gachaEmpty");
+      const gachaConvertOverlay = document.getElementById("gachaConvertOverlay");
+      const inventoryScreen = document.getElementById("inventoryScreen");
+      const inventoryNav = document.getElementById("inventoryNav");
+      let pendingPullCount = null;
+      let pullReturnFocus = null;
+
+      function updateGachaBalance() {
+        const gems = `${gachaCrystals.toLocaleString("vi-VN")} ✦`;
+        const tickets = `${gachaTickets.toLocaleString("vi-VN")} 🎟`;
+        const stamina = `${playerStamina.toLocaleString("vi-VN")} ⚡`;
+        document.getElementById("homeCrystalBalance").textContent = gems;
+        document.getElementById("homeStaminaBalance").textContent = stamina;
+        document.getElementById("inventoryTicketCount").textContent =
+          gachaTickets.toLocaleString("vi-VN");
+        updateFeaturedText();
+        renderInventoryFragments();
+      }
+
+      function renderInventoryFragments() {
+        const grid = document.getElementById("inventoryFragmentsGrid");
+        const readyCount = ROSTER.reduce(
+          (count, hero) =>
+            count + Math.floor((heroFragments[hero.id] || 0) / 50),
+          0,
+        );
+        const badge = document.getElementById("inventoryReadyBadge");
+        const quickCombineButton = document.getElementById(
+          "inventoryQuickCombine",
+        );
+        if (badge) badge.hidden = readyCount === 0;
+        if (quickCombineButton) {
+          quickCombineButton.disabled = readyCount === 0;
+          quickCombineButton.textContent = readyCount
+            ? `Ghép nhanh (${readyCount})`
+            : "Ghép nhanh";
+        }
+        if (!grid) return;
+        grid.innerHTML = "";
+        const heroesWithItems = ROSTER.filter(
+          (hero) => heroFragments[hero.id] > 0 || heroCopies[hero.id] > 0,
+        );
+        if (!heroesWithItems.length) {
+          const empty = document.createElement("p");
+          empty.className = "gacha-empty";
+          empty.textContent = "Chưa có mảnh tướng hoặc bản sao.";
+          grid.appendChild(empty);
+          return;
+        }
+        heroesWithItems.forEach((hero) => {
+          const fragments = heroFragments[hero.id] || 0;
+          const copies = heroCopies[hero.id] || 0;
+          const card = document.createElement("article");
+          card.className = "inventory-fragment-card";
+          const title = document.createElement("strong");
+          title.textContent = `${hero.name} · Mảnh tướng`;
+          const amount = document.createElement("span");
+          amount.textContent = `${fragments} / 50 mảnh · ${copies} bản sao có thể dùng nâng sao`;
+          const combine = document.createElement("button");
+          combine.type = "button";
+          combine.textContent = "Ghép 50 mảnh thành bản sao";
+          combine.disabled = fragments < 50;
+          combine.addEventListener("click", () => combineHeroFragments(hero.id));
+          card.append(title, amount, combine);
+          grid.appendChild(card);
+        });
+      }
+
+      function combineAllHeroFragments() {
+        let combinedAny = false;
+        ROSTER.forEach((hero) => {
+          const copiesToCraft = Math.floor(
+            (heroFragments[hero.id] || 0) / 50,
+          );
+          if (!copiesToCraft) return;
+          heroFragments[hero.id] -= copiesToCraft * 50;
+          heroCopies[hero.id] =
+            (heroCopies[hero.id] || 0) + copiesToCraft;
+          combinedAny = true;
+        });
+        if (!combinedAny) return;
+        saveGachaProgress();
+        updateGachaBalance();
+        if (!heroGalleryScreen.hidden) renderHeroGallery();
+      }
+
+      function combineHeroFragments(heroId) {
+        if (!ROSTER.some((hero) => hero.id === heroId) || heroFragments[heroId] < 50) {
+          return;
+        }
+        heroFragments[heroId] -= 50;
+        heroCopies[heroId] = (heroCopies[heroId] || 0) + 1;
+        saveGachaProgress();
+        updateGachaBalance();
+        if (!heroGalleryScreen.hidden) renderHeroGallery();
+      }
+
+      function upgradeHeroStar(heroId) {
+        const hero = ROSTER.find((entry) => entry.id === heroId);
+        const copiesRequired = hero ? hero.stars + 1 : 0;
+        if (
+          !hero ||
+          !ownedHeroIds.has(heroId) ||
+          hero.stars >= 5 ||
+          (heroCopies[heroId] || 0) < copiesRequired
+        ) {
+          return;
+        }
+        heroCopies[heroId] -= copiesRequired;
+        hero.stars += 1;
+        saveGachaProgress();
+        updateGachaBalance();
+        if (!running) teamA = createFreshTeam(teamA, "A");
+        if (!heroGalleryScreen.hidden) renderHeroGallery();
+        draw();
+      }
+
+      function updateFeaturedText() {
+        const featuredHero = ROSTER.find((hero) => hero.id === featuredHeroId);
+        const featuredText = document.getElementById("gachaFeaturedText");
+        if (!featuredHero) {
+          featuredText.textContent = "Chưa có tướng trong danh sách triệu hồi.";
+          return;
+        }
+        const nextFeaturedHero = ROSTER.find(
+          (hero) => hero.id === nextFeaturedHeroId,
+        );
+        document.getElementById("gachaCurrentName").textContent =
+          featuredHero.name;
+        renderFeaturedPortrait("gachaCurrentFace", featuredHero);
+        if (nextFeaturedHero) {
+          document.getElementById("gachaNextName").textContent =
+            nextFeaturedHero.name;
+          renderFeaturedPortrait("gachaNextFace", nextFeaturedHero);
+        }
+        const rates = getHeroGachaRates();
+        const featuredRate = rates.find((entry) => entry.hero.id === featuredHero.id)?.rate || 0;
+        const otherRate = ROSTER.length > 1
+          ? rates.find((entry) => entry.hero.id !== featuredHero.id)?.rate || 0
+          : 0;
+        featuredText.textContent = ROSTER.length > 1
+          ? `Rate-up giờ này: ${featuredHero.name} ${ (featuredRate * 100).toFixed(2) }% (+10 điểm %) · Mỗi tướng khác: ${ (otherRate * 100).toFixed(2) }%`
+          : `Rate-up giờ này: ${featuredHero.name} 100%`;
+      }
+
+      function getHeroGachaRates() {
+        const count = ROSTER.length;
+        if (!count) return [];
+        const hasFeatured = ROSTER.some((hero) => hero.id === featuredHeroId);
+        const featuredRate = count > 1 && hasFeatured
+          ? Math.min(1, 1 / count + 0.1)
+          : 1 / count;
+        const otherRate = count > 1
+          ? (1 - featuredRate) / (count - 1)
+          : 0;
+        return ROSTER.map((hero) => ({
+          hero,
+          rate: hasFeatured
+            ? hero.id === featuredHeroId ? featuredRate : otherRate
+            : 1 / count,
+        }));
+      }
+
+      function renderFeaturedPortrait(containerId, hero) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = "";
+        const imageSource = HERO_FACES[hero.id] || HERO_PORTRAITS[hero.id];
+        if (imageSource) {
+          const image = document.createElement("img");
+          image.src = imageSource;
+          image.alt = hero.name;
+          image.onerror = () =>
+            image.replaceWith(createPixelPortraitCanvas(hero, 76));
+          container.appendChild(image);
+        } else {
+          container.appendChild(createPixelPortraitCanvas(hero, 76));
+        }
+      }
+
+      function refreshFeaturedHero() {
+        const currentHour = Math.floor(Date.now() / 3600000);
+        if (currentHour === featuredHour || !ROSTER.length) return;
+        const hoursElapsed = currentHour - featuredHour;
+        if (
+          hoursElapsed === 1 &&
+          nextFeaturedHeroId &&
+          nextFeaturedHeroId !== featuredHeroId
+        ) {
+          featuredHeroId = nextFeaturedHeroId;
+        } else {
+          featuredHeroId = chooseDifferentFeaturedHero(featuredHeroId);
+        }
+        featuredHour = currentHour;
+        nextFeaturedHeroId = chooseDifferentFeaturedHero(featuredHeroId);
+        saveGachaProgress();
+        updateFeaturedText();
+      }
+
+      function saveGachaProgress() {
+        localStorage.setItem(
+          GACHA_SAVE_KEY,
+          JSON.stringify({
+            profileVersion: GACHA_SAVE_VERSION,
+            crystals: gachaCrystals,
+            tickets: gachaTickets,
+            stamina: playerStamina,
+            stars: Object.fromEntries(ROSTER.map((hero) => [hero.id, hero.stars])),
+            levels: Object.fromEntries(ROSTER.map((hero) => [hero.id, hero.lv])),
+            ownedHeroes: Array.from(ownedHeroIds),
+            fragments: heroFragments,
+            copies: heroCopies,
+            featuredHour,
+            featuredHeroId,
+            nextFeaturedHeroId,
+          }),
+        );
+      }
+
+      function renderGachaResults(results) {
+        gachaResultGrid.innerHTML = "";
+        gachaEmpty.hidden = results.length > 0;
+        results.forEach(({ hero, unlocked }) => {
+          const card = document.createElement("div");
+          card.className = "gacha-result-card";
+          const imageSource = HERO_FACES[hero.id] || HERO_PORTRAITS[hero.id];
+          if (imageSource) {
+            const img = document.createElement("img");
+            img.src = imageSource;
+            img.alt = hero.name;
+            img.onerror = () => img.replaceWith(createPixelPortraitCanvas(hero, 72));
+            card.appendChild(img);
+          } else {
+            card.appendChild(createPixelPortraitCanvas(hero, 72));
+          }
+          const name = document.createElement("strong");
+          name.textContent = hero.name;
+          const resultLabel = document.createElement("span");
+          resultLabel.textContent = unlocked
+            ? "Mở khóa · Lv.1 · 0★"
+            : "+5 mảnh tướng";
+          card.append(name, resultLabel);
+          gachaResultGrid.appendChild(card);
+        });
+      }
+
+      function drawGachaHero() {
+        const roll = Math.random();
+        let cumulativeRate = 0;
+        const rates = getHeroGachaRates();
+        for (const entry of rates) {
+          cumulativeRate += entry.rate;
+          if (roll < cumulativeRate) return entry.hero;
+        }
+        return rates[rates.length - 1]?.hero;
+      }
+
+      function pullHeroes(count) {
+        refreshFeaturedHero();
+        if (gachaTickets < count) {
+          requestGachaPull(count);
+          return;
+        }
+
+        gachaTickets -= count;
+        const results = [];
+        for (let i = 0; i < count; i++) {
+          const hero = drawGachaHero();
+          const unlocked = !ownedHeroIds.has(hero.id);
+          if (unlocked) {
+            ownedHeroIds.add(hero.id);
+            hero.lv = 1;
+            hero.stars = 0;
+          } else {
+            heroFragments[hero.id] = (heroFragments[hero.id] || 0) + 5;
+          }
+          results.push({ hero, unlocked });
+        }
+        saveGachaProgress();
+        updateGachaBalance();
+        renderGachaResults(results);
+        if (!running) {
+          teamA = makeTeamA(teamA.map((unit) => unit.id));
+          draw();
+        }
+        if (!heroGalleryScreen.hidden) renderHeroGallery();
+      }
+
+      function requestGachaPull(count) {
+        if (gachaTickets >= count) {
+          pullHeroes(count);
+          return;
+        }
+        pendingPullCount = count;
+        pullReturnFocus = document.activeElement;
+        const missingTickets = Math.max(0, count - gachaTickets);
+        const gemCost = missingTickets * 180;
+        const message = document.getElementById("gachaConvertMessage");
+        const confirmButton = document.getElementById("gachaConvertConfirm");
+        message.textContent =
+          `Bạn có ${gachaTickets.toLocaleString("vi-VN")} vé, còn thiếu ${missingTickets} vé ` +
+          `cho lượt quay này. Đổi ${gemCost.toLocaleString("vi-VN")} gem lấy ${missingTickets} vé ` +
+          `rồi quay không? Mỗi vé tương đương 180 gem. Hiện có ${gachaCrystals.toLocaleString("vi-VN")} gem.`;
+        confirmButton.disabled = gachaCrystals < gemCost;
+        if (confirmButton.disabled) {
+          message.textContent += " Bạn chưa đủ gem để đổi.";
+        }
+        gachaConvertOverlay.hidden = false;
+        (confirmButton.disabled
+          ? document.getElementById("gachaConvertCancel")
+          : confirmButton
+        ).focus();
+      }
+
+      function closeGachaConversion() {
+        gachaConvertOverlay.hidden = true;
+        pendingPullCount = null;
+        if (pullReturnFocus && typeof pullReturnFocus.focus === "function") {
+          pullReturnFocus.focus();
+        }
+      }
+
+      function confirmGachaConversion() {
+        if (pendingPullCount == null) return;
+        const missingTickets = Math.max(0, pendingPullCount - gachaTickets);
+        const gemCost = missingTickets * 180;
+        if (gachaCrystals < gemCost) {
+          requestGachaPull(pendingPullCount);
+          return;
+        }
+        gachaCrystals -= gemCost;
+        gachaTickets += missingTickets;
+        const count = pendingPullCount;
+        gachaConvertOverlay.hidden = true;
+        pendingPullCount = null;
+        pullReturnFocus = null;
+        saveGachaProgress();
+        updateGachaBalance();
+        pullHeroes(count);
+      }
+
+      function openGacha() {
+        heroGalleryScreen.hidden = true;
+        inventoryScreen.hidden = true;
+        heroGachaScreen.hidden = false;
+        refreshFeaturedHero();
+        updateGachaBalance();
+      }
+
+      document.getElementById("gachaNav").addEventListener("click", openGacha);
+      document.getElementById("gachaBottomNav").addEventListener("click", openGacha);
+      ["gachaNav", "gachaBottomNav"].forEach((id) => {
+        document.getElementById(id).addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openGacha();
+          }
+        });
+      });
+      document.getElementById("gachaClose").addEventListener("click", () => {
+        heroGachaScreen.hidden = true;
+      });
+      document.getElementById("gachaPullOne").addEventListener("click", () => {
+        requestGachaPull(1);
+      });
+      document.getElementById("gachaPullTen").addEventListener("click", () => {
+        requestGachaPull(10);
+      });
+      document.getElementById("gachaConvertCancel").addEventListener("click", () => {
+        closeGachaConversion();
+      });
+      document.getElementById("gachaConvertConfirm").addEventListener("click", () => {
+        confirmGachaConversion();
+      });
+      gachaConvertOverlay.addEventListener("click", (event) => {
+        if (event.target === gachaConvertOverlay) closeGachaConversion();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !gachaConvertOverlay.hidden) {
+          closeGachaConversion();
+        }
+      });
+
+      const inventoryClose = document.getElementById("inventoryClose");
+      document
+        .getElementById("inventoryQuickCombine")
+        .addEventListener("click", combineAllHeroFragments);
+      function openInventory() {
+        heroGalleryScreen.hidden = true;
+        heroGachaScreen.hidden = true;
+        inventoryScreen.hidden = false;
+        updateGachaBalance();
+      }
+      inventoryNav.addEventListener("click", openInventory);
+      inventoryNav.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openInventory();
+        }
+      });
+      inventoryClose.addEventListener("click", () => {
+        inventoryScreen.hidden = true;
+      });
+      updateGachaBalance();
+      saveGachaProgress();
+      setInterval(refreshFeaturedHero, 60000);
 
       let galleryElemFilter = "ALL";
       let galleryFactionFilter = "ALL";
@@ -5567,7 +6708,14 @@
         const factionColor = FACTION_COLOR[hero.faction] || "#8f9bb3";
         const roleName = ROLE_LABEL[hero.id] || "Tướng";
         const posLabel = hero.front ? "Hàng trước" : "Hàng sau";
-        const scale = (1 + ((hero.lv || 1) - 1) * 0.08) * (1 + ((hero.stars || 1) - 1) * 0.12);
+        const owned = ownedHeroIds.has(hero.id);
+        const starScale = getHeroStarMultiplier(hero.stars);
+        const scale = (1 + ((hero.lv || 1) - 1) * 0.08) * starScale;
+        const stars = hero.stars || 0;
+        const nextStarCopies = stars < 5 ? stars + 1 : 0;
+        const totalCopiesForNextStar = stars < 5
+          ? (nextStarCopies * (nextStarCopies + 1)) / 2
+          : 15;
 
         heroDetailPanel.innerHTML =
           `<div class="hero-detail-preview" id="heroDetailPreviewSlot"></div>` +
@@ -5575,7 +6723,7 @@
           `<h3 class="hero-detail-name">${hero.name}</h3>` +
           `<div class="hero-detail-level-row">` +
           `<span class="hero-detail-lv">Lv.${hero.lv || 1}</span>` +
-          `<span class="hero-detail-stars">${"★".repeat(hero.stars || 1)}${"☆".repeat(Math.max(0, 5 - (hero.stars || 1)))}</span>` +
+          `<span class="hero-detail-stars">${"★".repeat(stars)}${"☆".repeat(Math.max(0, 5 - stars))}</span>` +
           `</div>` +
           `<div class="hero-detail-badges">` +
           `<span class="unit-badge" style="background:${elemColor}">${ELEM_ICON[hero.elem] || ""} ${ELEM_LABEL[hero.elem] || hero.elem}</span>` +
@@ -5583,17 +6731,36 @@
           `<span class="unit-badge" style="background:#334155;color:#f8fafc">${roleName} • ${posLabel}</span>` +
           `</div>` +
           `</div>` +
+          `<div class="hero-collection-status">${owned
+            ? `Đang sở hữu · Mảnh: ${heroFragments[hero.id] || 0}/50 · Bản sao nâng sao: ${heroCopies[hero.id] || 0}`
+            : `Chưa sở hữu · Mảnh: ${heroFragments[hero.id] || 0}/50`}</div>` +
           `<div class="hero-detail-stats">` +
           `<div class="hero-stat-box"><span>HP</span><strong>${Math.round(hero.hp * scale)}</strong></div>` +
           `<div class="hero-stat-box"><span>ATK</span><strong>${Math.round(hero.atk * scale)}</strong></div>` +
           `<div class="hero-stat-box"><span>DEF</span><strong>${Math.round(hero.def * scale)}</strong></div>` +
-          `<div class="hero-stat-box"><span>TỐC ĐỘ</span><strong>${hero.spd}</strong></div>` +
+          `<div class="hero-stat-box"><span>TỐC ĐỘ</span><strong>${Math.round(hero.spd * starScale)}</strong></div>` +
           `</div>` +
           `<div class="hero-skill-box">` +
           `<strong>Kỹ năng đặc biệt</strong>` +
           `<div>Đòn thường: 1.00×ATK</div>` +
           `<div>${SKILL_LABEL[hero.skill] || hero.skill}</div>` +
           `</div>`;
+
+        if (owned) {
+          const upgrade = document.createElement("button");
+          upgrade.type = "button";
+          upgrade.className = "hero-star-upgrade";
+          upgrade.disabled =
+            stars >= 5 ||
+            (heroCopies[hero.id] || 0) < nextStarCopies ||
+            running;
+          upgrade.textContent =
+            stars >= 5
+              ? "Đã đạt tối đa 5★"
+              : `Nâng lên ${stars + 1}★ · cần ${nextStarCopies} bản sao (lũy kế ${totalCopiesForNextStar}) · +${Math.round((HERO_STAR_STAT_MULTIPLIERS[stars + 1] - 1) * 100)}% chỉ số`;
+          upgrade.addEventListener("click", () => upgradeHeroStar(hero.id));
+          heroDetailPanel.appendChild(upgrade);
+        }
 
         const slot = document.getElementById("heroDetailPreviewSlot");
         if (HERO_PORTRAITS[hero.id]) {
@@ -5616,7 +6783,8 @@
           return matchElem && matchFaction;
         });
 
-        heroGalleryCount.textContent = `${filtered.length} / ${ROSTER.length} tướng`;
+        const ownedCount = filtered.filter((hero) => ownedHeroIds.has(hero.id)).length;
+        heroGalleryCount.textContent = `${ownedCount} / ${filtered.length} sở hữu · ${ROSTER.length} tướng`;
         heroGalleryGrid.innerHTML = "";
 
         if (!filtered.some((h) => h.id === selectedGalleryHeroId)) {
@@ -5626,8 +6794,11 @@
         filtered.forEach((hero) => {
           const card = document.createElement("button");
           card.type = "button";
+          const owned = ownedHeroIds.has(hero.id);
           card.className =
-            "gallery-card" + (hero.id === selectedGalleryHeroId ? " selected" : "");
+            "gallery-card" +
+            (hero.id === selectedGalleryHeroId ? " selected" : "") +
+            (owned ? "" : " locked");
 
           const media = document.createElement("div");
           media.className = "gallery-card-media";
@@ -5641,15 +6812,26 @@
           } else {
             media.appendChild(createPixelPortraitCanvas(hero, 64));
           }
+          if (!owned) {
+            const lock = document.createElement("span");
+            lock.className = "gallery-card-lock";
+            lock.textContent = "🔒";
+            media.appendChild(lock);
+          }
           const lvBadge = document.createElement("span");
           lvBadge.className = "gallery-card-lv";
-          lvBadge.textContent = `Lv.${hero.lv || 1}`;
+          lvBadge.textContent = owned ? `Lv.${hero.lv || 1}` : "Chưa mở";
           media.appendChild(lvBadge);
           card.appendChild(media);
 
           const stars = document.createElement("div");
           stars.className = "gallery-card-stars";
-          stars.textContent = "★".repeat(hero.stars || 1) + "☆".repeat(Math.max(0, 5 - (hero.stars || 1)));
+          if (owned) {
+            stars.textContent = "★".repeat(hero.stars || 0) + "☆".repeat(Math.max(0, 5 - (hero.stars || 0)));
+          } else {
+            stars.classList.add("is-locked");
+            stars.textContent = `Mảnh ${heroFragments[hero.id] || 0}/50`;
+          }
           card.appendChild(stars);
 
           const name = document.createElement("span");
@@ -5820,6 +7002,7 @@
       const towerNav = document.getElementById("towerNav");
       const towerCloseBtn = document.getElementById("towerCloseBtn");
       const btnTowerAdminToggle = document.getElementById("btnTowerAdminToggle");
+      const btnHomeAdminToggle = document.getElementById("btnHomeAdminToggle");
 
       function renderTowerCard(t, isUpperLocked = false) {
         const cleared = clearedTowers.has(t.floor);
@@ -5976,7 +7159,11 @@
 
       function syncAdminToggleButtons() {
         const label = isAdminMode ? "👑 Admin: BẬT" : "👑 Admin: TẮT";
-        [document.getElementById("btnAdminToggle"), btnTowerAdminToggle].forEach((btn) => {
+        [
+          btnHomeAdminToggle,
+          document.getElementById("btnAdminToggle"),
+          btnTowerAdminToggle,
+        ].forEach((btn) => {
           if (!btn) return;
           btn.classList.toggle("active", isAdminMode);
           btn.setAttribute("aria-pressed", String(isAdminMode));
@@ -5986,6 +7173,13 @@
 
       function toggleAdminMode() {
         isAdminMode = !isAdminMode;
+        if (isAdminMode) {
+          gachaCrystals = 9999;
+          playerStamina = 9999;
+          gachaTickets = 999;
+          saveGachaProgress();
+          updateGachaBalance();
+        }
         syncAdminToggleButtons();
         if (!heroGalleryScreen.hidden) renderHeroGallery();
         if (!towerScreen.hidden) renderTowerGrid();
@@ -5993,6 +7187,7 @@
 
       document.getElementById("btnAdminToggle").addEventListener("click", toggleAdminMode);
       btnTowerAdminToggle.addEventListener("click", toggleAdminMode);
+      btnHomeAdminToggle.addEventListener("click", toggleAdminMode);
 
       // Wrap renderHeroDetail to show Admin controls when enabled
       const _origRenderHeroDetail = renderHeroDetail;
@@ -6016,13 +7211,14 @@
             const act = btn.dataset.act;
             if (act === "lvmin") hero.lv = 1;
             if (act === "lvmax") hero.lv = 100;
-            if (act === "starmin") hero.stars = 1;
+            if (act === "starmin") hero.stars = 0;
             if (act === "starmax") hero.stars = 5;
             if (act === "lv1") hero.lv = Math.min(100, (hero.lv || 1) + 1);
             if (act === "lv5") hero.lv = Math.min(100, (hero.lv || 1) + 5);
             if (act === "lv-1") hero.lv = Math.max(1, (hero.lv || 1) - 1);
-            if (act === "star+") hero.stars = Math.min(5, (hero.stars || 1) + 1);
-            if (act === "star-") hero.stars = Math.max(1, (hero.stars || 1) - 1);
+            if (act === "star+") hero.stars = Math.min(5, (hero.stars || 0) + 1);
+            if (act === "star-") hero.stars = Math.max(0, (hero.stars || 0) - 1);
+            saveGachaProgress();
             renderHeroGallery();
             teamA = createFreshTeam(teamA, "A");
             draw();
@@ -6078,6 +7274,15 @@
         const data = JSON.parse(localStorage.getItem("savedTeams5v5"));
         if (data) { savedTeams = { ...savedTeams, ...data.teams }; activeSlot = data.active || "A"; useSlot = data.use || "A"; }
       } catch {}
+      ["A", "B", "C", "D"].forEach((slot) => {
+        const team = savedTeams[slot];
+        savedTeams[slot] = Array.isArray(team)
+          ? team.filter((member) => ownedHeroIds.has(member.id)).slice(0, 5)
+          : [];
+      });
+      if (!savedTeams.A.length) savedTeams.A = [{ id: "kairo" }];
+      if (!savedTeams[activeSlot]?.length) activeSlot = "A";
+      if (!savedTeams[useSlot]?.length) useSlot = "A";
 
       function persistTeams() {
         try {
@@ -6086,9 +7291,9 @@
       }
 
       function loadActiveTeam() {
-        const list = (savedTeams[useSlot] || []).filter((m) => ROSTER.some((h) => h.id === m.id));
+        const list = (savedTeams[useSlot] || []).filter((m) => ownedHeroIds.has(m.id));
         if (!list.length) return;
-        teamA = makeTeam("A", list.map((m) => m.id));
+        teamA = makeTeamA(list.map((m) => m.id));
         teamA.forEach((u, i) => {
           if (list[i].position == null) return;
           u.position = list[i].position;
@@ -6180,7 +7385,7 @@
       renderHeroDetail = function (hero) {
         _detailBeforeTeams(hero);
         renderTeamBar();
-        if (!hero) return;
+        if (!hero || !ownedHeroIds.has(hero.id)) return;
         const list = savedTeams[activeSlot];
         const inTeam = list.some((m) => m.id === hero.id);
         const btn = document.createElement("button");
@@ -6209,6 +7414,7 @@
           hero.lv = 100;
           hero.stars = 5;
         });
+        saveGachaProgress();
         if (!running) teamA = createFreshTeam(teamA, "A");
         renderHeroGallery();
         draw();
