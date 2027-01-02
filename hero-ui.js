@@ -44,6 +44,271 @@
     teams.textContent = "👥 Đội hình";
     side.prepend(teams);
 
+    // ---- Bảng thông tin: lực chiến, cấp, hệ, phe, vị trí, kỹ năng ----
+    const infoCss = document.createElement("style");
+    infoCss.textContent = `
+    ${S} .hc{display:flex;flex-direction:column;gap:8px}
+    ${S} .hc-top{display:flex;align-items:center;gap:8px;padding:4px 8px;background:linear-gradient(90deg,#1c2b4a,#2b3a5c88);border-bottom:2px solid #ffd23f;font-style:italic;font-weight:900}
+    ${S} .hc-lc{color:#ffd23f;font-size:24px;text-shadow:2px 2px 0 #7a3d00}
+    ${S} .hc-power{color:#ffe14d;font-size:26px;letter-spacing:1px;text-shadow:2px 2px 0 #000}
+    ${S} .hc-cap{margin-left:auto;font-size:13px}
+    ${S} .hc-lv{min-width:44px;padding:1px 10px;text-align:center;background:#05070c;border-radius:10px}
+    ${S} .hc-row{display:grid;grid-template-columns:58px 34px minmax(0,1fr);align-items:center;gap:8px;font-weight:700}
+    ${S} .hc-tag{padding:3px 0;text-align:center;font-size:12px;color:#1a1300;background:linear-gradient(#ffe56b,#f2b817);clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+    ${S} .hc-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#121826;border:2px solid var(--c);box-shadow:inset 0 0 10px var(--c)}
+    ${S} .hc-role{grid-column:2/4;line-height:1.35}
+    ${S} .hc-role small{display:block;font-weight:400;color:#9fb0cc}
+    ${S} .hc-title{margin-top:6px;font-size:13px;font-weight:700;border-bottom:1px solid #ffffff26;padding-bottom:3px}
+    ${S} .hc-skills{display:flex;gap:12px}
+    ${S} .hc-skill{width:54px;height:54px;padding:0;border-radius:50%;font-size:24px;background:radial-gradient(circle,color-mix(in srgb,var(--elem) 55%,#000),#0a0e17);border:2px solid #cfd8ea}
+    ${S} .hc-skill[aria-pressed="true"]{border-color:#ffd23f;box-shadow:0 0 10px #ffd23f}
+    ${S} .hc-desc{font-size:12px;line-height:1.5;color:#cfd8ea;min-height:54px}
+    ${S} .hc-desc b{display:block;color:#ffd23f}`;
+    document.head.appendChild(infoCss);
+
+    // mô tả cơ chế (dòng "Vị trí") và biểu tượng tuyệt kỹ của từng tướng
+    const MECHANIC = {
+        kairo: ["Xạ thủ, bắn tỉa hàng sau", "🎯"],
+        mina: ["Trị thương, cứu đồng đội nguy cấp", "💚"],
+        rik: ["Kiên cường, tự tạo khiên", "🛡️"],
+        sora: ["Khống chế, làm yếu đòn địch", "⚡"],
+        vex: ["Hút máu, kết liễu lan hàng sau", "🩸"],
+        lyra: ["Trị thương toàn đội", "💞"],
+        bram: ["Hộ vệ, tạo khiên cho hàng trước", "🏰"],
+        nox: ["Hành quyết mục tiêu ít máu", "💀"],
+        zeph: ["Sát thương diện rộng, thiêu đốt", "🔥"],
+        kor: ["Đổi máu lấy sát thương, xuyên giáp", "🔱"],
+        sylva: ["Đột kích hàng sau, chém hai nhịp", "🗡️"],
+        pyra: ["Kiên cường, khiên dung nham và thiêu đốt", "🌋"],
+        fern: ["Quét hàng trước, tự hồi máu", "🌿"],
+        tide: ["Xuyên hàng sau, mạnh hơn khi địch dính hiệu ứng", "❄️"],
+        crag: ["Phá giáp, làm yếu hàng trước", "💥"],
+        terra: ["Hỗ trợ, tạo khiên và hồi máu", "⛰️"],
+    };
+
+    function buildCard(hero) {
+        const [mechanic, ultIcon] = MECHANIC[hero.id] || ["Chưa có mô tả", "✦"];
+        const card = document.createElement("div");
+        card.className = "hc";
+        const row = (tag, color, icon, name) =>
+            `<div class="hc-row"><span class="hc-tag">${tag}</span><span class="hc-icon" style="--c:${color}">${icon}</span><span>${name}</span></div>`;
+        card.innerHTML =
+            `<div class="hc-top"><span class="hc-lc" title="Lực chiến">Lc</span><span class="hc-power">${power(hero.id)}</span>` +
+            `<span class="hc-cap">/ Cấp</span><span class="hc-lv">${hero.lv || 1}</span></div>` +
+            row("Hệ", ELEM_COLOR[hero.elem], ELEM_ICON[hero.elem], ELEM_LABEL[hero.elem]) +
+            row("Phe", FACTION_COLOR[hero.faction], FACTION_ICON[hero.faction], FACTION_LABEL[hero.faction]) +
+            `<div class="hc-row"><span class="hc-tag">Vị trí</span><span class="hc-role">${mechanic}<small>Đứng ${hero.front ? "hàng trước" : "hàng sau"}</small></span></div>` +
+            `<div class="hc-title">Kỹ năng</div><div class="hc-skills"></div><div class="hc-desc" aria-live="polite"></div>`;
+
+        const desc = card.querySelector(".hc-desc");
+        const skills = [
+            ["⚔️", "Đòn thường", "Gây sát thương bằng 1.00×ATK."],
+            [ultIcon, "Tuyệt kỹ", (SKILL_LABEL[hero.skill] || hero.skill).replace(/^ULT:\s*/, "")],
+        ];
+        const buttons = skills.map(([icon, name, text]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "hc-skill";
+            b.textContent = icon;
+            b.title = name;
+            b.setAttribute("aria-label", name);
+            b.onclick = () => {
+                buttons.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+                desc.replaceChildren(Object.assign(document.createElement("b"), { textContent: name }), text);
+            };
+            card.querySelector(".hc-skills").appendChild(b);
+            return b;
+        });
+        buttons[1].click(); // mặc định mở tuyệt kỹ
+        return card;
+    }
+
+    // ---- Bảng Character: tab Level (sách EXP) và Awaken (nâng sao) ----
+    const cpCss = document.createElement("style");
+    cpCss.textContent = `
+    ${S} .hx-info{grid-area:1/1}
+    ${S} #heroDetailPreviewSlot{grid-area:1/2;position:relative}
+    ${S} .cp-open{position:absolute;top:12px;right:12px;z-index:1;min-width:150px;padding:14px 22px;border:2px solid #dff2ff;border-radius:0;background:linear-gradient(135deg,#4fc3ff,#1d5fb8);transform:skewX(-10deg);font:italic 900 19px "Segoe UI",sans-serif;text-shadow:0 2px 3px #000}
+    ${S} .cp-dot::after{content:"";position:absolute;top:-6px;right:-6px;width:13px;height:13px;border-radius:50%;background:#ef4444;border:2px solid #fff}
+    ${S} .cp{grid-area:1/2;justify-self:end;z-index:2;display:flex;width:min(450px,100%);height:100%;min-height:0;text-align:left}
+    ${S} .cp[hidden]{display:none}
+    ${S} .cp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:10px;overflow-y:auto;background:#f4f1e8;color:#232936;border:3px solid #ffd23f}
+    ${S} .cp-main>*{flex-shrink:0}
+    ${S} .cp-head{display:flex;align-items:center;gap:8px;font:italic 900 22px "Segoe UI",sans-serif;color:#d9480f}
+    ${S} .cp-head span{margin-left:auto;font-size:15px;color:#232936}
+    ${S} .cp-stars{text-align:center;font-size:28px;letter-spacing:4px;color:#f2a900}
+    ${S} .cp-list{margin:0;padding:0;list-style:none;font-size:13px;font-weight:700}
+    ${S} .cp-list li{padding:6px 8px;color:#8b8f99;border-bottom:1px solid #d9d4c6}
+    ${S} .cp-list li.on{color:#232936;background:#fff3c4}
+    ${S} .cp-cost{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+    ${S} .cp-cost figure{margin:0;width:68px;text-align:center;background:#5b3d7a;color:#fff;border-radius:6px;padding:4px}
+    ${S} .cp-cost img{display:block;width:100%;height:52px;object-fit:contain;image-rendering:pixelated}
+    ${S} .cp-cost .lack{color:#ff8a80}
+    ${S} .cp .hero-star-upgrade{margin:auto 0 0;align-self:flex-end;min-width:150px;background:linear-gradient(#ffe56b,#f2b817);color:#1a1300;border-color:#a87400;font-size:15px}
+    ${S} .cp .hero-star-upgrade:disabled{filter:grayscale(.8);opacity:.6;cursor:default}
+    ${S} .cp .hero-skill-box{display:grid;gap:8px}
+    ${S} .cp-tabs{display:flex;flex-direction:column;gap:4px;width:98px;padding:8px 8px 8px 4px;background:#171c27}
+    ${S} .cp-tabs button{position:relative;min-height:52px;padding:4px;border-radius:0;font-style:italic}
+    ${S} .cp-tabs button[aria-pressed="true"]{background:linear-gradient(#ffb52e,#e8820c);color:#1a1300;border-color:#ffe08a}
+    ${S} .cp-tabs .cp-close{margin-top:auto}
+    @media (max-width:760px){
+        ${S} .cp{position:fixed;left:0;right:0;bottom:0;width:100%;height:75vh;z-index:20}
+    }`;
+    document.head.appendChild(cpCss);
+
+    let charOpen = false, charTab = "level";
+
+    function buildCharacter(hero, slot, books, upgrade) {
+        const owned = ownedHeroIds.has(hero.id);
+        const lv = hero.lv || 1, stars = hero.stars || 0;
+        const ready = {
+            level: !!books?.querySelector("button:not(:disabled)"),
+            awaken: !!upgrade && !upgrade.disabled,
+        };
+        const make = (tag, cls, html) => Object.assign(document.createElement(tag), { className: cls || "", innerHTML: html || "" });
+
+        const panel = make("div", "cp");
+        const main = make("div", "cp-main",
+            `<div class="cp-head">BP ${power(hero.id)}<span>Lv. ${lv}</span></div>` +
+            `<div class="cp-stars">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</div>`);
+        const tabs = make("div", "cp-tabs");
+        const pages = { level: make("div"), awaken: make("div") };
+        for (const page of Object.values(pages)) {
+            page.style.cssText = "display:flex;flex-direction:column;gap:8px;flex:1 0 auto";
+            main.appendChild(page);
+        }
+
+        // tab Level
+        pages.level.appendChild(make("div", "", "<b>Mỗi cấp: +8% HP, ATK, DEF gốc</b>"));
+        pages.level.appendChild(books || make("div", "", "Mở khóa tướng này để tăng cấp."));
+        if (owned && !ready.level) pages.level.appendChild(make("div", "", "Thắng ải vô hạn để nhận thêm sách EXP."));
+
+        // tab Awaken: mốc sao lấy theo HERO_STAR_STAT_MULTIPLIERS
+        const list = make("ul", "cp-list");
+        for (let n = 1; n <= 5; n++) {
+            const bonus = Math.round((HERO_STAR_STAT_MULTIPLIERS[n] - 1) * 100);
+            list.appendChild(make("li", n <= stars ? "on" : "", `${n <= stars ? "★" : "☆"} ${n} sao: tổng chỉ số +${bonus}%`));
+        }
+        pages.awaken.appendChild(list);
+        if (stars < 5) {
+            const need = stars + 1, have = heroCopies[hero.id] || 0;
+            pages.awaken.appendChild(make("div", "cp-cost",
+                `<figure><img src="${HERO_FACES[hero.id]}" alt="Bản sao ${hero.name}"><span class="${have < need ? "lack" : ""}">${have}/${need}</span></figure>` +
+                `<span>Chi phí lên ${need} sao:<br>${need} bản sao của ${hero.name}</span>`));
+        }
+        if (upgrade) {
+            upgrade.textContent = stars >= 5 ? "Đã tối đa 5★" : "Nâng sao";
+            pages.awaken.appendChild(upgrade);
+        } else {
+            pages.awaken.appendChild(make("div", "", "Mở khóa tướng này để nâng sao."));
+        }
+
+        const open = make("button", "cp-open" + (ready.level || ready.awaken ? " cp-dot" : ""), "👤 Character");
+        open.type = "button";
+        const tabButtons = {};
+        const show = () => {
+            panel.hidden = !charOpen;
+            open.hidden = charOpen;
+            for (const key in pages) {
+                pages[key].style.display = key === charTab ? "flex" : "none";
+                tabButtons[key].setAttribute("aria-pressed", String(key === charTab));
+            }
+        };
+        for (const [key, label] of [["level", "Level"], ["awaken", "Awaken"]]) {
+            const b = make("button", ready[key] ? "cp-dot" : "", label);
+            b.type = "button";
+            b.onclick = () => { charTab = key; show(); };
+            tabs.appendChild(tabButtons[key] = b);
+        }
+        const close = make("button", "cp-close", "Đóng");
+        close.type = "button";
+        close.onclick = () => { charOpen = false; show(); };
+        tabs.appendChild(close);
+        open.onclick = () => { charOpen = true; show(); };
+
+        panel.append(main, tabs);
+        slot.appendChild(open);
+        heroDetailPanel.appendChild(panel);
+        show();
+    }
+
+    // ---- Nút Thuộc tính: bảng chỉ số trên tranh nhân vật ----
+    const atCss = document.createElement("style");
+    atCss.textContent = `
+    ${S} .at-open{position:absolute;left:12px;bottom:12px;z-index:1;display:grid;justify-items:center;gap:2px;padding:4px;border:0;background:none;text-shadow:0 1px 3px #000}
+    ${S} .at-open i{display:grid;place-items:center;width:44px;height:44px;font-style:normal;font-size:22px;border-radius:50%;background:#171c27;border:2px solid #fff}
+    ${S} .at-open[aria-expanded="true"] i{background:#f2b817;border-color:#ffe08a}
+    ${S} .at{position:absolute;left:12px;bottom:90px;z-index:1;width:min(290px,calc(100% - 24px));max-height:calc(100% - 102px);overflow-y:auto;padding:8px;text-align:left;background:#f4f1e8;color:#3a3f4b;border:2px solid #ffd23f;border-radius:6px;font-size:13px}
+    ${S} .at[hidden],${S} .at [hidden]{display:none}
+    ${S} .at-head{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+    ${S} .at-head button{min-height:28px;padding:0 10px}
+    ${S} .at dl{margin:6px 0}
+    ${S} .at dl div{display:flex;justify-content:space-between;gap:10px;padding:5px 8px;border-bottom:1px solid #d9d4c6}
+    ${S} .at dd{margin:0;font-weight:700}
+    ${S} .at p{margin:6px 8px;line-height:1.5}
+    ${S} .at-actions{position:sticky;bottom:-8px;display:flex;gap:6px;padding:6px 0;background:#f4f1e8}
+    ${S} .at-actions button{flex:1;padding:4px;font-size:11px;background:linear-gradient(#ffe56b,#f2b817);color:#1a1300;border-color:#a87400}
+    @media (max-width:760px){
+        ${S} .at{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:70vh;z-index:19}
+    }`;
+    document.head.appendChild(atCss);
+
+    let attrOpen = false, attrMore = false, attrGuide = false;
+
+    function buildAttributes(hero, slot, statsGrid) {
+        // lấy số từ các ô chỉ số gốc (đã tính cấp và sao)
+        const [hp, atk, def, spd] = [...statsGrid.querySelectorAll("strong")].map(n => n.textContent);
+        const pct = v => `${Math.round(v * 100)}%`;
+        const ultDamage = hero.id === "kor" ? `${pct(hero.mult)} + 100%`
+            : hero.id === "sylva" ? `${pct(hero.mult)} × 2` : pct(hero.mult);
+        const main = [
+            ["Tấn công", atk], ["Phòng thủ", def], ["HP", hp], ["Tốc độ", spd],
+            hero.heal > 0 ? ["Hồi phục tuyệt kỹ", `${pct(hero.heal)} công`] : ["Sát thương tuyệt kỹ", ultDamage],
+        ];
+        const strong = ADV[hero.elem];
+        const weak = Object.keys(ADV).find(k => ADV[k] === hero.elem);
+        const extra = [
+            ["Hút máu tuyệt kỹ", pct(hero.leach)],
+            ["Khiên tuyệt kỹ (theo HP tối đa)", pct(hero.shieldPct)],
+        ];
+        if (strong) extra.push([`Đánh hệ ${ELEM_LABEL[strong]}`, "125%"]);
+        if (weak) extra.push([`Đánh hệ ${ELEM_LABEL[weak]}`, "85%"]);
+        const rows = list => list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "at-open";
+        open.innerHTML = "<i>📋</i>Thuộc tính";
+        const box = document.createElement("div");
+        box.className = "at";
+        box.innerHTML =
+            `<div class="at-head">Thuộc tính<button type="button" data-act="close" aria-label="Đóng">✕</button></div>` +
+            `<dl>${rows(main)}</dl><dl class="at-more">${rows(extra)}</dl>` +
+            `<div class="at-guide"><p><b>Phòng thủ</b> giảm sát thương nhận vào, càng cao giảm càng nhiều.</p>` +
+            `<p><b>Tốc độ</b> cao được đánh trước.</p>` +
+            `<p><b>Tuyệt kỹ</b> tự tung khi đủ 100 năng lượng, mỗi lượt nhận 35.</p></div>` +
+            `<div class="at-actions"><button type="button" data-act="more"></button><button type="button" data-act="guide"></button></div>`;
+
+        const show = () => {
+            box.hidden = !attrOpen;
+            open.setAttribute("aria-expanded", String(attrOpen));
+            box.querySelector(".at-more").hidden = !attrMore;
+            box.querySelector(".at-guide").hidden = !attrGuide;
+            box.querySelector('[data-act="more"]').textContent = attrMore ? "Ít thuộc tính hơn" : "Nhiều thuộc tính hơn";
+            box.querySelector('[data-act="guide"]').textContent = attrGuide ? "Ẩn chỉ dẫn" : "Chỉ dẫn thuộc tính";
+        };
+        open.onclick = () => { attrOpen = !attrOpen; show(); };
+        box.onclick = e => {
+            const act = e.target.dataset.act;
+            if (act === "close") attrOpen = false;
+            if (act === "more") attrMore = !attrMore;
+            if (act === "guide") attrGuide = !attrGuide;
+            show();
+        };
+        slot.append(open, box);
+        show();
+    }
+
     // tranh lớn lấy từ nv.png trong thư mục của từng tướng
     const detail = renderHeroDetail;
     renderHeroDetail = function (hero) {
@@ -56,6 +321,24 @@
         info.className = "hx-info";
         info.append(...[...heroDetailPanel.children].filter(el => el !== slot));
         heroDetailPanel.append(info, slot);
+
+        // thay phần tên, huy hiệu và ô kỹ năng cũ bằng bảng mới
+        info.querySelector(".hero-detail-name").parentElement.remove();
+        info.querySelector(".hero-skill-box").remove(); // ô đầu tiên là kỹ năng; ô EXP/sách giữ nguyên
+        info.prepend(buildCard(hero));
+
+        // tăng cấp và tăng sao chuyển sang bảng Character
+        const books = info.querySelector(".hero-skill-box");
+        const upgrade = info.querySelector(".hero-star-upgrade");
+        books?.remove();
+        upgrade?.remove();
+        buildCharacter(hero, slot, books, upgrade);
+
+        // bỏ nút thêm/bỏ khỏi đội; chỉ số chuyển vào nút Thuộc tính
+        info.querySelector(":scope > button.filter-chip")?.remove();
+        const statsGrid = info.querySelector(".hero-detail-stats");
+        statsGrid.remove();
+        buildAttributes(hero, slot, statsGrid);
 
         const img = slot.querySelector("img");
         const base = HERO_PORTRAITS[hero.id];
@@ -91,6 +374,10 @@
     ${S} .hero-gallery-body{position:relative}
     ${S} .ln{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;overflow:auto;background:#0c1018}
     ${S} .ln[hidden]{display:none}
+    ${S}.arena-lineup-mode .hero-gallery-header,${S}.arena-lineup-mode .hero-gallery-filters{display:none!important}
+    ${S}.arena-lineup-mode .hero-gallery-body{position:fixed;inset:0;z-index:1300;display:block;padding:0;overflow:hidden;background:#0c1018}
+    ${S}.arena-lineup-mode .hero-gallery-body>:not(.ln){display:none!important}
+    ${S}.arena-lineup-mode .ln{position:absolute;inset:0}
     .ln-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px}
     .ln-bar .end{margin-left:auto}
     .ln-stage{position:relative;flex:1;min-height:360px;background:linear-gradient(#1b2740 0 22%,#2b3d5e 22%,#131c2e)}
@@ -197,7 +484,12 @@
             try { localStorage.setItem("sfxOff", muted ? "1" : "0"); } catch {}
             render();
         });
-        bar.append(use, sound, button("Đóng", () => { view.hidden = true; teams.classList.remove("active"); renderHeroGallery(); }, "filter-chip end"));
+        bar.append(use, sound, button("Đóng", () => {
+            view.hidden = true;
+            teams.classList.remove("active");
+            renderHeroGallery();
+            window.returnToArenaFromLineup?.();
+        }, "filter-chip end"));
 
         const stage = el("div", "ln-stage");
         const bySpeed = [...list].sort((a, b) => stats(b.id).spd - stats(a.id).spd);
@@ -345,4 +637,5 @@
 
     const openLineup = () => { picked = null; view.hidden = false; teams.classList.add("active"); render(); };
     teams.onclick = openLineup;
+    window.openTeamFormation = openLineup;
 })();

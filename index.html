@@ -224,6 +224,13 @@
         font-size: 11px;
       }
 
+      .home-profile-text .home-player-power {
+        color: #ffd23f;
+        font-size: 12px;
+        font-weight: 900;
+        text-shadow: 0 1px 3px #000;
+      }
+
       .home-player {
         display: flex;
         align-items: center;
@@ -263,6 +270,26 @@
         isolation: isolate;
       }
 
+      .home-avatar img {
+        position: absolute;
+        inset: 5px;
+        z-index: 0;
+        width: calc(100% - 10px);
+        height: calc(100% - 10px);
+        object-fit: cover;
+        clip-path: polygon(
+          15% 0,
+          85% 0,
+          100% 15%,
+          100% 85%,
+          85% 100%,
+          15% 100%,
+          0 85%,
+          0 15%
+        );
+        image-rendering: pixelated;
+      }
+
       .home-currency::after {
         content: "";
         position: absolute;
@@ -277,8 +304,9 @@
         position: relative;
         display: grid;
         place-items: center;
-        width: 42px;
-        height: 42px;
+        width: 54px;
+        height: 54px;
+        overflow: hidden;
         background: transparent;
         clip-path: polygon(
           15% 0,
@@ -297,7 +325,7 @@
       .home-avatar::before {
         content: "";
         position: absolute;
-        inset: 3px;
+        inset: 5px;
         z-index: -1;
         background: radial-gradient(circle at 50% 30%, #4a72a0, #15263d 70%);
         clip-path: inherit;
@@ -2383,6 +2411,162 @@
       .tower-screen[hidden] {
         display: none;
       }
+      .arena-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 1090;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        color: #eef7ff;
+        background:
+          radial-gradient(ellipse at 50% 35%, rgba(32, 132, 170, 0.3), transparent 58%),
+          linear-gradient(180deg, #182f4b, #0d1728 78%);
+        font-family: Inter, "Segoe UI", sans-serif;
+      }
+      .arena-screen[hidden] { display: none !important; }
+      .arena-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px clamp(14px, 3vw, 36px);
+        background: linear-gradient(90deg, #101a2b, #253954, #101a2b);
+        border-bottom: 2px solid #6c8aa9;
+      }
+      .arena-brand { display: flex; align-items: center; gap: 10px; }
+      .arena-brand strong { font-size: clamp(16px, 2.5vw, 24px); letter-spacing: 0.04em; }
+      .arena-brand-mark {
+        display: grid; place-items: center; width: 38px; height: 38px;
+        border: 2px solid #f4c84a; border-radius: 9px;
+        background: linear-gradient(145deg, #f8d54c, #be542a); color: #1b2230;
+        font-size: 22px; font-weight: 900;
+      }
+      .arena-close {
+        min-height: 34px; padding: 6px 12px;
+        border: 1px solid #8296b1; border-radius: 6px;
+        background: #1d2c43; font-weight: 800;
+      }
+      .arena-main {
+        display: flex; flex: 1; min-height: 0; flex-direction: column;
+        gap: 12px; padding: 16px clamp(12px, 3vw, 32px); overflow: auto;
+      }
+      .arena-rank-banner {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; padding: 10px 14px; border: 1px solid #d5b44b;
+        background: linear-gradient(90deg, #304a63, #19293e);
+        box-shadow: 0 5px 16px #0005;
+      }
+      .arena-rank-banner strong { color: #f9d65d; letter-spacing: 0.06em; white-space: nowrap; }
+      .arena-rank-banner span { color: #c5d5e8; font-size: 12px; }
+      .arena-rank-banner #arenaRankValue { color: #fff; font-size: 20px; font-weight: 900; }
+      .arena-board {
+        display: grid; flex: 0 0 auto; min-height: 0; align-content: start;
+        grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;
+        align-items: start;
+      }
+      .arena-board.is-top-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .arena-board.is-you-view { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .arena-card {
+        display: flex; min-width: 0; height: auto; min-height: 0;
+        flex-direction: column; align-items: center;
+        gap: 6px; padding: 8px 6px; border: 1px solid #55708b;
+        border-radius: 10px; background: linear-gradient(180deg, #27445d, #17253a);
+        box-shadow: inset 0 0 18px #76caff12, 0 8px 18px #0004;
+      }
+      .arena-card-player { border: 2px solid #e8c34f; background: linear-gradient(180deg, #554b2c, #1d2939); }
+      .arena-card-rank {
+        align-self: stretch; padding: 4px; border-radius: 5px;
+        background: #0c1523a8; color: #f6d46b; font-size: 12px;
+        font-weight: 900; text-align: center;
+      }
+      .arena-card-portrait {
+        display: grid; flex: 0 0 auto; place-items: center; width: 100%;
+        height: clamp(110px, 30vh, 240px); overflow: visible;
+        border-bottom: 2px solid #8bb9d1;
+        background: radial-gradient(ellipse at bottom, #68c9df55, transparent 70%);
+      }
+      .arena-card-portrait img {
+        max-width: 100%; max-height: 100%; width: auto; height: 100%;
+        object-fit: contain; image-rendering: pixelated;
+        filter: drop-shadow(0 6px 7px #0009);
+      }
+      .arena-card-name {
+        width: 100%; overflow: hidden; color: #f5f7fb;
+        font-size: 13px; font-weight: 900; text-align: center; text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .arena-card-power { color: #ffc94f; font-size: 11px; font-weight: 900; }
+      .arena-player-tag {
+        margin-top: auto; padding: 5px 16px; border: 1px solid #e8c34f;
+        border-radius: 5px; background: #e8c34f; color: #241a0b;
+        font-size: 11px; font-weight: 900;
+      }
+      .arena-card-actions {
+        display: flex; width: 100%; flex-direction: column; gap: 5px; margin-top: auto;
+      }
+      .arena-challenge {
+        width: 100%; min-height: 30px; padding: 5px 4px;
+        border: 1px solid #e8bb39; border-radius: 5px;
+        background: linear-gradient(#ffc945, #d7821e); color: #241a0b;
+        font-size: 11px; font-weight: 900;
+      }
+      .arena-sweep {
+        width: 100%; min-height: 30px; padding: 5px 4px;
+        border: 1px solid #83e0b7; border-radius: 5px;
+        background: linear-gradient(#51c995, #16815e); color: #09271c;
+        font-size: 11px; font-weight: 900;
+      }
+      .arena-challenge:disabled, .arena-sweep:disabled {
+        filter: grayscale(0.7); opacity: 0.55; cursor: not-allowed;
+      }
+      .arena-empty {
+        grid-column: 1 / -1; display: grid; place-items: center;
+        padding: 24px; border: 1px dashed #7b91a9; border-radius: 10px;
+        color: #f8d65d; text-align: center;
+      }
+      .arena-footer {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; padding: 10px clamp(14px, 3vw, 36px);
+        border-top: 2px solid #d7b446; background: #0d1728ed;
+      }
+      .arena-chances { display: flex; align-items: center; gap: 10px; font-weight: 900; }
+      .arena-chances span { color: #a9bdd3; font-size: 12px; letter-spacing: 0.08em; }
+      .arena-chances strong { color: #ff7777; font-size: 18px; }
+      .arena-notice { flex: 1; color: #d3dfeb; font-size: 12px; text-align: center; }
+      .arena-actions { display: flex; gap: 8px; }
+      .arena-actions button {
+        min-height: 36px; padding: 6px 14px; border: 1px solid #edc04a;
+        border-radius: 5px; background: #b94c20; color: #fff5d4; font-weight: 900;
+      }
+      .arena-actions #arenaRankToggle { border-color: #84baf0; background: #344f70; }
+      .arena-actions #arenaRefresh { background: #e4b22f; color: #241a0b; }
+      @media (max-width: 620px) {
+        .arena-board, .arena-board.is-top-five, .arena-board.is-you-view { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .arena-rank-banner { flex-wrap: wrap; }
+        .arena-footer { flex-wrap: wrap; }
+        .arena-notice { order: 3; flex-basis: 100%; }
+      }
+      @media (max-width: 390px) {
+        .arena-board, .arena-board.is-top-five, .arena-board.is-you-view { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .arena-card-portrait { height: 140px; }
+        .arena-actions button { padding-inline: 9px; font-size: 11px; }
+      }
+      @media (max-height: 500px) {
+        .arena-header { padding-block: 5px; }
+        .arena-brand-mark { width: 30px; height: 30px; }
+        .arena-main { gap: 7px; padding-block: 7px; }
+        .arena-rank-banner { padding-block: 6px; }
+        .arena-board { min-height: 0; }
+        .arena-card { height: auto; min-height: 0; gap: 4px; padding: 5px 4px; }
+        .arena-card-rank { padding: 2px; font-size: 10px; }
+        .arena-card-portrait { height: clamp(100px, 32vh, 150px); }
+        .arena-card-name, .arena-card-power { font-size: 10px; }
+        .arena-challenge { min-height: 24px; padding: 3px; font-size: 9px; }
+        .arena-player-tag { padding: 3px 10px; font-size: 9px; }
+        .arena-footer { padding-block: 5px; }
+        .arena-actions button { min-height: 30px; padding-block: 4px; }
+      }
       .tower-grid {
         flex: 1;
         display: grid;
@@ -2633,6 +2817,85 @@
   <style>
       body.endless .bar, body.endless .panel-heading, body.endless .formation-row, body.endless #teamAPicker,
       body.endless #turnOrder, body.endless #btnSkip, body.endless #battleCountdown { display: none !important; }
+      body.tower { overflow: hidden !important; }
+      body.tower .topbar,
+      body.tower .bar,
+      body.tower .panel-heading,
+      body.tower .formation-row,
+      body.tower #teamAPicker { display: none !important; }
+      body.tower .app-shell {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+      body.tower .game-layout,
+      body.tower .arena-panel,
+      body.tower .arena-wrap {
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #0b0e14 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: none !important;
+      }
+      body.tower .battle-stage {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        width: auto !important;
+        height: 100% !important;
+        max-width: 100vw !important;
+        max-height: 100% !important;
+        aspect-ratio: 760 / 560 !important;
+        margin: 0 auto !important;
+        display: block !important;
+        background: #0b0e14 !important;
+        border-radius: 0 !important;
+        position: relative !important;
+      }
+      body.tower canvas#game {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+      }
+      body.tower #turnOrder {
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border-left: 0 !important;
+        border-right: 0 !important;
+        border-bottom: 0 !important;
+      }
+      #towerExitBtn {
+        display: none;
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 30;
+        min-height: 32px;
+        padding: 4px 12px;
+        font-size: 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(216, 205, 180, 0.55);
+        background: rgba(15, 18, 25, 0.82);
+        color: #f7f9fc;
+        backdrop-filter: blur(4px);
+      }
+      body.tower #towerExitBtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
       .team-bar { flex-basis: 100%; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
       .team-card { cursor: pointer; padding: 8px; background: #171c27; border: 2px solid #293247; border-radius: 8px; }
       .team-card.lit { border-color: #ffd23f; box-shadow: 0 0 12px #ffd23f99; background: #2a2718; }
@@ -2674,6 +2937,29 @@
       #towerGrid .tw-rail button.done { background: #5a4a2a; }
       #towerGrid .tw-rail button.here { background: #d8cdb4; color: #15121a; }
       @media (max-width: 900px) { .tw-rail { display: none; } }
+      @media (max-width: 640px) {
+        .battle-controls {
+          top: 6px;
+          left: 50%;
+          transform: translateX(-50%);
+          flex-direction: row;
+          min-width: auto;
+          gap: 4px;
+        }
+        .battle-controls button {
+          min-height: 28px;
+          padding: 4px 8px;
+          font-size: 11px;
+        }
+        .hero-detail-panel {
+          max-width: calc(100vw - 16px);
+          overflow-x: hidden;
+        }
+        #teamFormationGrid,
+        .team-formation-board {
+          padding-top: 34px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -2687,10 +2973,13 @@
       <div class="home-vignette"></div>
       <header class="home-topbar">
         <div class="home-logo">
-          <div class="home-avatar">P</div>
+          <div class="home-avatar">
+            <img id="homePlayerAvatar" src="img/Lua_Kairo/Kairo_face.png" alt="Avatar người chơi" />
+          </div>
           <div class="home-profile-text">
             <strong>KhangDev</strong>
             <span>Lv.25 • 45%</span>
+            <span id="teamPowerValue" class="home-player-power">BP 0</span>
           </div>
         </div>
         <div class="home-player">
@@ -2704,7 +2993,6 @@
           >
             👑 Admin: TẮT
           </button>
-          <div class="home-avatar">P</div>
         </div>
       </header>
 
@@ -2735,7 +3023,7 @@
         <div class="home-hero">
           <div class="home-hero-glow"></div>
           <div class="home-character">
-            <img src="img/Lua_Kairo/Kairo_still.png" alt="Nhân vật Kairo" />
+            <img id="homeCharacterSprite" src="img/Lua_Kairo/Kairo_still.png" alt="Nhân vật Kairo" />
             <span class="home-eye" aria-hidden="true"></span>
             <span class="home-fireball" aria-hidden="true"></span>
           </div>
@@ -2756,9 +3044,15 @@
       </div>
 
       <nav class="home-bottom-nav" aria-label="Điều hướng chính">
-        <div id="endlessNav" class="home-nav-item active" role="button" tabindex="0" aria-label="Đánh vô hạn">
-          <span class="home-nav-icon">∞</span>
-          <span>Đánh vô hạn</span>
+        <div
+          id="adventureNav"
+          class="home-nav-item"
+          role="button"
+          tabindex="0"
+          aria-label="Đấu trường"
+        >
+          <span class="home-nav-icon">⚔</span>
+          <span>Đấu trường</span>
         </div>
         <div
           id="charactersNav"
@@ -2770,15 +3064,9 @@
           <span class="home-nav-icon">♟</span>
           <span>Nhân vật</span>
         </div>
-        <div
-          id="adventureNav"
-          class="home-nav-item home-nav-adventure"
-          role="button"
-          tabindex="0"
-          aria-label="Vượt ải"
-        >
-          <span class="home-adventure-circle">▶</span>
-          <span>Vượt ải</span>
+        <div id="endlessNav" class="home-nav-item home-nav-adventure active" role="button" tabindex="0" aria-label="Đánh vô hạn">
+          <span class="home-adventure-circle">∞</span>
+          <span>Đánh vô hạn</span>
         </div>
         <div id="inventoryNav" class="home-nav-item" role="button" tabindex="0" aria-label="Túi đồ">
           <span class="home-nav-icon-wrap">
@@ -2956,6 +3244,33 @@
       <div id="towerGrid" class="tower-stage-wrap"></div>
     </section>
 
+    <section id="arenaScreen" class="arena-screen" aria-label="Đấu trường xếp hạng" hidden>
+      <header class="arena-header">
+        <div class="arena-brand">
+          <span class="arena-brand-mark" aria-hidden="true">⚔</span>
+          <strong>ĐẤU TRƯỜNG</strong>
+        </div>
+        <button id="arenaClose" class="arena-close" type="button">← Trang chủ</button>
+      </header>
+      <main class="arena-main">
+        <div class="arena-rank-banner">
+          <strong>💎 BẢNG XẾP HẠNG SERVER · TOP 5</strong>
+          <span>Thắng đối thủ để chiếm thứ hạng của họ.</span>
+          <span id="arenaRankValue">#6</span>
+        </div>
+        <div id="arenaBoard" class="arena-board" aria-label="Đối thủ đấu trường"></div>
+      </main>
+      <footer class="arena-footer">
+        <div class="arena-chances"><span>LƯỢT ĐẤU</span><strong id="arenaChanceValue">5/5</strong></div>
+        <span id="arenaNotice" class="arena-notice" aria-live="polite">Thắng để leo hạng. Thua không tụt hạng.</span>
+        <div class="arena-actions">
+          <button id="arenaRankToggle" type="button" hidden>YOU →</button>
+          <button id="arenaLineup" type="button">Đội hình</button>
+          <button id="arenaRefresh" type="button">Đổi đối thủ</button>
+        </div>
+      </footer>
+    </section>
+
     <main class="app-shell">
       <header class="topbar">
         <div>
@@ -2988,6 +3303,7 @@
               </p>
             </div>
             <div class="battle-stage">
+              <button id="towerExitBtn" type="button" title="Quay lại chọn tầng tháp">← Tháp</button>
               <div class="battle-controls" aria-label="Điều khiển trận đấu">
                 <button
                   id="btnSpeed"
@@ -3326,6 +3642,7 @@
       const battleHomeButton = document.getElementById("battleHomeButton");
 
       function openAdventure() {
+        window.GameSound?.playBgm("arena");
         homeScreen.classList.add("hidden");
       }
 
@@ -3333,13 +3650,6 @@
         homeScreen.classList.remove("hidden");
       }
 
-      adventureNav.addEventListener("click", openAdventure);
-      adventureNav.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openAdventure();
-        }
-      });
       battleHomeButton.addEventListener("click", openHome);
 
       const ELEM_COLOR = {
@@ -4071,7 +4381,7 @@
                   side,
                   [u.id],
                   u.lv,
-                  u.stars === 0 ? null : u.stars,
+                  gameMode === "arena" || u.stars !== 0 ? u.stars : null,
                 )[0];
                 return u.isBoss ? applyBoss(fresh) : fresh;
               });
@@ -5245,6 +5555,7 @@
       }
 
       function drawUnit(u, x, y) {
+        if (!u.alive || u.hp <= 0) return;
         drawSprite(u, x, y);
 
         ctx.fillStyle = "#111";
@@ -5728,6 +6039,7 @@
               ((pos % 5) - 1) * UNIT_ROW_GAP +
               (front ? FRONT_ROW_OFFSET : 0);
             const occupant = team.find((unit) => unit.position === pos);
+            if (occupant && (!occupant.alive || occupant.hp <= 0)) return;
             ctx.beginPath();
             ctx.ellipse(sx + 28, sy + 55, 30, 10, 0, 0, Math.PI * 2);
             ctx.strokeStyle = occupant
@@ -6505,6 +6817,7 @@
             nextFeaturedHeroId,
           }),
         );
+        window.dispatchEvent(new Event("player-team-updated"));
       }
 
       function renderGachaResults(results) {
@@ -6963,11 +7276,12 @@
           const stars = Math.min(5, 1 + Math.floor((endlessWave - 1) / 3));
           el.textContent = `Đánh vô hạn — Ải ${endlessWave} (Địch Lv.${lv} • ${stars}★)`;
         } else {
-          el.textContent = "Vượt ải — Đấu trường 5v5";
+          el.textContent = "Đấu trường 5v5";
         }
       }
 
       function startEndlessMode(wave = 1) {
+        window.GameSound?.playBgm("arena");
         gameMode = "endless";
         endlessWave = wave;
         const cfg = randomEndlessTeam(wave);
@@ -6986,14 +7300,17 @@
           return;
         }
         gameMode = "tower";
+        battleHomeButton.textContent = "Trang chủ";
         currentTowerFloor = floor;
         viewedTowerFloor = floor;
         teamB = buildTowerTeam(t);
         towerScreen.hidden = true;
+        if (typeof loadActiveTeam === "function") loadActiveTeam();
         hideBattleResult();
         updateModeLabel();
         openAdventure();
         draw();
+        runBattle();
       }
 
       const towerScreen = document.getElementById("towerScreen");
@@ -7082,6 +7399,8 @@
       }
 
       function openTowerScreen() {
+        document.body.classList.remove("tower");
+        window.GameSound?.playBgm("tower");
         heroGalleryScreen.hidden = true;
         towerScreen.hidden = false;
         renderTowerGrid();
@@ -7135,16 +7454,6 @@
       }
       ensureTowerBgLoop();
       [1, 2, 3, 4].forEach((f) => getTowerBgImage(f));
-
-      // Nút "Vượt ải" mở đấu trường vượt ải chuẩn
-      adventureNav.removeEventListener("click", openAdventure);
-      adventureNav.addEventListener("click", () => {
-        gameMode = "campaign";
-        hideBattleResult();
-        updateModeLabel();
-        openAdventure();
-        draw();
-      });
 
       // Nút "Đánh vô hạn" vào thẳng chế độ đánh vô hạn
       const endlessNav = document.getElementById("endlessNav");
@@ -7287,10 +7596,22 @@
       if (!savedTeams[activeSlot]?.length) activeSlot = "A";
       if (!savedTeams[useSlot]?.length) useSlot = "A";
 
+      window.getActiveTeamPower = function () {
+        const ids = (savedTeams[useSlot] || [])
+          .filter((member) => ownedHeroIds.has(member.id))
+          .map((member) => member.id);
+        return makeTeamA(ids).reduce(
+          (total, unit) =>
+            total + Math.round(unit.hp / 10 + unit.atk + unit.def + unit.spd),
+          0,
+        );
+      };
+
       function persistTeams() {
         try {
           localStorage.setItem("savedTeams5v5", JSON.stringify({ teams: savedTeams, active: activeSlot, use: useSlot }));
         } catch {}
+        window.dispatchEvent(new Event("player-team-updated"));
       }
 
       function loadActiveTeam() {
@@ -7327,6 +7648,7 @@
         stopBattle();
         loadActiveTeam();
         _origStartEndless(wave);
+        battleHomeButton.textContent = "Trang chủ";
         runBattle();
       };
 
@@ -7334,7 +7656,17 @@
       updateModeLabel = function () {
         _origModeLabel();
         document.body.classList.toggle("endless", gameMode === "endless");
+        document.body.classList.toggle("tower", gameMode === "tower");
       };
+
+      const towerExitBtn = document.getElementById("towerExitBtn");
+      if (towerExitBtn) {
+        towerExitBtn.addEventListener("click", () => {
+          document.getElementById("btnReset")?.click();
+          document.body.classList.remove("tower");
+          openTowerScreen();
+        });
+      }
 
       const _resultBeforeAuto = showBattleResult;
       showBattleResult = function (outcome, turn) {
@@ -7350,6 +7682,7 @@
       };
 
       battleHomeButton.addEventListener("click", () => {
+        document.body.classList.remove("tower");
         if (gameMode === "endless") stopBattle();
       });
 
@@ -7450,10 +7783,488 @@
         towerGrid.appendChild(rail);
       };
 
+      const arenaScreen = document.getElementById("arenaScreen");
+      const arenaBoard = document.getElementById("arenaBoard");
+      const ARENA_PROGRESS_KEY = "pixelArenaProgress_v2";
+      const ARENA_MAX_CHANCES = 5;
+      const ARENA_BOT_TEMPLATES = [
+        { id: "bot-aria", name: "Aria", team: ["tide", "sora", "lyra", "kor", "terra"] },
+        { id: "bot-kael", name: "Kael", team: ["kairo", "vex", "nox", "rik", "pyra"] },
+        { id: "bot-luna", name: "Luna", team: ["sylva", "mina", "fern", "bram", "zeph"] },
+        { id: "bot-ren", name: "Ren", team: ["crag", "rik", "kairo", "sora", "nox"] },
+        { id: "bot-yuna", name: "Yuna", team: ["lyra", "terra", "tide", "sylva", "vex"] },
+        { id: "bot-zen", name: "Zen", team: ["zeph", "kor", "bram", "pyra", "mina"] },
+        { id: "bot-mira", name: "Mira", team: ["nox", "fern", "kairo", "crag", "lyra"] },
+        { id: "bot-ryu", name: "Ryu", team: ["vex", "rik", "sora", "tide", "terra"] },
+        { id: "bot-nova", name: "Nova", team: ["pyra", "zeph", "sylva", "bram", "kor"] },
+        { id: "bot-ellis", name: "Ellis", team: ["mina", "crag", "nox", "kairo", "fern"] },
+      ];
+      const ARENA_BOTS = Array.from({ length: 199 }, (_, index) => {
+        const template = ARENA_BOT_TEMPLATES[index % ARENA_BOT_TEMPLATES.length];
+        const rank = index + 1;
+        return {
+          id: `arena-bot-${rank}`,
+          name: rank <= ARENA_BOT_TEMPLATES.length ? template.name : `${template.name} #${rank}`,
+          team: template.team,
+        };
+      });
+
+      function getArenaDateKey() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      }
+
+      function createDefaultArenaProgress() {
+        return {
+          day: getArenaDateKey(),
+          rank: 200,
+          chances: ARENA_MAX_CHANCES,
+          refreshSeed: 0,
+          youOpponentSeed: 0,
+          hasBattledOpponent: false,
+          battleCount: 0,
+          botRanks: Object.fromEntries(ARENA_BOTS.map((bot, index) => [bot.id, index + 1])),
+        };
+      }
+
+      function loadArenaProgress() {
+        const defaults = createDefaultArenaProgress();
+        try {
+          const saved = JSON.parse(localStorage.getItem(ARENA_PROGRESS_KEY) || "null");
+          if (!saved || typeof saved !== "object") return defaults;
+          const progress = { ...defaults, ...saved, botRanks: { ...defaults.botRanks } };
+          if (saved.botRanks && typeof saved.botRanks === "object") {
+            ARENA_BOTS.forEach((bot) => {
+              const rank = saved.botRanks[bot.id];
+              if (Number.isInteger(rank) && rank >= 1 && rank <= 200) {
+                progress.botRanks[bot.id] = rank;
+              }
+            });
+          }
+          progress.rank = Number.isInteger(saved.rank)
+            ? Math.max(1, Math.min(200, saved.rank))
+            : defaults.rank;
+          progress.chances =
+            saved.day === defaults.day && Number.isInteger(saved.chances)
+              ? Math.max(0, Math.min(ARENA_MAX_CHANCES, saved.chances))
+              : ARENA_MAX_CHANCES;
+          progress.day = defaults.day;
+          progress.refreshSeed =
+            Number.isInteger(saved.refreshSeed) && saved.refreshSeed >= 0
+              ? saved.refreshSeed
+              : 0;
+          progress.youOpponentSeed =
+            Number.isInteger(saved.youOpponentSeed) && saved.youOpponentSeed >= 0
+              ? saved.youOpponentSeed
+              : 0;
+          const legacyBattle =
+            (Number.isInteger(saved.rank) && saved.rank < defaults.rank) ||
+            (saved.day === defaults.day &&
+              Number.isInteger(saved.chances) &&
+              saved.chances < ARENA_MAX_CHANCES);
+          progress.battleCount =
+            Number.isInteger(saved.battleCount) && saved.battleCount >= 0
+              ? saved.battleCount
+              : legacyBattle
+                ? 1
+                : 0;
+          progress.hasBattledOpponent =
+            saved.hasBattledOpponent === true || progress.battleCount > 0 || legacyBattle;
+          if (progress.hasBattledOpponent && progress.battleCount === 0) {
+            progress.battleCount = 1;
+          }
+          return progress;
+        } catch (error) {
+          console.warn("Không thể tải tiến trình đấu trường:", error);
+          return defaults;
+        }
+      }
+
+      let arenaProgress = loadArenaProgress();
+      let arenaLastNotice = "Thắng để leo hạng. Thua không tụt hạng.";
+      let activeArenaBot = null;
+      let arenaLineupReturn = false;
+      const heroGalleryAriaLabel = heroGalleryScreen.getAttribute("aria-label");
+      let arenaView = "top";
+
+      function saveArenaProgress() {
+        try {
+          localStorage.setItem(ARENA_PROGRESS_KEY, JSON.stringify(arenaProgress));
+        } catch (error) {
+          console.warn("Không thể lưu tiến trình đấu trường:", error);
+        }
+      }
+
+      function getArenaPlayerIds() {
+        const ids = (savedTeams[useSlot] || [])
+          .filter((member) => ownedHeroIds.has(member.id))
+          .map((member) => member.id);
+        return ids.length ? ids : ["kairo"];
+      }
+
+      function getArenaBotIds(bot) {
+        const teamSize = Math.min(5, getArenaPlayerIds().length);
+        const offset = arenaProgress.refreshSeed % bot.team.length;
+        const rotated = bot.team.slice(offset).concat(bot.team.slice(0, offset));
+        return rotated.slice(0, teamSize);
+      }
+
+      function getArenaTeamPower(team) {
+        return team.reduce(
+          (total, unit) =>
+            total + Math.round(unit.hp / 10 + unit.atk + unit.def + unit.spd),
+          0,
+        );
+      }
+
+      function createArenaBotTeam(bot, rank) {
+        const ids = getArenaBotIds(bot);
+        const targetMultiplier = 0.72 + (200 - rank) * 0.0014;
+        const targetPower = Math.max(1, window.getActiveTeamPower() * targetMultiplier);
+        let bestTeam = makeTeam("B", ids, 1, 0);
+        let bestDifference = Infinity;
+        for (let stars = 0; stars <= 5; stars++) {
+          const basePower = Math.max(
+            1,
+            getArenaTeamPower(makeTeam("B", ids, 1, stars)),
+          );
+          const level = Math.max(
+            1,
+            Math.min(100, 1 + Math.round((targetPower / basePower - 1) / 0.08)),
+          );
+          const candidate = makeTeam("B", ids, level, stars);
+          const difference = Math.abs(targetPower - getArenaTeamPower(candidate));
+          if (difference < bestDifference) {
+            bestTeam = candidate;
+            bestDifference = difference;
+          }
+        }
+        return bestTeam;
+      }
+
+      function createArenaCard(
+        rank,
+        name,
+        portrait,
+        power,
+        isPlayer,
+        onChallenge,
+        onSweep,
+        passiveLabel,
+      ) {
+        const card = document.createElement("article");
+        card.className = `arena-card${isPlayer ? " arena-card-player" : ""}`;
+        const rankLabel = document.createElement("div");
+        rankLabel.className = "arena-card-rank";
+        rankLabel.textContent = `#${rank}`;
+        const portraitBox = document.createElement("div");
+        portraitBox.className = "arena-card-portrait";
+        const image = document.createElement("img");
+        image.src = portrait;
+        image.alt = name;
+        portraitBox.appendChild(image);
+        const nameLabel = document.createElement("div");
+        nameLabel.className = "arena-card-name";
+        nameLabel.textContent = name;
+        const powerLabel = document.createElement("div");
+        powerLabel.className = "arena-card-power";
+        powerLabel.textContent = `⚔ ${power.toLocaleString("vi-VN")}`;
+        card.append(rankLabel, portraitBox, nameLabel, powerLabel);
+        if (onChallenge) {
+          const actions = document.createElement("div");
+          actions.className = "arena-card-actions";
+          const challenge = document.createElement("button");
+          challenge.className = "arena-challenge";
+          challenge.type = "button";
+          challenge.disabled = arenaProgress.chances <= 0;
+          challenge.textContent = challenge.disabled ? "Hết lượt" : "Khiêu chiến";
+          challenge.onclick = onChallenge;
+          actions.appendChild(challenge);
+          if (onSweep) {
+            const sweep = document.createElement("button");
+            sweep.className = "arena-sweep";
+            sweep.type = "button";
+            sweep.disabled = arenaProgress.chances <= 0;
+            sweep.textContent = sweep.disabled ? "Hết lượt" : "Càn quét";
+            sweep.onclick = onSweep;
+            actions.appendChild(sweep);
+          }
+          card.appendChild(actions);
+        } else if (isPlayer) {
+          const playerTag = document.createElement("span");
+          playerTag.className = "arena-player-tag";
+          playerTag.textContent = "BẠN";
+          card.appendChild(playerTag);
+        } else {
+          const rankTag = document.createElement("span");
+          rankTag.className = "arena-player-tag";
+          rankTag.textContent = passiveLabel || "HẠNG DƯỚI";
+          card.appendChild(rankTag);
+        }
+        return card;
+      }
+
+      function renderArenaScreen() {
+        const rankValue = document.getElementById("arenaRankValue");
+        const chanceValue = document.getElementById("arenaChanceValue");
+        const notice = document.getElementById("arenaNotice");
+        const rankToggle = document.getElementById("arenaRankToggle");
+        const refreshButton = document.getElementById("arenaRefresh");
+        if (arenaProgress.rank <= 5) arenaView = "top";
+        rankToggle.hidden = arenaProgress.rank <= 5;
+        rankToggle.textContent = arenaView === "top" ? "YOU →" : "← TOP";
+        refreshButton.hidden = arenaView !== "you";
+        refreshButton.textContent = "Đổi đối thủ";
+        rankValue.textContent = `#${arenaProgress.rank}`;
+        chanceValue.textContent = `${arenaProgress.chances}/${ARENA_MAX_CHANCES}`;
+        notice.textContent = arenaLastNotice;
+        arenaBoard.classList.toggle("is-top-five", arenaView === "top");
+        arenaBoard.classList.toggle("is-you-view", arenaView === "you");
+        arenaBoard.replaceChildren();
+
+        const playerIds = getArenaPlayerIds();
+        const playerHero = ROSTER.find((hero) => hero.id === playerIds[0]) || ROSTER[0];
+        const playerName =
+          document.querySelector(".home-profile-text strong")?.textContent || "Người chơi";
+        const playerCard = createArenaCard(
+            arenaProgress.rank,
+            playerName,
+            HERO_PORTRAITS[playerHero.id] || HERO_FACES[playerHero.id],
+            window.getActiveTeamPower(),
+            true,
+            null,
+          );
+        const hasBattledOpponent =
+          arenaProgress.hasBattledOpponent === true && arenaProgress.battleCount > 0;
+        let youTargetBotId = null;
+        const addBotCard = (bot) => {
+          const botRank = arenaProgress.botRanks[bot.id];
+          const units = createArenaBotTeam(bot, botRank);
+          const firstHero = ROSTER.find((hero) => hero.id === getArenaBotIds(bot)[0]) || ROSTER[0];
+          const canChallenge = botRank < arenaProgress.rank;
+          const canChallengeFromView = canChallenge && arenaView === "you";
+          const canSweepFromView =
+            canChallenge && arenaView === "you" && bot.id === youTargetBotId;
+          const canChallengeFromTop = canChallenge && arenaView === "top";
+          arenaBoard.appendChild(
+            createArenaCard(
+              botRank,
+              bot.name,
+              HERO_PORTRAITS[firstHero.id] || HERO_FACES[firstHero.id],
+              getArenaTeamPower(units),
+              false,
+              canChallengeFromView || canChallengeFromTop
+                ? () => startArenaBattle(bot)
+                : null,
+              canSweepFromView ? () => sweepArenaBattle(bot) : null,
+              arenaView === "you" && canChallenge ? "BÊN TRÁI" : null,
+            ),
+          );
+        };
+
+        const challengers = ARENA_BOTS
+          .filter((bot) => arenaProgress.botRanks[bot.id] < arenaProgress.rank)
+          .sort((left, right) => arenaProgress.botRanks[right.id] - arenaProgress.botRanks[left.id]);
+        const start = challengers.length
+          ? arenaProgress.youOpponentSeed % challengers.length
+          : 0;
+        const rotatedChallengers = challengers
+          .slice(start)
+          .concat(challengers.slice(0, start))
+          .slice(0, 5);
+        const youTargetBot = rotatedChallengers[0] || null;
+        const visibleChallengers = [...rotatedChallengers].sort(
+          (left, right) => arenaProgress.botRanks[left.id] - arenaProgress.botRanks[right.id],
+        );
+        if (arenaView === "you" && hasBattledOpponent) {
+          youTargetBotId = youTargetBot?.id || null;
+        }
+
+        if (arenaView === "top") {
+          const topRanks = ARENA_BOTS
+            .filter(
+              (bot) =>
+                arenaProgress.botRanks[bot.id] <= 5 &&
+                arenaProgress.botRanks[bot.id] !== arenaProgress.rank,
+            )
+            .map((bot) => ({ rank: arenaProgress.botRanks[bot.id], bot }))
+            .concat(arenaProgress.rank <= 5 ? [{ rank: arenaProgress.rank, bot: null }] : [])
+            .sort((left, right) => left.rank - right.rank)
+            .slice(0, 5);
+          topRanks.forEach(({ bot }) => {
+            if (bot) addBotCard(bot);
+            else arenaBoard.appendChild(playerCard);
+          });
+        } else {
+          if (hasBattledOpponent && youTargetBot) {
+            visibleChallengers
+              .filter((bot) => bot.id !== youTargetBot.id)
+              .forEach(addBotCard);
+            arenaBoard.appendChild(playerCard);
+            addBotCard(youTargetBot);
+          } else {
+            visibleChallengers.forEach(addBotCard);
+            arenaBoard.appendChild(playerCard);
+          }
+        }
+
+        if (arenaView === "you" && !visibleChallengers.length) {
+          const topMessage = document.createElement("div");
+          topMessage.className = "arena-empty";
+          topMessage.textContent = "🏆 Bạn đang giữ TOP 1! Không còn đối thủ xếp trên.";
+          arenaBoard.appendChild(topMessage);
+        }
+      }
+
+      function openArenaScreen() {
+        if (running) stopBattle();
+        if (arenaProgress.day !== getArenaDateKey()) {
+          arenaProgress.day = getArenaDateKey();
+          arenaProgress.chances = ARENA_MAX_CHANCES;
+          saveArenaProgress();
+        }
+        arenaScreen.hidden = false;
+        homeScreen.classList.add("hidden");
+        arenaView = "top";
+        renderArenaScreen();
+      }
+
+      adventureNav.addEventListener("click", openArenaScreen);
+      adventureNav.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openArenaScreen();
+        }
+      });
+
+      document.getElementById("arenaRankToggle").addEventListener("click", () => {
+        arenaView = arenaView === "top" ? "you" : "top";
+        renderArenaScreen();
+      });
+
+      function startArenaBattle(bot) {
+        if (arenaProgress.chances <= 0 || running) return;
+        const rank = arenaProgress.botRanks[bot.id];
+        if (!Number.isInteger(rank) || rank >= arenaProgress.rank) return;
+        loadActiveTeam();
+        activeArenaBot = bot;
+        teamB = createArenaBotTeam(bot, rank);
+        gameMode = "arena";
+        arenaView = arenaProgress.rank > 5 ? "you" : "top";
+        battleHomeButton.textContent = "← Đấu trường";
+        btnNextWave.hidden = true;
+        hideBattleResult();
+        updateModeLabel();
+        arenaScreen.hidden = true;
+        openAdventure();
+        draw();
+        runBattle();
+      }
+
+      function promoteArenaPlayer(bot) {
+        const newRank = arenaProgress.botRanks[bot.id];
+        arenaProgress.botRanks[bot.id] = arenaProgress.rank;
+        arenaProgress.rank = newRank;
+        return newRank;
+      }
+
+      function recordArenaOpponentBattle() {
+        arenaProgress.hasBattledOpponent = true;
+        arenaProgress.battleCount++;
+      }
+
+      function sweepArenaBattle(bot) {
+        if (arenaProgress.chances <= 0 || running) return;
+        const rank = arenaProgress.botRanks[bot.id];
+        if (!Number.isInteger(rank) || rank >= arenaProgress.rank) return;
+        arenaProgress.chances--;
+        recordArenaOpponentBattle();
+        const newRank = promoteArenaPlayer(bot);
+        arenaLastNotice = `Càn quét thành công ${bot.name}! Bạn đã lên hạng #${newRank}.`;
+        saveArenaProgress();
+        renderArenaScreen();
+      }
+
+      document.getElementById("arenaClose").addEventListener("click", () => {
+        arenaScreen.hidden = true;
+        openHome();
+      });
+      document.getElementById("arenaRefresh").addEventListener("click", () => {
+        if (arenaView !== "you" || arenaProgress.rank <= 5) return;
+        arenaProgress.youOpponentSeed++;
+        saveArenaProgress();
+        renderArenaScreen();
+      });
+      document.getElementById("arenaLineup").addEventListener("click", () => {
+        arenaLineupReturn = true;
+        arenaScreen.hidden = true;
+        heroGalleryScreen.classList.add("arena-lineup-mode");
+        heroGalleryScreen.setAttribute("aria-label", "Xếp đội hình");
+        openHeroGallery();
+        window.openTeamFormation();
+      });
+      window.returnToArenaFromLineup = function () {
+        if (!arenaLineupReturn) return;
+        arenaLineupReturn = false;
+        heroGalleryScreen.classList.remove("arena-lineup-mode");
+        if (heroGalleryAriaLabel === null) {
+          heroGalleryScreen.removeAttribute("aria-label");
+        } else {
+          heroGalleryScreen.setAttribute("aria-label", heroGalleryAriaLabel);
+        }
+        heroGalleryScreen.hidden = true;
+        arenaScreen.hidden = false;
+        homeScreen.classList.add("hidden");
+        renderArenaScreen();
+      };
+      heroGalleryClose.addEventListener("click", () => {
+        if (!arenaLineupReturn) return;
+        window.returnToArenaFromLineup();
+      });
+
+      const _showResultBeforeArena = showBattleResult;
+      showBattleResult = function (outcome, turn) {
+        _showResultBeforeArena(outcome, turn);
+        if (gameMode !== "arena" || !activeArenaBot) return;
+        btnNextWave.hidden = true;
+        arenaProgress.chances = Math.max(0, arenaProgress.chances - 1);
+        recordArenaOpponentBattle();
+        if (outcome === "A") {
+          const newPlayerRank = promoteArenaPlayer(activeArenaBot);
+          arenaLastNotice = `Chiến thắng ${activeArenaBot.name}! Bạn đã lên hạng #${newPlayerRank}.`;
+          battleResultTitle.textContent = "VICTORY";
+          battleResultSub.textContent = `Bạn vượt qua ${activeArenaBot.name} • Hạng mới #${newPlayerRank}`;
+        } else {
+          arenaLastNotice =
+            outcome === "D"
+              ? `Hòa với ${activeArenaBot.name}. Hạng không đổi.`
+              : `${activeArenaBot.name} phòng thủ thành công. Hạng không đổi.`;
+          battleResultSub.textContent = `${activeArenaBot.name} • Hạng #${arenaProgress.rank} không đổi`;
+        }
+        saveArenaProgress();
+        renderArenaScreen();
+        activeArenaBot = null;
+      };
+
+      battleHomeButton.addEventListener("click", () => {
+        if (gameMode !== "arena") return;
+        if (running) {
+          stopBattle();
+          activeArenaBot = null;
+        }
+        hideBattleResult();
+        battleHomeButton.textContent = "Trang chủ";
+        arenaScreen.hidden = false;
+        homeScreen.classList.add("hidden");
+        renderArenaScreen();
+      });
+
       updateModeLabel();
 
       draw();
     </script>
+    <script src="sound.js"></script>
+    <script src="profile-ui.js"></script>
     <script src="fix.js"></script>
     <script src="v1.js"></script>
     <script src="hero-ui.js"></script>
