@@ -2961,6 +2961,72 @@
         }
       }
     </style>
+    <style>
+      /* Chỉ áp dụng cho máy tính (chuột). Điện thoại giữ nguyên giao diện cũ. */
+      @media (hover: hover) and (pointer: fine) {
+        /* Đang mở màn hình phủ kín thì khóa thanh cuộn của trang nằm bên dưới */
+        html:has(.home-screen:not(.hidden)),
+        html:has(.hero-gallery-screen:not([hidden])),
+        html:has(#towerScreen:not([hidden])),
+        html:has(#arenaScreen:not([hidden])) { overflow: hidden; }
+
+        /* Trang chủ: co theo chiều cao cửa sổ, nhân vật không bị thanh menu che */
+        .home-content { height: calc(100vh - 104px); min-height: 0; padding-bottom: 104px; }
+        .home-hero { min-height: 0; transform: none; }
+        .home-character { width: fit-content; min-width: 0; max-height: none; transform: none; }
+        .home-character img { width: auto; height: min(58vh, 480px); max-width: 100%; }
+        .home-welcome, .home-side { padding-bottom: 2vh; }
+        .home-welcome h2 { font-size: clamp(34px, min(6vw, 10vh), 88px); }
+        .home-welcome .home-description { margin-top: 3vh; }
+        .home-bottom-nav { height: 78px; bottom: 12px; }
+
+        /* Trận đấu: sân vừa khít cửa sổ, không phải kéo xuống */
+        body { min-height: 0; }
+        body.endless .app-shell {
+          width: min(1120px, calc(100% - 32px), calc((100vh - 124px) * 760 / 560 + 22px));
+          padding: 12px 0;
+        }
+        body:not(.tower):not(.endless) .battle-stage {
+          width: min(100%, max(440px, calc((100vh - 250px) * 760 / 560)));
+          margin: 0 auto;
+        }
+
+        /* Đấu trường: đưa hàng thẻ ra giữa cho cân */
+        .arena-board { margin-block: auto; }
+        /* Ảnh tướng không được tràn xuống che nút Khiêu chiến */
+        .arena-card-portrait { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+        .arena-card-portrait img { min-height: 0; min-width: 0; }
+      }
+    </style>
+    <style>
+      /* Không cho bôi đen chữ, kéo ảnh, hiện menu khi nhấn giữ */
+      body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+      img { -webkit-user-drag: none; }
+    </style>
+    <script>
+      document.addEventListener("dragstart", (e) => { if (e.target.tagName === "IMG") e.preventDefault(); });
+    </script>
+    <style>
+      /* Máy tính: nhân vật neo vào sân đá trong ảnh nền, phóng to thu nhỏ vẫn đứng đúng chỗ */
+      @media (hover: hover) and (pointer: fine) {
+        .home-video {
+          inset: auto; left: var(--bg-x); top: var(--bg-y);
+          width: var(--bg-w); height: var(--bg-h);
+          max-width: none; transform: none;
+        }
+        .home-content .home-character {
+          position: fixed; left: var(--feet-x); top: var(--feet-y);
+          width: fit-content; transform: translate(-50%, -92%); /* 92% = vị trí bàn chân trong ảnh */
+        }
+        .home-content .home-character img { height: var(--char-h); width: auto; max-width: none; }
+        .home-character::before {
+          content: ""; position: absolute; left: 24%; right: 24%; top: 88%; height: 8%;
+          border-radius: 50%; background: radial-gradient(closest-side, #000a, transparent);
+        }
+        .home-hero-glow { display: none; }
+      }
+    </style>
   </head>
   <body>
     <section class="home-screen" aria-label="Trang chủ game">
@@ -8268,5 +8334,28 @@
     <script src="fix.js"></script>
     <script src="v1.js"></script>
     <script src="hero-ui.js"></script>
+    <script>
+      (() => {
+        const W = 960, H = 541;          // kích thước ảnh nền
+        const FOOT_X = 555, FOOT_Y = 450; // điểm đặt chân trên sân đá (tính theo ảnh nền)
+        const CHAR_H = 225;              // chiều cao nhân vật (tính theo ảnh nền)
+        const place = () => {
+          const vw = innerWidth, vh = innerHeight;
+          const s = Math.max(vw / W, vh / H);
+          // giữ chân nằm trên thanh menu, nhưng ảnh nền vẫn phủ kín màn hình
+          let footY = Math.min(vh / 2 + (FOOT_Y - H / 2) * s, vh - 135);
+          footY = Math.max(footY, vh - (H - FOOT_Y) * s);
+          const x = (vw - W * s) / 2;
+          const vars = {
+            "--bg-x": x, "--bg-y": footY - FOOT_Y * s, "--bg-w": W * s, "--bg-h": H * s,
+            "--feet-x": x + FOOT_X * s, "--feet-y": footY,
+            "--char-h": Math.min(CHAR_H * s, (footY - 90) / 0.92),
+          };
+          for (const k in vars) document.documentElement.style.setProperty(k, `${vars[k]}px`);
+        };
+        addEventListener("resize", place);
+        place();
+      })();
+    </script>
   </body>
 </html>
